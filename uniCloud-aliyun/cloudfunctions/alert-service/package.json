@@ -1,0 +1,10 @@
+{
+  "name": "alert-service",
+  "version": "1.0.0",
+  "description": "预警信息服务云对象",
+  "main": "index.obj.js",
+  "dependencies": {
+  },
+  "author": "",
+  "license": "ISC"
+}

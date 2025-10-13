@@ -1,0 +1,483 @@
+
+.container.data-v-e06b858f {
+	min-height: 100vh;
+	background: #f8f9fa;
+	position: relative;
+	padding-bottom: 140rpx;
+}
+
+/* 地图容器 */
+.map-container.data-v-e06b858f {
+	height: 50vh;
+	position: relative;
+	overscroll-behavior: contain;
+}
+.map-content.data-v-e06b858f {
+	width: 100%;
+	height: 100%;
+	overscroll-behavior: contain;
+}
+
+/* 缩小地图控件 */
+/* 注意：微信小程序的map组件控件大小由系统控制，CSS调整可能受限 */
+.data-v-e06b858f .map-compass {
+	transform: scale(0.7);
+	transform-origin: top right;
+}
+.data-v-e06b858f .map-scale {
+	font-size: 10px;
+}
+
+/* 点击蒙层：覆盖地图区域，用于点击空白时关闭搜索面板 */
+.click-mask.data-v-e06b858f {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 900; /* 低于搜索面板（1000+），高于地图 */
+}
+
+/* 搜索栏和控制面板区域 */
+.search-controls-area.data-v-e06b858f {
+    position: absolute;
+    top: 24rpx;
+    left: 16rpx;
+    right: 140rpx; /* 为右上角指南针预留空间，避免覆盖 */
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 24rpx;
+    pointer-events: none; /* 避免与地图内置控件（如指南针）冲突 */
+}
+
+/* 搜索栏 */
+.search-bar.data-v-e06b858f {
+    width: 100%;
+    max-width: 700rpx; /* 缩短搜索框长度，防止覆盖指南针 */
+    pointer-events: auto; /* 允许点击输入 */
+}
+
+/* 地图控制面板 */
+.map-controls.data-v-e06b858f {
+	display: flex;
+	flex-direction: column;
+	gap: 16rpx;
+	    pointer-events: none; /* 容器不拦截事件，允许旁边区域拖动地图 */
+}
+.control-item.data-v-e06b858f {
+	width: 70rpx;
+	height: 70rpx;
+	background: rgba(255,255,255,0.95);
+	border-radius: 50%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.15);
+	transition: transform 0.2s ease;
+	pointer-events: auto; /* 仅按钮可交互 */
+}
+.control-item.data-v-e06b858f:active {
+	transform: scale(0.9);
+}
+.control-item.active.data-v-e06b858f {
+	background: rgba(0,122,255,0.2);
+	border: 2rpx solid #007AFF;
+}
+.control-icon.data-v-e06b858f {
+	font-size: 28rpx;
+	margin-bottom: 2rpx;
+}
+.control-text.data-v-e06b858f {
+	font-size: 18rpx;
+	color: #333;
+	white-space: nowrap;
+}
+
+/* 统一图层切换按钮组 - 地图右下角 */
+.unified-layer-container.data-v-e06b858f {
+	position: absolute;
+	bottom: 20rpx;
+	right: 20rpx;
+	z-index: 1000;
+	pointer-events: none; /* 容器不拦截事件，避免遮挡地图拖拽 */
+}
+.unified-layer-group.data-v-e06b858f {
+	display: flex;
+	background: rgba(255,255,255,0.95);
+	border-radius: 6rpx;
+	overflow: hidden;
+	box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.15);
+	-webkit-backdrop-filter: blur(10px);
+	        backdrop-filter: blur(10px);
+}
+.unified-layer-btn.data-v-e06b858f {
+	padding: 10rpx 16rpx;
+	background: rgba(255,255,255,0.95);
+	border-right: 1rpx solid #e0e0e0;
+	transition: all 0.2s ease;
+	cursor: pointer;
+	min-width: 50rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: auto; /* 仅按钮可交互 */
+}
+.unified-layer-btn.data-v-e06b858f:last-child {
+	border-right: none;
+}
+.unified-layer-btn.data-v-e06b858f:hover {
+	background: rgba(0,122,255,0.1);
+}
+
+/* 标准地图和卫星地图激活状态 */
+.unified-layer-btn.active.data-v-e06b858f {
+	background: #007AFF;
+	color: white;
+}
+.unified-layer-btn.active.data-v-e06b858f:hover {
+	background: #0056CC;
+}
+
+/* 风险图层特殊样式 */
+.unified-layer-btn.risk-btn.active.data-v-e06b858f {
+	background: #FF6B6B;
+	color: white;
+}
+.unified-layer-btn.risk-btn.data-v-e06b858f:hover {
+	background: rgba(255,107,107,0.1);
+}
+.unified-layer-btn.risk-btn.active.data-v-e06b858f:hover {
+	background: #FF5252;
+}
+.unified-btn-text.data-v-e06b858f {
+	font-size: 18rpx;
+	color: #333;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.unified-layer-btn.active .unified-btn-text.data-v-e06b858f {
+	color: white;
+	font-weight: 600;
+}
+
+/* 右下角容器采用纵向堆叠的两个按钮组（先路线模式，再图层切换），避免重叠 */
+.unified-layer-container.data-v-e06b858f { display: flex; flex-direction: column; gap: 16rpx;
+}
+
+/* 路线信息卡片 - 地图左下角 */
+.route-info-card.data-v-e06b858f {
+  position: absolute;
+  bottom: 32rpx; /* 与底部留出更明显的安全距离 */
+  z-index: 1000;
+  background: rgba(255,255,255,0.95);
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.15);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  white-space: nowrap; /* 横向一行显示 */
+}
+.route-info-main.data-v-e06b858f {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.route-info-text.data-v-e06b858f {
+  font-size: 22rpx;
+  color: #333;
+  font-weight: 600;
+}
+.route-info-sep.data-v-e06b858f {
+  color: #c0c4cc;
+}
+
+/* 已删除模式标签 */
+
+/* 居中辅助：底部居中显示 */
+.route-info-centered.data-v-e06b858f {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.search-input.data-v-e06b858f {
+	background: rgba(255,255,255,0.95);
+	border-radius: 40rpx;
+	padding: 16rpx 24rpx;
+	display: flex;
+	align-items: center;
+	gap: 16rpx;
+	box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.1);
+}
+.search-icon.data-v-e06b858f {
+	font-size: 28rpx;
+	color: #666;
+}
+.search-text.data-v-e06b858f {
+	flex: 1;
+	font-size: 26rpx;
+	color: #333;
+}
+.clear-search-icon.data-v-e06b858f {
+	font-size: 28rpx;
+	color: #999;
+	padding: 8rpx;
+	transition: color 0.2s ease;
+}
+.clear-search-icon.data-v-e06b858f:active {
+	color: #333;
+}
+
+/* 搜索历史面板 */
+.search-history-panel.data-v-e06b858f {
+	background: rgba(255,255,255,0.95);
+	border-radius: 16rpx;
+	padding: 20rpx;
+	margin-top: 12rpx;
+	box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.15);
+	-webkit-backdrop-filter: blur(10px);
+	        backdrop-filter: blur(10px);
+	animation: slideDown-e06b858f 0.3s ease;
+	pointer-events: auto;
+}
+@keyframes slideDown-e06b858f {
+from {
+		opacity: 0;
+		transform: translateY(-10rpx);
+}
+to {
+		opacity: 1;
+		transform: translateY(0);
+}
+}
+.history-header.data-v-e06b858f {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 16rpx;
+}
+.history-title.data-v-e06b858f {
+	font-size: 24rpx;
+	font-weight: 600;
+	color: #333;
+}
+.clear-history-btn.data-v-e06b858f {
+	font-size: 22rpx;
+	color: #007AFF;
+	padding: 4rpx 8rpx;
+}
+.clear-history-btn.data-v-e06b858f:active {
+	opacity: 0.7;
+}
+.history-tags.data-v-e06b858f {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12rpx;
+}
+.history-tag.data-v-e06b858f {
+	font-size: 22rpx;
+	color: #666;
+	background: #f5f5f5;
+	padding: 8rpx 16rpx;
+	border-radius: 16rpx;
+	transition: all 0.2s ease;
+	white-space: nowrap;
+}
+.history-tag.data-v-e06b858f:active {
+	background: #007AFF;
+	color: white;
+	transform: scale(0.95);
+}
+
+/* 路线模式切换 */
+.route-mode-switch.data-v-e06b858f {
+  margin-top: 12rpx;
+  display: inline-flex;
+  background: rgba(255,255,255,0.95);
+  border-radius: 999rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.1);
+  width: -webkit-fit-content;
+  width: fit-content;
+}
+.route-mode-switch .mode-btn.data-v-e06b858f {
+  padding: 10rpx 22rpx;
+  font-size: 24rpx;
+  color: #333;
+}
+.route-mode-switch .mode-btn.active.data-v-e06b858f {
+  background: #007AFF;
+  color: #fff;
+}
+
+/* 主要内容区域 */
+.content-area.data-v-e06b858f {
+	padding: 30rpx;
+}
+
+/* 当前位置信息 */
+.location-info.data-v-e06b858f {
+	background: white;
+	padding: 24rpx;
+	border-radius: 20rpx;
+	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
+	margin-bottom: 24rpx;
+}
+.info-header.data-v-e06b858f {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 16rpx;
+}
+.info-title.data-v-e06b858f {
+	font-size: 30rpx;
+	font-weight: 600;
+	color: #333;
+}
+.info-status.data-v-e06b858f {
+	font-size: 22rpx;
+	padding: 6rpx 12rpx;
+	border-radius: 16rpx;
+}
+.info-status.status-success.data-v-e06b858f {
+	color: #4caf50;
+	background: rgba(76,175,80,0.1);
+}
+.info-status.status-loading.data-v-e06b858f {
+	color: #ff9800;
+	background: rgba(255,152,0,0.1);
+}
+.info-status.status-error.data-v-e06b858f {
+	color: #f44336;
+	background: rgba(244,67,54,0.1);
+}
+.info-content.data-v-e06b858f {
+	display: flex;
+	flex-direction: column;
+	gap: 8rpx;
+}
+.info-address.data-v-e06b858f {
+	font-size: 26rpx;
+	color: #333;
+	line-height: 1.4;
+}
+.info-coords.data-v-e06b858f {
+	font-size: 22rpx;
+	color: #666;
+}
+.info-poi.data-v-e06b858f {
+	font-size: 24rpx;
+	color: #007AFF;
+	margin-top: 8rpx;
+	display: block;
+}
+.info-reference.data-v-e06b858f {
+	font-size: 22rpx;
+	color: #667eea;
+	margin-top: 6rpx;
+	display: block;
+}
+.address-components.data-v-e06b858f {
+	margin-top: 12rpx;
+	padding: 12rpx;
+	background: #f8f9fa;
+	border-radius: 8rpx;
+}
+.component-title.data-v-e06b858f {
+	font-size: 22rpx;
+	color: #333;
+	font-weight: 600;
+	display: block;
+	margin-bottom: 8rpx;
+}
+.component-item.data-v-e06b858f {
+	font-size: 20rpx;
+	color: #666;
+	margin-right: 8rpx;
+	display: inline;
+}
+
+/* 附近避险点 */
+.nearby-shelters.data-v-e06b858f {
+	background: white;
+	border-radius: 20rpx;
+	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
+	overflow: hidden;
+}
+.shelter-header.data-v-e06b858f {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 24rpx;
+	border-bottom: 1rpx solid #f0f0f0;
+}
+.shelter-title.data-v-e06b858f {
+	font-size: 30rpx;
+	font-weight: 600;
+	color: #333;
+}
+.shelter-count.data-v-e06b858f {
+	font-size: 22rpx;
+	color: #666;
+}
+.shelter-list.data-v-e06b858f {
+	max-height: 350rpx;
+}
+.shelter-item.data-v-e06b858f {
+	display: flex;
+	align-items: center;
+	padding: 24rpx;
+	border-bottom: 1rpx solid #f5f5f5;
+	gap: 16rpx;
+	transition: background-color 0.2s ease;
+}
+.shelter-item.data-v-e06b858f:active {
+	background-color: #f8f9fa;
+}
+.shelter-item.data-v-e06b858f:last-child {
+	border-bottom: none;
+}
+.shelter-icon.data-v-e06b858f {
+	font-size: 40rpx;
+	width: 70rpx;
+	height: 70rpx;
+	background: #f8f9fa;
+	border-radius: 16rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.shelter-content.data-v-e06b858f {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6rpx;
+}
+.shelter-name.data-v-e06b858f {
+	font-size: 26rpx;
+	font-weight: 600;
+	color: #333;
+}
+.shelter-distance.data-v-e06b858f {
+	font-size: 22rpx;
+	color: #667eea;
+}
+.shelter-address.data-v-e06b858f {
+	font-size: 20rpx;
+	color: #666;
+	line-height: 1.3;
+}
+.shelter-status.data-v-e06b858f {
+	padding: 6rpx 12rpx;
+	border-radius: 16rpx;
+	font-size: 20rpx;
+}
+.shelter-status.available.data-v-e06b858f {
+	background: rgba(76,175,80,0.1);
+	color: #4caf50;
+}
+.shelter-status.full.data-v-e06b858f {
+	background: rgba(244,67,54,0.1);
+	color: #f44336;
+}

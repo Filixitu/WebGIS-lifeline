@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "安全资讯",
+  "navigationBarBackgroundColor": "#667eea",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "tab-bar": "../../components/TabBar"
+  }
+}

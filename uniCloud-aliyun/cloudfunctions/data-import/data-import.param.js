@@ -1,0 +1,4 @@
+{
+	"method": "importNewsData",
+	"params": []
+}

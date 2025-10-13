@@ -1,0 +1,94 @@
+// 预警信息表设计
+{
+	"bsonType": "object",
+	"required": ["title", "level", "type", "status", "create_time"],
+	"permission": {
+		"read": true,
+		"create": true,
+		"update": "auth.uid != null",
+		"delete": "auth.uid != null"
+	},
+	"properties": {
+		"_id": {
+			"description": "文档ID"
+		},
+		"title": {
+			"bsonType": "string",
+			"title": "预警标题",
+			"description": "预警信息的标题"
+		},
+		"description": {
+			"bsonType": "string",
+			"title": "预警描述",
+			"description": "预警详细内容描述"
+		},
+		"level": {
+			"bsonType": "string",
+			"title": "预警等级",
+			"enum": ["low", "medium", "high", "critical"],
+			"description": "预警等级：low-低风险, medium-中风险, high-高风险, critical-紧急"
+		},
+		"type": {
+			"bsonType": "string",
+			"title": "灾害类型",
+			"enum": ["earthquake", "landslide", "flood", "typhoon", "fire", "other"],
+			"description": "灾害类型"
+		},
+		"region": {
+			"bsonType": "object",
+			"title": "影响区域（经纬度）",
+			"properties": {
+				"lng": {
+					"bsonType": "double",
+					"title": "经度",
+					"description": "经度坐标"
+				},
+				"lat": {
+					"bsonType": "double",
+					"title": "纬度",
+					"description": "纬度坐标"
+				}
+			}
+		},
+		"status": {
+			"bsonType": "string",
+			"title": "预警状态",
+			"enum": ["active", "updated", "cancelled", "expired"],
+			"description": "预警状态"
+		},
+		"effective_time": {
+			"bsonType": "timestamp",
+			"title": "生效时间",
+			"description": "预警生效时间"
+		},
+		"expire_time": {
+			"bsonType": "timestamp",
+			"title": "过期时间",
+			"description": "预警过期时间"
+		},
+		"source": {
+			"bsonType": "string",
+			"title": "信息来源",
+			"description": "预警信息来源机构"
+		},
+		"priority": {
+			"bsonType": "int",
+			"title": "优先级",
+			"description": "显示优先级，数字越大优先级越高"
+		},
+		"create_time": {
+			"bsonType": "timestamp",
+			"title": "创建时间",
+			"defaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_time": {
+			"bsonType": "timestamp",
+			"title": "更新时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		}
+	}
+}

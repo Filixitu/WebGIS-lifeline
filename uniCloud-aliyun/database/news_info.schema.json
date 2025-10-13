@@ -1,0 +1,100 @@
+// 资讯信息表设计
+{
+	"bsonType": "object",
+	"required": ["title", "category", "status", "create_time"],
+	"permission": {
+		"read": true,
+		"create": "auth.uid != null",
+		"update": "auth.uid != null",
+		"delete": "auth.uid != null"
+	},
+	"properties": {
+		"_id": {
+			"description": "文档ID"
+		},
+		"title": {
+			"bsonType": "string",
+			"title": "资讯标题"
+		},
+		"summary": {
+			"bsonType": "string",
+			"title": "资讯摘要"
+		},
+		"content": {
+			"bsonType": "string",
+			"title": "资讯内容"
+		},
+		"category": {
+			"bsonType": "string",
+			"title": "资讯分类",
+			"enum": ["warning", "knowledge", "news", "guide"],
+			"description": "资讯分类"
+		},
+		"tags": {
+			"bsonType": "array",
+			"title": "标签",
+			"items": {
+				"bsonType": "string"
+			}
+		},
+		"cover_image": {
+			"bsonType": "string",
+			"title": "封面图片",
+			"description": "资讯封面图片URL"
+		},
+		"images": {
+			"bsonType": "array",
+			"title": "内容图片",
+			"items": {
+				"bsonType": "string"
+			}
+		},
+		"author": {
+			"bsonType": "string",
+			"title": "作者"
+		},
+		"source": {
+			"bsonType": "string",
+			"title": "信息来源"
+		},
+		"read_count": {
+			"bsonType": "int",
+			"title": "阅读数量",
+			"default": 0
+		},
+		"like_count": {
+			"bsonType": "int",
+			"title": "点赞数量",
+			"default": 0
+		},
+		"status": {
+			"bsonType": "string",
+			"title": "发布状态",
+			"enum": ["draft", "published", "hidden"],
+			"description": "发布状态"
+		},
+		"priority": {
+			"bsonType": "int",
+			"title": "优先级",
+			"description": "显示优先级"
+		},
+		"publish_time": {
+			"bsonType": "timestamp",
+			"title": "发布时间"
+		},
+		"create_time": {
+			"bsonType": "timestamp",
+			"title": "创建时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"update_time": {
+			"bsonType": "timestamp",
+			"title": "更新时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		}
+	}
+}

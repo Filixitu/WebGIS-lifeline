@@ -1,0 +1,76 @@
+{
+  "indexes": [
+    {
+      "IndexName": "status_category_publish_time",
+      "MgoKeySchema": {
+        "MgoIndexKeys": [
+          {
+            "Name": "status",
+            "Direction": "1"
+          },
+          {
+            "Name": "category", 
+            "Direction": "1"
+          },
+          {
+            "Name": "publish_time",
+            "Direction": "-1"
+          }
+        ],
+        "MgoIsUnique": false
+      }
+    },
+    {
+      "IndexName": "priority_create_time",
+      "MgoKeySchema": {
+        "MgoIndexKeys": [
+          {
+            "Name": "priority",
+            "Direction": "-1"
+          },
+          {
+            "Name": "create_time",
+            "Direction": "-1"
+          }
+        ],
+        "MgoIsUnique": false
+      }
+    },
+    {
+      "IndexName": "read_count_like_count",
+      "MgoKeySchema": {
+        "MgoIndexKeys": [
+          {
+            "Name": "read_count",
+            "Direction": "-1"
+          },
+          {
+            "Name": "like_count",
+            "Direction": "-1"
+          }
+        ],
+        "MgoIsUnique": false
+      }
+    },
+    {
+      "IndexName": "title_text",
+      "MgoKeySchema": {
+        "MgoIndexKeys": [
+          {
+            "Name": "title",
+            "Direction": "text"
+          },
+          {
+            "Name": "summary",
+            "Direction": "text"
+          },
+          {
+            "Name": "tags",
+            "Direction": "text"
+          }
+        ],
+        "MgoIsUnique": false
+      }
+    }
+  ]
+}

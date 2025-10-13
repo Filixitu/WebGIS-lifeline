@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "生命线",
+  "navigationBarBackgroundColor": "#667eea",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f8f9fa",
+  "usingComponents": {
+    "tab-bar": "../../components/TabBar",
+    "shelter-card": "../../components/ShelterCard"
+  }
+}

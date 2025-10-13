@@ -1,0 +1,352 @@
+
+.container.data-v-5194e907 {
+	min-height: 100vh;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	padding: 30rpx;
+	padding-bottom: 170rpx;
+}
+
+/* 页面头部/紧急求助已删除 */
+
+/* 灾害类型指导 */
+.disaster-guides.data-v-5194e907 {
+	background: white;
+	border-radius: 24rpx;
+	padding: 30rpx;
+	margin-bottom: 24rpx;
+	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.1);
+}
+.section-title.data-v-5194e907 {
+	font-size: 30rpx;
+	font-weight: 600;
+	color: #333;
+	margin-bottom: 24rpx;
+	display: block;
+}
+.guide-grid.data-v-5194e907 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16rpx;
+}
+.guide-item.data-v-5194e907 {
+	background: #f8f9fa;
+	border-radius: 16rpx;
+	padding: 24rpx;
+	text-align: center;
+	position: relative;
+	transition: transform 0.2s ease;
+}
+.guide-item.data-v-5194e907:active {
+	transform: scale(0.95);
+}
+.guide-icon.data-v-5194e907 {
+	font-size: 48rpx;
+	margin-bottom: 12rpx;
+	display: block;
+}
+.guide-title.data-v-5194e907 {
+	font-size: 26rpx;
+	font-weight: 600;
+	color: #333;
+	display: block;
+	margin-bottom: 6rpx;
+}
+.guide-desc.data-v-5194e907 {
+	font-size: 20rpx;
+	color: #666;
+	display: block;
+	margin-bottom: 12rpx;
+	line-height: 1.3;
+}
+.guide-level.data-v-5194e907 {
+	font-size: 18rpx;
+	padding: 4rpx 8rpx;
+	border-radius: 12rpx;
+	position: absolute;
+	top: 12rpx;
+	right: 12rpx;
+}
+.guide-level.high.data-v-5194e907 {
+	background: rgba(244,67,54,0.1);
+	color: #f44336;
+}
+.guide-level.medium.data-v-5194e907 {
+	background: rgba(255,152,0,0.1);
+	color: #ff9800;
+}
+.guide-level.low.data-v-5194e907 {
+	background: rgba(76,175,80,0.1);
+	color: #4caf50;
+}
+
+/* 应急步骤 */
+.emergency-steps.data-v-5194e907 {
+	background: white;
+	border-radius: 24rpx;
+	padding: 30rpx;
+	margin-bottom: 24rpx;
+	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.1);
+}
+.steps-list.data-v-5194e907 {
+	display: flex;
+	flex-direction: column;
+	gap: 24rpx;
+}
+.step-item.data-v-5194e907 {
+	display: flex;
+	align-items: flex-start;
+	gap: 16rpx;
+}
+.step-number.data-v-5194e907 {
+	width: 56rpx;
+	height: 56rpx;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: white;
+	font-size: 26rpx;
+	font-weight: bold;
+	flex-shrink: 0;
+}
+.step-content.data-v-5194e907 {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 8rpx;
+}
+.step-title.data-v-5194e907 {
+	font-size: 26rpx;
+	font-weight: 600;
+	color: #333;
+}
+.step-desc.data-v-5194e907 {
+	font-size: 22rpx;
+	color: #666;
+	line-height: 1.4;
+}
+.step-tips.data-v-5194e907 {
+	background: rgba(102,126,234,0.1);
+	border-radius: 12rpx;
+	padding: 12rpx;
+	margin-top: 8rpx;
+}
+.tip-label.data-v-5194e907 {
+	font-size: 20rpx;
+	color: #667eea;
+	font-weight: 600;
+	display: block;
+	margin-bottom: 4rpx;
+}
+.tip-text.data-v-5194e907 {
+	font-size: 20rpx;
+	color: #666;
+	line-height: 1.3;
+}
+
+/* 指导详情弹层 */
+.guide-detail-mask.data-v-5194e907 {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 1000;
+}
+.guide-detail-panel.data-v-5194e907 {
+    width: 100%;
+    max-height: 75vh;
+    background: #ffffff;
+    border-top-left-radius: 24rpx;
+    border-top-right-radius: 24rpx;
+    padding: 24rpx;
+}
+.detail-header.data-v-5194e907 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8rpx;
+}
+.detail-title.data-v-5194e907 {
+    font-size: 32rpx;
+    font-weight: 700;
+    color: #333;
+}
+.detail-close.data-v-5194e907 {
+    font-size: 32rpx;
+    color: #999;
+}
+.detail-scroll.data-v-5194e907 {
+    max-height: 60vh;
+}
+.detail-section.data-v-5194e907 {
+    margin-top: 16rpx;
+    background: #f8f9fa;
+    border-radius: 16rpx;
+    padding: 16rpx;
+}
+.detail-section.danger.data-v-5194e907 {
+    background: rgba(244,67,54,0.06);
+}
+.detail-section-title.data-v-5194e907 {
+    font-size: 24rpx;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8rpx;
+    display: block;
+}
+.detail-list.data-v-5194e907 {
+    display: flex;
+    flex-direction: column;
+    gap: 6rpx;
+}
+.detail-item.data-v-5194e907 {
+    font-size: 22rpx;
+    color: #555;
+    line-height: 1.5;
+}
+.detail-footer.data-v-5194e907 {
+    margin-top: 16rpx;
+}
+.detail-btn.data-v-5194e907 {
+    width: 100%;
+    text-align: center;
+    background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+    color: #fff;
+    border-radius: 16rpx;
+    padding: 18rpx 0;
+    font-size: 28rpx;
+    font-weight: 600;
+}
+
+/* 应急物资 */
+.emergency-supplies.data-v-5194e907 {
+	background: white;
+	border-radius: 24rpx;
+	padding: 30rpx;
+	margin-bottom: 24rpx;
+	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.1);
+}
+.supplies-grid.data-v-5194e907 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16rpx;
+}
+.supply-item.data-v-5194e907 {
+	background: #f8f9fa;
+	border-radius: 16rpx;
+	padding: 20rpx;
+	text-align: center;
+	position: relative;
+}
+.supply-icon.data-v-5194e907 {
+	font-size: 40rpx;
+	margin-bottom: 8rpx;
+	display: block;
+}
+.supply-name.data-v-5194e907 {
+	font-size: 24rpx;
+	font-weight: 600;
+	color: #333;
+	display: block;
+	margin-bottom: 4rpx;
+}
+.supply-desc.data-v-5194e907 {
+	font-size: 18rpx;
+	color: #666;
+	display: block;
+	margin-bottom: 8rpx;
+	line-height: 1.3;
+}
+.supply-priority.data-v-5194e907 {
+	font-size: 18rpx;
+	padding: 4rpx 8rpx;
+	border-radius: 12rpx;
+}
+.supply-priority.high.data-v-5194e907 {
+	background: rgba(244,67,54,0.1);
+	color: #f44336;
+}
+.supply-priority.medium.data-v-5194e907 {
+	background: rgba(255,152,0,0.1);
+	color: #ff9800;
+}
+.supply-priority.low.data-v-5194e907 {
+	background: rgba(76,175,80,0.1);
+	color: #4caf50;
+}
+
+/* 救援联系方式 */
+.rescue-contacts.data-v-5194e907 {
+	background: white;
+	border-radius: 24rpx;
+	padding: 30rpx;
+	margin-bottom: 24rpx;
+	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.1);
+}
+.contact-list.data-v-5194e907 {
+	display: flex;
+	flex-direction: column;
+	gap: 16rpx;
+}
+.contact-item.data-v-5194e907 {
+	display: flex;
+	align-items: center;
+	gap: 16rpx;
+	padding: 20rpx;
+	background: #f8f9fa;
+	border-radius: 16rpx;
+	transition: background-color 0.2s ease;
+}
+.contact-item.data-v-5194e907:active {
+	background: #e9ecef;
+}
+.contact-icon.data-v-5194e907 {
+	width: 70rpx;
+	height: 70rpx;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 36rpx;
+	flex-shrink: 0;
+}
+.contact-content.data-v-5194e907 {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 4rpx;
+}
+.contact-name.data-v-5194e907 {
+	font-size: 26rpx;
+	font-weight: 600;
+	color: #333;
+}
+.contact-phone.data-v-5194e907 {
+	font-size: 22rpx;
+	color: #667eea;
+}
+.contact-desc.data-v-5194e907 {
+	font-size: 20rpx;
+	color: #666;
+}
+.contact-call.data-v-5194e907 {
+	width: 56rpx;
+	height: 56rpx;
+	background: #4caf50;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.2s ease;
+}
+.contact-call.data-v-5194e907:active {
+	transform: scale(0.9);
+}
+.call-icon.data-v-5194e907 {
+	font-size: 28rpx;
+	color: white;
+}

@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "智能地图",
+  "navigationBarBackgroundColor": "#667eea",
+  "navigationBarTextStyle": "white",
+  "enablePullDownRefresh": false,
+  "usingComponents": {
+    "tab-bar": "../../components/TabBar",
+    "search-suggest-list": "../../components/SearchSuggestList",
+    "search-result-list": "../../components/SearchResultList",
+    "shelter-card": "../../components/ShelterCard"
+  }
+}

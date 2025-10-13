@@ -1,0 +1,29 @@
+{
+  "indexes": [
+    {
+      "IndexName": "status_priority_time",
+      "MgoKeySchema": {
+        "MgoIndexKeys": ["status", "priority", "create_time"],
+        "MgoIndexType": "normal",
+        "MgoIsUnique": false
+      }
+    },
+    {
+      "IndexName": "geo_location",
+      "MgoKeySchema": {
+        "MgoIndexKeys": ["region.lat", "region.lng"],
+        "MgoIndexType": "normal",
+        "MgoIsUnique": false
+      }
+    },
+    {
+      "IndexName": "level_type",
+      "MgoKeySchema": {
+        "MgoIndexKeys": ["level", "type"],
+        "MgoIndexType": "normal",
+        "MgoIsUnique": false
+      }
+    }
+  ]
+}
+

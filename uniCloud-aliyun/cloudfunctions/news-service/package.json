@@ -1,0 +1,10 @@
+{
+  "name": "news-service",
+  "version": "1.0.0",
+  "description": "资讯信息服务云对象",
+  "main": "index.obj.js",
+  "dependencies": {
+  },
+  "author": "",
+  "license": "ISC"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "data-sync",
+  "version": "1.0.0",
+  "description": "数据同步云函数",
+  "main": "index.js",
+  "dependencies": {
+  },
+  "author": "",
+  "license": "ISC"
+}

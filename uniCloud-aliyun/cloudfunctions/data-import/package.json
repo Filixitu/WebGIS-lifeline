@@ -1,0 +1,10 @@
+{
+  "name": "data-import",
+  "version": "1.0.0",
+  "description": "数据导入云对象",
+  "main": "index.obj.js",
+  "scripts": {},
+  "author": "",
+  "license": "MIT"
+}
+
