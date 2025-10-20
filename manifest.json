@@ -227,11 +227,23 @@
         "devServer" : {
             "port" : 8080,
             "disableHostCheck" : true,
-            "https" : false
+            "https" : false,
+            "proxy" : {
+                "/api/qq-map/" : {
+                    "target" : "https://apis.map.qq.com/",
+                    "changeOrigin" : true,
+                    "secure" : true,
+                    "pathRewrite" : {
+                        "^/api/qq-map/" : ""
+                    }
+                }
+            }
         },
         "router" : {
             "mode" : "hash"
-        }
+        },
+        "title" : "生命线 - 应急避险导航系统",
+        "domain" : ""
     },
     "_spaceID" : "9f6xxxxxxxxxxxxxxxxxxxx3fe4",
     "fallbackLocale" : "zh-Hans",

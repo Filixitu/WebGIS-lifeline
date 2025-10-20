@@ -1,4 +1,6 @@
 // 预警信息服务
+import { locateWithFallback } from './location.js'
+
 class AlertService {
   constructor() {
     this.alertObj = uniCloud.importObject('alert-service')
@@ -63,7 +65,6 @@ class AlertService {
       // 1. 获取用户位置
       console.log('开始获取用户位置...')
       const userLocation = await this._getUserLocation()
-      console.log('用户位置:', userLocation)
 
       // 2. 调用云函数获取附近预警
       console.log(`查询 ${radius/1000}km 范围内的预警...`)
@@ -87,7 +88,7 @@ class AlertService {
         this.alertsCache = formattedData
         this.alertsCacheTime = now
 
-        console.log(`成功获取 ${formattedData.list.length} 条附近预警`)
+        console.log('成功获取附近预警')
         return formattedData
       } else {
         throw new Error(result.message)
@@ -203,7 +204,6 @@ class AlertService {
     }
 
     // 获取新位置
-    const { locateWithFallback } = require('./location.js')
     const { position } = await locateWithFallback()
 
     if (!position || !position.lat || !position.lng) {
@@ -329,7 +329,7 @@ class AlertService {
    */
   async createAlert(alertData) {
     try {
-      console.log('发送到云对象的数据:', alertData)
+      console.log('发送预警数据到云端')
       
       // 数据验证
       const validation = this.validateAlertData(alertData)
@@ -343,7 +343,6 @@ class AlertService {
       }
       
       const result = await this.alertObj.createAlert(alertData)
-      console.log('云对象返回结果:', result)
       
       if (result.code === 0) {
         uni.showToast({

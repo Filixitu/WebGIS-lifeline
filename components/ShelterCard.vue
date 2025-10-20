@@ -1,5 +1,5 @@
 <template>
-    <view class="nearby-shelters">
+    <view class="nearby-shelters" :class="{ 'full-height': fullHeight }">
         <view class="shelter-header">
             <text class="shelter-title">附近避险点</text>
             <view class="shelter-right">
@@ -13,7 +13,7 @@
                 </view>
             </view>
         </view>
-        <scroll-view class="shelter-list" scroll-y>
+        <scroll-view class="shelter-list" :class="{ 'full-height-list': fullHeight }" scroll-y>
             <view
                 class="shelter-item"
                 v-for="(shelter, index) in shelters"
@@ -48,6 +48,10 @@ import { locateWithFallback, queryNearbyShelters } from '@/services/location.js'
 // Props
 const props = defineProps({
     showTip: {
+        type: Boolean,
+        default: false
+    },
+    fullHeight: {
         type: Boolean,
         default: false
     }
@@ -191,37 +195,51 @@ defineExpose({ handleRefresh })
     margin-bottom: 24rpx;
 }
 
+.nearby-shelters.full-height {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+    border-radius: 12px;
+    min-height: 0;
+}
+
 .shelter-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 24rpx;
-    border-bottom: 1rpx solid #f0f0f0;
+    padding: 16rpx 20rpx;
+    border-bottom: 2rpx solid #f0f0f0;
+    flex-shrink: 0;
 }
 
 .shelter-right { 
     display: flex; 
-    gap: 16rpx; 
-    align-items: center; 
+    gap: 12rpx; 
+    align-items: center;
+    flex-wrap: wrap;
 }
 
 .shelter-title { 
-    font-size: 30rpx; 
+    font-size: 28rpx; 
     font-weight: 600; 
     color: #333; 
 }
 
 .shelter-count { 
-    font-size: 22rpx; 
-    color: #666; 
+    font-size: 20rpx; 
+    color: #999;
+    background: #f5f5f5;
+    padding: 4rpx 10rpx;
+    border-radius: 10rpx;
 }
 
 .shelter-tip { 
-    font-size: 22rpx; 
+    font-size: 20rpx; 
     color: #667eea; 
     background: rgba(102,126,234,0.1); 
-    padding: 6rpx 12rpx; 
-    border-radius: 16rpx; 
+    padding: 4rpx 10rpx; 
+    border-radius: 12rpx; 
 }
 
 .cache-tip {
@@ -283,13 +301,26 @@ defineExpose({ handleRefresh })
     max-height: 450rpx; 
 }
 
+.shelter-list.full-height-list {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+    height: 100%;
+}
+
 .shelter-item { 
     display: flex; 
     align-items: center; 
-    padding: 24rpx; 
+    padding: 16rpx 20rpx; 
     border-bottom: 1rpx solid #f5f5f5; 
-    gap: 16rpx; 
-    transition: background-color 0.2s ease; 
+    gap: 12rpx; 
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    cursor: pointer;
+}
+
+.shelter-item:hover { 
+    background-color: rgba(102, 126, 234, 0.05);
+    transform: translateX(4rpx);
 }
 
 .shelter-item:active { 
@@ -301,11 +332,12 @@ defineExpose({ handleRefresh })
 }
 
 .shelter-icon { 
-    font-size: 40rpx; 
-    width: 70rpx; 
-    height: 70rpx; 
-    background: #f8f9fa; 
-    border-radius: 16rpx; 
+    font-size: 32rpx; 
+    width: 56rpx; 
+    height: 56rpx; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12rpx; 
     display: flex; 
     align-items: center; 
     justify-content: center; 
@@ -316,30 +348,39 @@ defineExpose({ handleRefresh })
     flex: 1; 
     display: flex; 
     flex-direction: column; 
-    gap: 6rpx; 
+    gap: 4rpx;
+    min-width: 0;
 }
 
 .shelter-name { 
-    font-size: 26rpx; 
+    font-size: 24rpx; 
     font-weight: 600; 
-    color: #333; 
+    color: #333;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .shelter-distance { 
-    font-size: 22rpx; 
-    color: #667eea; 
+    font-size: 20rpx; 
+    color: #667eea;
+    font-weight: 500;
 }
 
 .shelter-address { 
-    font-size: 20rpx; 
+    font-size: 18rpx; 
     color: #666; 
-    line-height: 1.3; 
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .shelter-status { 
-    padding: 6rpx 12rpx; 
-    border-radius: 16rpx; 
-    font-size: 20rpx; 
+    padding: 4rpx 10rpx; 
+    border-radius: 12rpx; 
+    font-size: 18rpx;
+    flex-shrink: 0;
 }
 
 .shelter-status.available,

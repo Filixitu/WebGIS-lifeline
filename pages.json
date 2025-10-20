@@ -152,7 +152,7 @@
 		"navigationBarTextStyle": "white",
 		"navigationBarTitleText": "生命线",
 		"navigationBarBackgroundColor": "#667eea",
-		"backgroundColor": "#f8f9fa"
+		"backgroundColor": "#f5f7fa"
 		/* #ifdef H5 */
 		,"navigationStyle": "custom"
 		/* #endif */

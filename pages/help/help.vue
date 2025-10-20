@@ -1,148 +1,247 @@
 <template>
-	<view class="container">
-
-		<!-- 灾害类型指导 -->
-		<view class="disaster-guides">
-			<text class="section-title">灾害类型指导</text>
-			<view class="guide-grid">
-				<view class="guide-item" v-for="(guide, index) in disasterGuides" :key="index" @click="viewGuide(guide)">
-					<view class="guide-icon">{{ guide.icon }}</view>
-					<text class="guide-title">{{ guide.title }}</text>
-					<text class="guide-desc">{{ guide.description }}</text>
-					<view class="guide-level" :class="guide.level">{{ guide.levelText }}</view>
-				</view>
-			</view>
-		</view>
-
-		<!-- 应急步骤 -->
-		<view class="emergency-steps">
-			<text class="section-title">应急避险步骤</text>
-			<view class="steps-list">
-				<view class="step-item" v-for="(step, index) in emergencySteps" :key="index">
-					<view class="step-number">{{ index + 1 }}</view>
-					<view class="step-content">
-						<text class="step-title">{{ step.title }}</text>
-						<text class="step-desc">{{ step.description }}</text>
-						<view class="step-tips">
-							<text class="tip-label">注意事项：</text>
-							<text class="tip-text">{{ step.tips }}</text>
-						</view>
-					</view>
-				</view>
-			</view>
-		</view>
-
-		<!-- 指导详情弹层 -->
-		<view v-if="showGuideDetail" class="guide-detail-mask" @click="closeGuideDetail">
-			<view class="guide-detail-panel" @click.stop>
-				<view class="detail-header">
-					<text class="detail-title">{{ selectedGuide?.title }}</text>
-					<text class="detail-close" @click="closeGuideDetail">✕</text>
-				</view>
-				<scroll-view scroll-y class="detail-scroll">
-					<view class="detail-section" v-if="currentDetails.warnSigns?.length">
-						<text class="detail-section-title">预警征兆</text>
-						<view class="detail-list">
-							<text class="detail-item" v-for="(item, i) in currentDetails.warnSigns" :key="'ws-'+i">• {{ item }}</text>
-						</view>
-					</view>
-
-					<view class="detail-section" v-if="currentDetails.before?.length">
-						<text class="detail-section-title">事前准备</text>
-						<view class="detail-list">
-							<text class="detail-item" v-for="(item, i) in currentDetails.before" :key="'bf-'+i">• {{ item }}</text>
-						</view>
-					</view>
-
-					<view class="detail-section" v-if="currentDetails.during?.length">
-						<text class="detail-section-title">事发自救</text>
-						<view class="detail-list">
-							<text class="detail-item" v-for="(item, i) in currentDetails.during" :key="'dr-'+i">• {{ item }}</text>
-						</view>
-					</view>
-
-					<view class="detail-section" v-if="currentDetails.after?.length">
-						<text class="detail-section-title">事后处置</text>
-						<view class="detail-list">
-							<text class="detail-item" v-for="(item, i) in currentDetails.after" :key="'af-'+i">• {{ item }}</text>
-						</view>
-					</view>
-
-					<view class="detail-section danger" v-if="currentDetails.forbidden?.length">
-						<text class="detail-section-title">禁忌</text>
-						<view class="detail-list">
-							<text class="detail-item" v-for="(item, i) in currentDetails.forbidden" :key="'fb-'+i">• {{ item }}</text>
-						</view>
-					</view>
-				</scroll-view>
-				<view class="detail-footer">
-					<view class="detail-btn" @click="closeGuideDetail">我已了解</view>
-				</view>
-			</view>
-		</view>
-
-		<!-- 应急物资 -->
-		<view class="emergency-supplies">
-			<text class="section-title">应急物资清单</text>
-			<view class="supplies-grid">
-				<view class="supply-item" v-for="(supply, index) in emergencySupplies" :key="index">
-					<view class="supply-icon">{{ supply.icon }}</view>
-					<text class="supply-name">{{ supply.name }}</text>
-					<text class="supply-desc">{{ supply.description }}</text>
-					<view class="supply-priority" :class="supply.priority">{{ supply.priorityText }}</view>
-				</view>
-			</view>
-		</view>
-
-		<!-- 联系救援 -->
-		<view class="rescue-contacts">
-			<text class="section-title">救援联系方式</text>
-			<view class="contact-list">
-				<view class="contact-item" v-for="(contact, index) in rescueContacts" :key="index" @click="callRescue(contact)">
-					<view class="contact-icon">{{ contact.icon }}</view>
-					<view class="contact-content">
-						<text class="contact-name">{{ contact.name }}</text>
-						<text class="contact-phone">{{ contact.phone }}</text>
-						<text class="contact-desc">{{ contact.description }}</text>
-					</view>
-					<view class="contact-call">
-						<text class="call-icon">📞</text>
-					</view>
-				</view>
-			</view>
-		</view>
-
-    
+	<view class="web-container">
+		<!-- 顶部导航栏 -->
+		<WebNavBar />
 		
-		<!-- 底部导航 -->
-		<TabBar />
+		<!-- 侧边栏 -->
+		<WebSidebar />
+		
+		<!-- 主内容区 -->
+		<view class="main-wrapper">
+			<view class="content-container">
+				<!-- 页面标题 -->
+				<view class="page-header">
+					<view class="header-content">
+						<view class="header-icon">🛡️</view>
+						<view class="header-text">
+							<text class="header-title">应急指导</text>
+							<text class="header-subtitle">地质灾害避险知识与应急措施</text>
+						</view>
+					</view>
+				</view>
+
+				<!-- 灾害类型指导 -->
+				<view class="section-container">
+					<view class="section-header">
+						<text class="section-icon">⚠️</text>
+						<text class="section-title">灾害类型指导</text>
+					</view>
+					<view class="guide-grid">
+						<view 
+							class="guide-card" 
+							v-for="(guide, index) in disasterGuides" 
+							:key="index" 
+							@click="viewGuide(guide)"
+						>
+							<view class="guide-icon-wrapper">
+								<text class="guide-icon">{{ guide.icon }}</text>
+							</view>
+							<text class="guide-title">{{ guide.title }}</text>
+							<text class="guide-desc">{{ guide.description }}</text>
+							<view class="guide-level" :class="guide.level">
+								<text>{{ guide.levelText }}</text>
+							</view>
+						</view>
+					</view>
+				</view>
+
+				<!-- 应急避险步骤 -->
+				<view class="section-container">
+					<view class="section-header">
+						<text class="section-icon">📋</text>
+						<text class="section-title">应急避险步骤</text>
+					</view>
+					<view class="steps-container">
+						<view 
+							class="step-card" 
+							v-for="(step, index) in emergencySteps" 
+							:key="index"
+						>
+							<view class="step-number-wrapper">
+								<text class="step-number">{{ index + 1 }}</text>
+							</view>
+							<view class="step-content">
+								<text class="step-title">{{ step.title }}</text>
+								<text class="step-desc">{{ step.description }}</text>
+								<view class="step-tips">
+									<text class="tip-icon">💡</text>
+									<text class="tip-text">{{ step.tips }}</text>
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+
+				<!-- 两栏布局：应急物资 + 救援联系 -->
+				<view class="two-column-layout">
+					<!-- 应急物资 -->
+					<view class="column-card">
+						<view class="section-header">
+							<text class="section-icon">📦</text>
+							<text class="section-title">应急物资清单</text>
+						</view>
+						<view class="supplies-grid">
+							<view 
+								class="supply-card" 
+								v-for="(supply, index) in emergencySupplies" 
+								:key="index"
+							>
+								<view class="supply-icon">{{ supply.icon }}</view>
+								<view class="supply-content">
+									<text class="supply-name">{{ supply.name }}</text>
+									<text class="supply-desc">{{ supply.description }}</text>
+								</view>
+								<view class="supply-priority" :class="supply.priority">
+									{{ supply.priorityText }}
+								</view>
+							</view>
+						</view>
+					</view>
+
+					<!-- 救援联系 -->
+					<view class="column-card">
+						<view class="section-header">
+							<text class="section-icon">📞</text>
+							<text class="section-title">救援联系方式</text>
+						</view>
+						<view class="contact-list">
+							<view 
+								class="contact-card" 
+								v-for="(contact, index) in rescueContacts" 
+								:key="index"
+								@click="callRescue(contact)"
+							>
+								<view class="contact-icon">{{ contact.icon }}</view>
+								<view class="contact-content">
+									<text class="contact-name">{{ contact.name }}</text>
+									<text class="contact-number">{{ contact.number }}</text>
+								</view>
+								<view class="contact-action">
+									<text class="action-icon">📞</text>
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+
+		<!-- 指导详情弹窗 -->
+		<view v-if="showGuideDetail" class="modal-overlay" @click="closeGuideDetail">
+			<view class="modal-content detail-modal" @click.stop>
+				<view class="modal-header">
+					<view class="header-left">
+						<text class="modal-icon">{{ selectedGuide?.icon }}</text>
+						<text class="modal-title">{{ selectedGuide?.title }}</text>
+					</view>
+					<text class="modal-close" @click="closeGuideDetail">✕</text>
+				</view>
+				<view class="modal-body">
+					<!-- 预警征兆 -->
+					<view class="detail-section" v-if="currentDetails.warnSigns?.length">
+						<view class="detail-section-header">
+							<text class="detail-icon">👀</text>
+							<text class="detail-section-title">预警征兆</text>
+						</view>
+						<view class="detail-list">
+							<view class="detail-item" v-for="(item, i) in currentDetails.warnSigns" :key="'ws-'+i">
+								<text class="item-dot">•</text>
+								<text class="item-text">{{ item }}</text>
+							</view>
+						</view>
+					</view>
+
+					<!-- 事前准备 -->
+					<view class="detail-section" v-if="currentDetails.before?.length">
+						<view class="detail-section-header">
+							<text class="detail-icon">📝</text>
+							<text class="detail-section-title">事前准备</text>
+						</view>
+						<view class="detail-list">
+							<view class="detail-item" v-for="(item, i) in currentDetails.before" :key="'bf-'+i">
+								<text class="item-dot">•</text>
+								<text class="item-text">{{ item }}</text>
+							</view>
+						</view>
+					</view>
+
+					<!-- 事发自救 -->
+					<view class="detail-section" v-if="currentDetails.during?.length">
+						<view class="detail-section-header">
+							<text class="detail-icon">🚨</text>
+							<text class="detail-section-title">事发自救</text>
+						</view>
+						<view class="detail-list">
+							<view class="detail-item" v-for="(item, i) in currentDetails.during" :key="'dr-'+i">
+								<text class="item-dot">•</text>
+								<text class="item-text">{{ item }}</text>
+							</view>
+						</view>
+					</view>
+
+					<!-- 事后处置 -->
+					<view class="detail-section" v-if="currentDetails.after?.length">
+						<view class="detail-section-header">
+							<text class="detail-icon">✅</text>
+							<text class="detail-section-title">事后处置</text>
+						</view>
+						<view class="detail-list">
+							<view class="detail-item" v-for="(item, i) in currentDetails.after" :key="'af-'+i">
+								<text class="item-dot">•</text>
+								<text class="item-text">{{ item }}</text>
+							</view>
+						</view>
+					</view>
+
+					<!-- 禁忌事项 -->
+					<view class="detail-section danger" v-if="currentDetails.forbidden?.length">
+						<view class="detail-section-header">
+							<text class="detail-icon">⛔</text>
+							<text class="detail-section-title">禁忌事项</text>
+						</view>
+						<view class="detail-list">
+							<view class="detail-item" v-for="(item, i) in currentDetails.forbidden" :key="'fb-'+i">
+								<text class="item-dot">•</text>
+								<text class="item-text">{{ item }}</text>
+							</view>
+						</view>
+					</view>
+				</view>
+				<view class="modal-footer">
+					<view class="modal-btn confirm" @click="closeGuideDetail">
+						<text>我已了解</text>
+					</view>
+				</view>
+			</view>
+		</view>
 	</view>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
-import TabBar from '@/components/TabBar.vue'
+import WebNavBar from '@/components/WebNavBar.vue'
+import WebSidebar from '@/components/WebSidebar.vue'
 
 // 灾害类型指导
 const disasterGuides = ref([
 	{
 		title: '山体滑坡',
-		description: '了解山体滑坡的征兆和避险方法',
+		description: '山体滑坡的识别与避险',
 		icon: '🏔️',
 		level: 'high',
 		levelText: '高风险'
 	},
 	{
 		title: '泥石流',
-		description: '泥石流灾害的预防和应对措施',
+		description: '泥石流的预防与逃生',
 		icon: '🌊',
 		level: 'high',
 		levelText: '高风险'
 	},
 	{
 		title: '地面沉降',
-		description: '地面沉降的监测和避险指导',
-		icon: '📊',
+		description: '地面沉降的监测与应对',
+		icon: '📉',
 		level: 'medium',
 		levelText: '中风险'
 	},
@@ -313,7 +412,7 @@ const currentDetails = computed(() => {
     return guideDetailsMap[title] || { warnSigns: [], before: [], during: [], after: [], forbidden: [] }
 })
 
-// 查看指导详情（打开弹层）
+// 查看指导详情
 const viewGuide = (guide) => {
     selectedGuide.value = guide
     showGuideDetail.value = true
@@ -349,72 +448,76 @@ const emergencySupplies = ref([
 	},
 	{
 		name: '急救包',
-		description: '基本医疗用品和药品',
-		icon: '🏥',
-		priority: 'medium',
-		priorityText: '重要'
+		description: '基本药品和急救用品',
+		icon: '💊',
+		priority: 'high',
+		priorityText: '必备'
 	},
 	{
-		name: '保暖衣物',
-		description: '防寒保暖，应对恶劣天气',
-		icon: '🧥',
+		name: '收音机',
+		description: '电池供电，获取救援信息',
+		icon: '📻',
 		priority: 'medium',
 		priorityText: '重要'
 	},
 	{
 		name: '充电宝',
-		description: '保持通讯设备电量充足',
+		description: '保证通讯设备供电',
 		icon: '🔋',
 		priority: 'medium',
 		priorityText: '重要'
+	},
+	{
+		name: '防护用品',
+		description: '口罩、手套、雨衣等',
+		icon: '🧤',
+		priority: 'medium',
+		priorityText: '重要'
+	},
+	{
+		name: '绳索工具',
+		description: '绳子、哨子等求救工具',
+		icon: '🪢',
+		priority: 'low',
+		priorityText: '推荐'
 	}
 ])
 
 // 救援联系方式
 const rescueContacts = ref([
 	{
-		name: '地质灾害应急中心',
-		phone: '010-12345678',
-		description: '专业地质灾害救援服务',
-		icon: '🏔️'
-	},
-	{
-		name: '消防救援队',
-		phone: '119',
-		description: '火灾和紧急救援',
+		name: '火警',
+		number: '119',
 		icon: '🚒'
 	},
 	{
-		name: '医疗急救',
-		phone: '120',
-		description: '医疗急救服务',
+		name: '急救',
+		number: '120',
 		icon: '🚑'
 	},
 	{
-		name: '报警电话',
-		phone: '110',
-		description: '紧急情况报警',
-		icon: '🚔'
+		name: '报警',
+		number: '110',
+		icon: '🚓'
+	},
+	{
+		name: '地质灾害应急',
+		number: '12119',
+		icon: '⚠️'
 	}
 ])
 
-// 联系救援
+// 拨打救援电话
 const callRescue = (contact) => {
 	uni.showModal({
-		title: '联系救援',
-		content: `是否拨打${contact.name}？\n电话：${contact.phone}`,
+		title: '拨打电话',
+		content: `确定要拨打${contact.name}：${contact.number}吗？`,
 		confirmText: '拨打',
 		cancelText: '取消',
 		success: (res) => {
 			if (res.confirm) {
 				uni.makePhoneCall({
-					phoneNumber: contact.phone,
-					success: () => {
-						uni.showToast({
-							title: '正在拨打电话',
-							icon: 'success'
-						})
-					}
+					phoneNumber: contact.number
 				})
 			}
 		}
@@ -423,364 +526,369 @@ const callRescue = (contact) => {
 </script>
 
 <style scoped>
-.container {
+.web-container {
 	min-height: 100vh;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-	padding: 30rpx;
-	padding-bottom: 170rpx;
+	background: #f5f7fa;
 }
 
-/* 页面头部/紧急求助已删除 */
+.main-wrapper {
+	margin-left: 240px;
+	margin-top: 70px;
+	min-height: calc(100vh - 70px);
+	transition: margin-left 0.3s ease;
+}
 
-/* 灾害类型指导 */
-.disaster-guides {
+.content-container {
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 30px;
+}
+
+/* 页面头部 */
+.page-header {
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	border-radius: 16px;
+	padding: 28px;
+	margin-bottom: 30px;
+	color: white;
+}
+
+.header-content {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
+
+.header-icon {
+	width: 70px;
+	height: 70px;
+	background: rgba(255, 255, 255, 0.2);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 36px;
+}
+
+.header-text {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.header-title {
+	font-size: 32px;
+	font-weight: 700;
+}
+
+.header-subtitle {
+	font-size: 15px;
+	opacity: 0.9;
+}
+
+/* 分组容器 */
+.section-container {
+	margin-bottom: 30px;
 	background: white;
-	border-radius: 24rpx;
-	padding: 30rpx;
-	margin-bottom: 24rpx;
-	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.1);
+	border-radius: 16px;
+	padding: 24px;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.section-header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 20px;
+	padding-bottom: 16px;
+	border-bottom: 2px solid #f0f0f0;
+}
+
+.section-icon {
+	font-size: 24px;
 }
 
 .section-title {
-	font-size: 30rpx;
+	font-size: 20px;
 	font-weight: 600;
 	color: #333;
-	margin-bottom: 24rpx;
-	display: block;
 }
 
+/* 灾害指导网格 */
 .guide-grid {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16rpx;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 20px;
 }
 
-.guide-item {
+.guide-card {
 	background: #f8f9fa;
-	border-radius: 16rpx;
-	padding: 24rpx;
-	text-align: center;
-	position: relative;
-	transition: transform 0.2s ease;
-}
-
-.guide-item:active {
-	transform: scale(0.95);
-}
-
-.guide-icon {
-	font-size: 48rpx;
-	margin-bottom: 12rpx;
-	display: block;
-}
-
-.guide-title {
-	font-size: 26rpx;
-	font-weight: 600;
-	color: #333;
-	display: block;
-	margin-bottom: 6rpx;
-}
-
-.guide-desc {
-	font-size: 20rpx;
-	color: #666;
-	display: block;
-	margin-bottom: 12rpx;
-	line-height: 1.3;
-}
-
-.guide-level {
-	font-size: 18rpx;
-	padding: 4rpx 8rpx;
-	border-radius: 12rpx;
-	position: absolute;
-	top: 12rpx;
-	right: 12rpx;
-}
-
-.guide-level.high {
-	background: rgba(244,67,54,0.1);
-	color: #f44336;
-}
-
-.guide-level.medium {
-	background: rgba(255,152,0,0.1);
-	color: #ff9800;
-}
-
-.guide-level.low {
-	background: rgba(76,175,80,0.1);
-	color: #4caf50;
-}
-
-/* 应急步骤 */
-.emergency-steps {
-	background: white;
-	border-radius: 24rpx;
-	padding: 30rpx;
-	margin-bottom: 24rpx;
-	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.1);
-}
-
-.steps-list {
+	border-radius: 12px;
+	padding: 20px;
 	display: flex;
 	flex-direction: column;
-	gap: 24rpx;
+	align-items: center;
+	text-align: center;
+	gap: 12px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	border: 2px solid transparent;
 }
 
-.step-item {
-	display: flex;
-	align-items: flex-start;
-	gap: 16rpx;
+.guide-card:hover {
+	background: white;
+	border-color: #667eea;
+	transform: translateY(-4px);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-.step-number {
-	width: 56rpx;
-	height: 56rpx;
+.guide-icon-wrapper {
+	width: 70px;
+	height: 70px;
 	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: white;
-	font-size: 26rpx;
-	font-weight: bold;
+}
+
+.guide-icon {
+	font-size: 36px;
+}
+
+.guide-title {
+	font-size: 18px;
+	font-weight: 600;
+	color: #333;
+}
+
+.guide-desc {
+	font-size: 13px;
+	color: #666;
+	line-height: 1.5;
+}
+
+.guide-level {
+	padding: 4px 16px;
+	border-radius: 12px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.guide-level.high {
+	background: rgba(255, 107, 107, 0.1);
+	color: #ff6b6b;
+}
+
+.guide-level.medium {
+	background: rgba(255, 152, 0, 0.1);
+	color: #ff9800;
+}
+
+.guide-level.low {
+	background: rgba(76, 175, 80, 0.1);
+	color: #4caf50;
+}
+
+/* 应急步骤 */
+.steps-container {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.step-card {
+	display: flex;
+	gap: 20px;
+	padding: 20px;
+	background: #f8f9fa;
+	border-radius: 12px;
+	transition: all 0.3s ease;
+}
+
+.step-card:hover {
+	background: rgba(102, 126, 234, 0.05);
+	transform: translateX(4px);
+}
+
+.step-number-wrapper {
 	flex-shrink: 0;
+	width: 50px;
+	height: 50px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.step-number {
+	font-size: 24px;
+	font-weight: 700;
+	color: white;
 }
 
 .step-content {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 8rpx;
+	gap: 8px;
 }
 
 .step-title {
-	font-size: 26rpx;
+	font-size: 18px;
 	font-weight: 600;
 	color: #333;
 }
 
 .step-desc {
-	font-size: 22rpx;
+	font-size: 14px;
 	color: #666;
-	line-height: 1.4;
+	line-height: 1.6;
 }
 
 .step-tips {
-	background: rgba(102,126,234,0.1);
-	border-radius: 12rpx;
-	padding: 12rpx;
-	margin-top: 8rpx;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+	padding: 10px 14px;
+	background: rgba(102, 126, 234, 0.1);
+	border-radius: 8px;
 }
 
-.tip-label {
-	font-size: 20rpx;
-	color: #667eea;
-	font-weight: 600;
-	display: block;
-	margin-bottom: 4rpx;
+.tip-icon {
+	font-size: 16px;
 }
 
 .tip-text {
-	font-size: 20rpx;
-	color: #666;
-	line-height: 1.3;
+	font-size: 13px;
+	color: #667eea;
+	line-height: 1.5;
 }
 
-/* 指导详情弹层 */
-.guide-detail-mask {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.45);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 1000;
+/* 两栏布局 */
+.two-column-layout {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 24px;
+	margin-bottom: 30px;
 }
 
-.guide-detail-panel {
-    width: 100%;
-    max-height: 75vh;
-    background: #ffffff;
-    border-top-left-radius: 24rpx;
-    border-top-right-radius: 24rpx;
-    padding: 24rpx;
-}
-
-.detail-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8rpx;
-}
-
-.detail-title {
-    font-size: 32rpx;
-    font-weight: 700;
-    color: #333;
-}
-
-.detail-close {
-    font-size: 32rpx;
-    color: #999;
-}
-
-.detail-scroll {
-    max-height: 60vh;
-}
-
-.detail-section {
-    margin-top: 16rpx;
-    background: #f8f9fa;
-    border-radius: 16rpx;
-    padding: 16rpx;
-}
-
-.detail-section.danger {
-    background: rgba(244,67,54,0.06);
-}
-
-.detail-section-title {
-    font-size: 24rpx;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 8rpx;
-    display: block;
-}
-
-.detail-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6rpx;
-}
-
-.detail-item {
-    font-size: 22rpx;
-    color: #555;
-    line-height: 1.5;
-}
-
-.detail-footer {
-    margin-top: 16rpx;
-}
-
-.detail-btn {
-    width: 100%;
-    text-align: center;
-    background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
-    color: #fff;
-    border-radius: 16rpx;
-    padding: 18rpx 0;
-    font-size: 28rpx;
-    font-weight: 600;
+.column-card {
+	background: white;
+	border-radius: 16px;
+	padding: 24px;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
 /* 应急物资 */
-.emergency-supplies {
-	background: white;
-	border-radius: 24rpx;
-	padding: 30rpx;
-	margin-bottom: 24rpx;
-	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.1);
-}
-
 .supplies-grid {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16rpx;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 }
 
-.supply-item {
+.supply-card {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px;
 	background: #f8f9fa;
-	border-radius: 16rpx;
-	padding: 20rpx;
-	text-align: center;
-	position: relative;
+	border-radius: 10px;
+	transition: all 0.3s ease;
+}
+
+.supply-card:hover {
+	background: #e9ecef;
+	transform: translateX(4px);
 }
 
 .supply-icon {
-	font-size: 40rpx;
-	margin-bottom: 8rpx;
-	display: block;
+	width: 44px;
+	height: 44px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 22px;
+	flex-shrink: 0;
+}
+
+.supply-content {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
 }
 
 .supply-name {
-	font-size: 24rpx;
+	font-size: 15px;
 	font-weight: 600;
 	color: #333;
-	display: block;
-	margin-bottom: 4rpx;
 }
 
 .supply-desc {
-	font-size: 18rpx;
+	font-size: 12px;
 	color: #666;
-	display: block;
-	margin-bottom: 8rpx;
-	line-height: 1.3;
 }
 
 .supply-priority {
-	font-size: 18rpx;
-	padding: 4rpx 8rpx;
-	border-radius: 12rpx;
+	padding: 4px 12px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	flex-shrink: 0;
 }
 
 .supply-priority.high {
-	background: rgba(244,67,54,0.1);
-	color: #f44336;
+	background: rgba(255, 107, 107, 0.1);
+	color: #ff6b6b;
 }
 
 .supply-priority.medium {
-	background: rgba(255,152,0,0.1);
+	background: rgba(255, 152, 0, 0.1);
 	color: #ff9800;
 }
 
 .supply-priority.low {
-	background: rgba(76,175,80,0.1);
+	background: rgba(76, 175, 80, 0.1);
 	color: #4caf50;
 }
 
-/* 救援联系方式 */
-.rescue-contacts {
-	background: white;
-	border-radius: 24rpx;
-	padding: 30rpx;
-	margin-bottom: 24rpx;
-	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.1);
-}
-
+/* 救援联系 */
 .contact-list {
 	display: flex;
 	flex-direction: column;
-	gap: 16rpx;
+	gap: 12px;
 }
 
-.contact-item {
+.contact-card {
 	display: flex;
 	align-items: center;
-	gap: 16rpx;
-	padding: 20rpx;
+	gap: 14px;
+	padding: 16px;
 	background: #f8f9fa;
-	border-radius: 16rpx;
-	transition: background-color 0.2s ease;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: all 0.3s ease;
 }
 
-.contact-item:active {
-	background: #e9ecef;
+.contact-card:hover {
+	background: rgba(102, 126, 234, 0.1);
+	transform: translateX(4px);
 }
 
 .contact-icon {
-	width: 70rpx;
-	height: 70rpx;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	width: 48px;
+	height: 48px;
+	background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 36rpx;
+	font-size: 24px;
 	flex-shrink: 0;
 }
 
@@ -788,42 +896,228 @@ const callRescue = (contact) => {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 4rpx;
+	gap: 4px;
 }
 
 .contact-name {
-	font-size: 26rpx;
+	font-size: 15px;
 	font-weight: 600;
 	color: #333;
 }
 
-.contact-phone {
-	font-size: 22rpx;
+.contact-number {
+	font-size: 18px;
+	font-weight: 700;
 	color: #667eea;
 }
 
-.contact-desc {
-	font-size: 20rpx;
-	color: #666;
+.contact-action {
+	flex-shrink: 0;
 }
 
-.contact-call {
-	width: 56rpx;
-	height: 56rpx;
-	background: #4caf50;
-	border-radius: 50%;
+.action-icon {
+	font-size: 24px;
+}
+
+/* 详情弹窗 */
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.5);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	transition: transform 0.2s ease;
+	z-index: 9999;
+	padding: 20px;
 }
 
-.contact-call:active {
-	transform: scale(0.9);
+.modal-content {
+	background: white;
+	border-radius: 20px;
+	width: 100%;
+	max-width: 800px;
+	max-height: 85vh;
+	display: flex;
+	flex-direction: column;
+	animation: slideUp 0.3s ease;
 }
 
-.call-icon {
-	font-size: 28rpx;
+@keyframes slideUp {
+	from {
+		transform: translateY(50px);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+.modal-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 24px 28px;
+	border-bottom: 1px solid #f0f0f0;
+	flex-shrink: 0;
+}
+
+.header-left {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.modal-icon {
+	font-size: 28px;
+}
+
+.modal-title {
+	font-size: 22px;
+	font-weight: 600;
+	color: #333;
+}
+
+.modal-close {
+	font-size: 26px;
+	color: #999;
+	cursor: pointer;
+	padding: 4px;
+	transition: color 0.3s ease;
+}
+
+.modal-close:hover {
+	color: #666;
+}
+
+.modal-body {
+	flex: 1;
+	overflow-y: auto;
+	padding: 24px 28px;
+}
+
+.detail-section {
+	margin-bottom: 24px;
+}
+
+.detail-section:last-child {
+	margin-bottom: 0;
+}
+
+.detail-section.danger {
+	background: rgba(255, 107, 107, 0.05);
+	padding: 16px;
+	border-radius: 12px;
+	border-left: 4px solid #ff6b6b;
+}
+
+.detail-section-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 14px;
+}
+
+.detail-icon {
+	font-size: 20px;
+}
+
+.detail-section-title {
+	font-size: 17px;
+	font-weight: 600;
+	color: #333;
+}
+
+.detail-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.detail-item {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+
+.item-dot {
+	color: #667eea;
+	font-size: 16px;
+	line-height: 1.6;
+	flex-shrink: 0;
+}
+
+.item-text {
+	flex: 1;
+	font-size: 14px;
+	color: #555;
+	line-height: 1.6;
+}
+
+.modal-footer {
+	padding: 20px 28px;
+	border-top: 1px solid #f0f0f0;
+	flex-shrink: 0;
+}
+
+.modal-btn {
+	width: 100%;
+	text-align: center;
+	padding: 14px;
+	border-radius: 12px;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.modal-btn.confirm {
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 	color: white;
 }
-</style> 
+
+.modal-btn.confirm:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* 响应式设计 */
+@media screen and (max-width: 1200px) {
+	.main-wrapper {
+		margin-left: 70px;
+	}
+}
+
+@media screen and (max-width: 992px) {
+	.two-column-layout {
+		grid-template-columns: 1fr;
+	}
+	
+	.guide-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media screen and (max-width: 768px) {
+	.main-wrapper {
+		margin-left: 0;
+	}
+	
+	.content-container {
+		padding: 20px;
+	}
+	
+	.guide-grid {
+		grid-template-columns: 1fr;
+	}
+	
+	.step-card {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+}
+</style>
+

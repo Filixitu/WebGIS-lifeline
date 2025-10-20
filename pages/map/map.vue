@@ -1,209 +1,216 @@
 <template>
-	<view class="container">
-			<!-- 地图容器 -->
-	<view class="map-container">
-		<map
-			id="wx-map"
-			class="map-content"
-			:latitude="mpCenter.lat"
-			:longitude="mpCenter.lng"
-			:scale="mpScale"
-			:markers="mpMarkers"
-			:polyline="mpPolylines"
-			:show-location="true"
-			:show-compass="true"
-			:show-scale="true"
-			:enable-3D="false"
-			:enable-overlooking="false"
-			:enable-zoom="true"
-			:enable-scroll="true"
-			:enable-rotate="false"
-			@markertap="onMPMarkerTap"
-			@updated="onMapUpdated"
-		/>
+	<view class="web-container">
+		<!-- 顶部导航栏 -->
+		<WebNavBar />
 		
-		<!-- 统一图层切换按钮组 - 地图右下角 -->
-		<view class="unified-layer-container">
-			<!-- 路线模式切换按钮组（仅在已显示路线时出现），位于图层切换按钮左侧 -->
-			<view v-if="mapLayers.route" class="unified-layer-group">
-				<view 
-					class="unified-layer-btn" 
-					:class="{ active: routeMode === 'driving' }"
-					@click="setRouteMode('driving')"
-				>
-					<text class="unified-btn-text">驾车</text>
-				</view>
-				<view 
-					class="unified-layer-btn" 
-					:class="{ active: routeMode === 'walking' }"
-					@click="setRouteMode('walking')"
-				>
-					<text class="unified-btn-text">步行</text>
-				</view>
-			</view>
-
-			<view class="unified-layer-group">
-				<view 
-					class="unified-layer-btn" 
-					:class="{ active: currentMapType === 'vector' && !mapLayers.risk }"
-					@click="switchToVectorMap"
-				>
-					<text class="unified-btn-text">地图</text>
-				</view>
-                <view 
-                    class="unified-layer-btn risk-btn" 
-                    :class="{ active: mapLayers.shelter }"
-                    @click="toggleShelterLayer"
-                >
-                    <text class="unified-btn-text">避险点</text>
-                </view>
-			</view>
-
-		</view>
-
-		<!-- 路线信息卡片 - 地图底部居中，仅在存在路线且已获取距离时显示 -->
-		<view 
-			v-if="mapLayers.route && routeInfo.distance > 0" 
-			class="route-info-card route-info-centered"
-		>
-			<view class="route-info-main">
-				<text class="route-info-text">距离：{{ formatDistance(routeInfo.distance) }}</text>
-			</view>
-		</view>
-	</view>
-
-		<!-- 搜索栏和控制面板区域 -->
-		<view class="search-controls-area">
-		<!-- 搜索栏 -->
-		<view class="search-bar">
-			<view class="search-input">
-				<text class="search-icon">🔍</text>
-                <input 
-					class="search-text" 
-					placeholder="搜索地点或避险点" 
-					v-model="searchText"
-                    @input="onSearchInput"
-                    @confirm="handleSearch"
-					@focus="showSearchHistory = true"
+		<!-- 侧边栏 -->
+		<WebSidebar />
+		
+	<!-- 主内容区 -->
+	<view class="main-wrapper">
+		<view class="map-layout">
+			<!-- 地图容器 -->
+			<view class="map-container">
+				<!-- #ifdef MP-WEIXIN -->
+				<map
+					id="wx-map"
+					class="map-content"
+					:latitude="mpCenter.lat"
+					:longitude="mpCenter.lng"
+					:scale="mpScale"
+					:markers="mpMarkers"
+					:polyline="mpPolylines"
+					:show-location="true"
+					:show-compass="true"
+					:show-scale="true"
+					:enable-3D="false"
+					:enable-overlooking="false"
+					:enable-zoom="true"
+					:enable-scroll="true"
+					:enable-rotate="false"
+					@markertap="onMPMarkerTap"
+					@updated="onMapUpdated"
 				/>
-				<text 
-					v-if="searchText" 
-					class="clear-search-icon" 
-					@click="clearSearch"
-				>✕</text>
-			</view>
-			
+				<!-- #endif -->
+				
+				<!-- #ifdef H5 -->
+				<view id="h5-map" class="map-content"></view>
+				<!-- #endif -->
+				
+				<!-- 搜索栏 - 地图内左上角 -->
+				<view class="map-search-bar">
+					<view class="search-input">
+						<text class="search-icon">🔍</text>
+						<input 
+							class="search-text" 
+							placeholder="搜索地点或避险点" 
+							v-model="searchText"
+							@input="onSearchInput"
+							@confirm="handleSearch"
+							@focus="showSearchHistory = true"
+						/>
+						<text 
+							v-if="searchText" 
+							class="clear-search-icon" 
+							@click="clearSearch"
+						>✕</text>
+					</view>
+					
 			<!-- 搜索历史 -->
-			<view v-if="showSearchHistory && searchHistory.length > 0 && !searchText && !showSuggest" class="search-history-panel">
+			<view v-if="showSearchHistory && searchHistory.length > 0 && !searchText && !showSuggest" class="search-history-panel" @click.stop>
 				<view class="history-header">
 					<text class="history-title">最近搜索</text>
-					<text class="clear-history-btn" @click="clearSearchHistory">清空</text>
+					<view class="clear-history-btn" @click.stop="clearSearchHistory">
+						<text>清空</text>
+					</view>
 				</view>
 				<view class="history-tags">
-					<text 
+					<view 
 						class="history-tag" 
 						v-for="(item, index) in searchHistory" 
 						:key="index"
-						@click="selectHistoryItem(item)"
-					>{{ item }}</text>
+						@click.stop="selectHistoryItem(item)"
+					>
+						<text>{{ item }}</text>
+					</view>
 				</view>
 			</view>
-		</view>
+					
+					<!-- 搜索提示 -->
+					<SearchSuggestList
+						v-if="showSuggest && suggestList.length"
+						:suggestions="suggestList"
+						:loading="suggestLoading"
+						@select="onSelectSuggest"
+					/>
 
-
-            <!-- 搜索提示 -->
-            <SearchSuggestList
-                v-if="showSuggest && suggestList.length"
-                :suggestions="suggestList"
-                :loading="suggestLoading"
-                @select="onSelectSuggest"
-            />
-
-            <!-- 搜索结果列表 -->
-            <SearchResultList
-                v-if="searchResults.length"
-                :results="searchResults"
-                :loading="isSearching"
-                @select="selectSearchResult"
-            />
-			
-			<!-- 地图控制面板 -->
-			<view class="map-controls">
-				<view class="control-item" @click="handleLocation">
-					<text class="control-icon">📍</text>
-					<text class="control-text">定位</text>
+					<!-- 搜索结果列表 -->
+					<SearchResultList
+						v-if="searchResults.length"
+						:results="searchResults"
+						:loading="isSearching"
+						@select="selectSearchResult"
+					/>
 				</view>
 				
-				<view class="control-item" @click="handleRoute">
-					<text class="control-icon">🛣️</text>
-					<text class="control-text">路径</text>
-				</view>
-				<view class="control-item" @click="toggleShelterLayer">
-					<text class="control-icon">🏠</text>
-					<text class="control-text">避险点</text>
-				</view>
-				<!-- 通用返回按钮：清除搜索与路线 -->
-				<view class="control-item" @click="handleReset">
-					<text class="control-icon">↩️</text>
-					<text class="control-text">返回</text>
-				</view>
-			</view>
-		</view>
-
-
-
-		<!-- 主要内容区域 -->
-		<view class="content-area">
-			<!-- 当前位置信息 -->
-			<view class="location-info">
-				<view class="info-header">
-					<text class="info-title">当前位置</text>
-					<text class="info-status" :class="getStatusClass(locationStatus)">{{ locationStatus }}</text>
-				</view>
-				<view class="info-content">
-					<text class="info-address">{{ currentAddress }}</text>
-					<text class="info-coords">{{ currentCoords }}</text>
+				<!-- 地图控制面板 - 地图内左侧 -->
+				<view class="map-controls">
+					<view class="control-item" @click="handleLocation">
+						<text class="control-icon">📍</text>
+						<text class="control-text">定位</text>
+					</view>
 					
-					<!-- 附近POI信息 -->
-					<text v-if="locationDetails.nearbyPOI" class="info-poi">{{ locationDetails.nearbyPOI }}</text>
+					<view class="control-item" @click="handleRoute">
+						<text class="control-icon">🛣️</text>
+						<text class="control-text">路径</text>
+					</view>
 					
-					<!-- 参考位置信息 -->
-					<text v-if="locationDetails.reference" class="info-reference">参考：{{ locationDetails.reference }}</text>
+					<view class="control-item" @click="toggleShelterLayer">
+						<text class="control-icon">🏠</text>
+						<text class="control-text">避险点</text>
+					</view>
 					
-					<!-- 地址组件信息 -->
-					<view v-if="locationDetails.addressComponent" class="address-components">
-						<text class="component-title">详细地址：</text>
-						<text class="component-item" v-if="locationDetails.addressComponent.province">
-							{{ locationDetails.addressComponent.province }}
-						</text>
-						<text class="component-item" v-if="locationDetails.addressComponent.city">
-							{{ locationDetails.addressComponent.city }}
-						</text>
-						<text class="component-item" v-if="locationDetails.addressComponent.district">
-							{{ locationDetails.addressComponent.district }}
-						</text>
-						<text class="component-item" v-if="locationDetails.addressComponent.street">
-							{{ locationDetails.addressComponent.street }}
-						</text>
-						<text class="component-item" v-if="locationDetails.addressComponent.street_number">
-							{{ locationDetails.addressComponent.street_number }}号
-						</text>
+					<view class="control-item" @click="handleReset">
+						<text class="control-icon">↩️</text>
+						<text class="control-text">返回</text>
+					</view>
+				</view>
+				
+				<!-- 统一图层切换按钮组 - 地图右下角 -->
+				<view class="unified-layer-container">
+					<view v-if="mapLayers.route" class="unified-layer-group">
+						<view 
+							class="unified-layer-btn" 
+							:class="{ active: routeMode === 'driving' }"
+							@click="setRouteMode('driving')"
+						>
+							<text class="unified-btn-text">驾车</text>
+						</view>
+						<view 
+							class="unified-layer-btn" 
+							:class="{ active: routeMode === 'walking' }"
+							@click="setRouteMode('walking')"
+						>
+							<text class="unified-btn-text">步行</text>
+						</view>
+					</view>
+
+					<view class="unified-layer-group">
+						<view 
+							class="unified-layer-btn" 
+							:class="{ active: currentMapType === 'vector' && !mapLayers.risk }"
+							@click="switchToVectorMap"
+						>
+							<text class="unified-btn-text">地图</text>
+						</view>
+						<view 
+							class="unified-layer-btn risk-btn" 
+							:class="{ active: mapLayers.shelter }"
+							@click="toggleShelterLayer"
+						>
+							<text class="unified-btn-text">避险点</text>
+						</view>
+					</view>
+				</view>
+
+				<!-- 路线信息卡片 - 地图底部居中 -->
+				<view 
+					v-if="mapLayers.route && routeInfo.distance > 0" 
+					class="route-info-card route-info-centered"
+				>
+					<view class="route-info-main">
+						<text class="route-info-text">距离：{{ formatDistance(routeInfo.distance) }}</text>
 					</view>
 				</view>
 			</view>
 
-			<!-- 附近避险点：抽离为通用组件，保持点击导航行为 -->
-			<ShelterCard @shelter-click="selectShelter" />
+			<!-- 右侧边栏 - 附近避险点 -->
+			<view class="map-sidebar">
+				<!-- 当前位置信息 -->
+				<view class="location-info">
+					<view class="info-header">
+						<text class="info-title">当前位置</text>
+						<text class="info-status" :class="getStatusClass(locationStatus)">{{ locationStatus }}</text>
+					</view>
+					<view class="info-content">
+						<text class="info-address">{{ currentAddress }}</text>
+						<text class="info-coords" v-if="currentCoords">{{ currentCoords }}</text>
+					</view>
+				</view>
+
+		<!-- 附近避险点 -->
+		<ShelterCard :full-height="true" @shelter-click="selectShelter" />
 		</view>
-		
-		<!-- 底部导航 -->
-		<TabBar />
 	</view>
+	
+	<!-- 确认清空搜索历史弹窗 -->
+	<view v-if="showClearConfirm" class="confirm-overlay" @click="cancelClearHistory">
+		<view class="confirm-dialog" @click.stop>
+			<view class="confirm-header">
+				<text class="confirm-title">确认清空</text>
+			</view>
+			<view class="confirm-body">
+				<text class="confirm-text">确定要清空所有搜索历史吗？</text>
+			</view>
+			<view class="confirm-footer">
+				<view class="confirm-btn cancel" @click="cancelClearHistory">
+					<text>取消</text>
+				</view>
+				<view class="confirm-btn confirm" @click="confirmClearHistory">
+					<text>清空</text>
+				</view>
+			</view>
+		</view>
+	</view>
+	</view>
+</view>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import TabBar from '@/components/TabBar.vue'
+import { onShow } from '@dcloudio/uni-app'
+import WebNavBar from '@/components/WebNavBar.vue'
+import WebSidebar from '@/components/WebSidebar.vue'
 import { searchPlaces, suggestPlaces } from '@/services/qqmap.js'
 import { getRoute } from '@/services/qqmapDirections.js'
 import SearchSuggestList from '@/components/SearchSuggestList.vue'
@@ -248,6 +255,16 @@ const mpMarkers = ref([])
 const mpPolylines = ref([])
 let mpCtx = null
 
+// H5地图状态
+// #ifdef H5
+let h5Map = null // 腾讯地图实例
+let h5Markers = [] // H5端标记数组
+let h5Polylines = [] // H5端路线数组
+let h5LocationMarker = null // 用户位置标记
+let h5InfoWindow = null // 信息窗口
+let h5ShelterMarkers = null // H5端避险点标记图层
+// #endif
+
 // 获取状态样式类
 const getStatusClass = (status) => {
 	switch(status) {
@@ -264,6 +281,7 @@ const handleLocation = () => {
 		title: '定位中...'
 	})
 
+	// #ifdef MP-WEIXIN
 	// 微信小程序定位授权流程
 	uni.getSetting({
 		success: (res) => {
@@ -315,6 +333,18 @@ const handleLocation = () => {
 			fallbackToIPLocation()
 		}
 	})
+	// #endif
+	
+	// #ifdef H5
+	// H5端直接尝试获取定位，失败后使用IP定位
+	console.log('H5端：尝试获取浏览器定位')
+	tryDeviceLocation().then(() => {
+		console.log('H5设备定位成功')
+	}).catch((error) => {
+		console.warn('H5设备定位失败，使用IP定位:', error)
+		fallbackToIPLocation()
+	})
+	// #endif
 }
 
 // IP定位回退函数
@@ -347,6 +377,82 @@ const fallbackToIPLocation = () => {
 // 设备定位函数
 const tryDeviceLocation = () => {
 	return new Promise((resolve, reject) => {
+		// #ifdef H5
+		// H5端使用浏览器的Geolocation API
+		if (navigator.geolocation) {
+			navigator.geolocation.getCurrentPosition(
+				(position) => {
+					uni.hideLoading()
+					locationStatus.value = '已定位'
+					
+					const lat = position.coords.latitude
+					const lng = position.coords.longitude
+					currentCoords.value = `${lng.toFixed(6)}, ${lat.toFixed(6)}`
+					
+					const pos = { lat, lng }
+					
+					// 使用逆地址解析获取详细地址
+					reverseGeocoding(lat, lng).then((geoResult) => {
+						currentAddress.value = geoResult.address
+						locationDetails.value = {
+							nearbyPOI: geoResult.nearbyPOI,
+							reference: geoResult.reference,
+							addressComponent: geoResult.addressComponent,
+							pois: geoResult.pois
+						}
+						
+						updateMapCenter(pos, geoResult)
+						try { checkNearbyDisasters() } catch (e) {}
+						
+						uni.showToast({
+							title: '定位成功',
+							icon: 'success'
+						})
+						
+						resolve()
+					}).catch((geoError) => {
+						console.warn('H5逆地址解析失败:', geoError)
+						currentAddress.value = `经度: ${lng.toFixed(6)}, 纬度: ${lat.toFixed(6)}`
+						updateMapCenter(pos)
+						
+						uni.showToast({
+							title: '定位成功',
+							icon: 'success'
+						})
+						
+						resolve()
+					})
+				},
+				(error) => {
+					uni.hideLoading()
+					let errorMsg = '定位失败'
+					switch(error.code) {
+						case error.PERMISSION_DENIED:
+							errorMsg = '用户拒绝定位请求'
+							break
+						case error.POSITION_UNAVAILABLE:
+							errorMsg = '位置信息不可用'
+							break
+						case error.TIMEOUT:
+							errorMsg = '定位请求超时'
+							break
+					}
+					console.error('H5定位失败:', errorMsg)
+					reject(new Error(errorMsg))
+				},
+				{
+					enableHighAccuracy: true,
+					timeout: 10000,
+					maximumAge: 0
+				}
+			)
+		} else {
+			reject(new Error('浏览器不支持定位'))
+		}
+		return
+		// #endif
+		
+		// #ifdef MP-WEIXIN
 		// 尝试多种定位方式
 		const tryGetLocation = (attempt = 1) => {
 			const configs = [
@@ -500,6 +606,7 @@ const tryDeviceLocation = () => {
 		
 		// 开始尝试设备定位
 		tryGetLocation()
+		// #endif
 	})
 }
 
@@ -692,7 +799,17 @@ const handleShelter = async () => {
     try {
       if (mapLayers.value.shelter) {
         // 先移除旧图层再重建，确保与最新数据同步
-        try { mapLayers.value.shelter.setMap(null) } catch (e) {}
+        // #ifdef MP-WEIXIN
+        // 小程序端：清除避险点标记
+        const shelterIds = (shelters?.value || []).map((s, idx) => Number(s.id || idx + 1))
+        mpMarkers.value = mpMarkers.value.filter(marker => !shelterIds.includes(Number(marker.id)))
+        // #endif
+        
+        // #ifdef H5
+        // H5端：清除避险点标记
+        clearH5ShelterMarkers()
+        // #endif
+        
         mapLayers.value.shelter = null
         createShelterLayer()
       }
@@ -750,7 +867,17 @@ const switchToVectorMap = () => {
 	try {
         // 关闭避险点图层（切换底图时不显示避险点）
         if (mapLayers.value.shelter) {
-            mpMarkers.value = []
+            // #ifdef MP-WEIXIN
+            // 小程序端：清除避险点标记
+			const shelterIds = (shelters?.value || []).map((s, idx) => Number(s.id || idx + 1))
+			mpMarkers.value = mpMarkers.value.filter(marker => !shelterIds.includes(Number(marker.id)))
+            // #endif
+			
+			// #ifdef H5
+			// H5端：清除避险点标记
+			clearH5ShelterMarkers()
+			// #endif
+			
             mapLayers.value.shelter = null
         }
 		
@@ -809,7 +936,17 @@ const toggleShelterLayer = () => {
 			console.log('避险点图层已开启')
 		} else {
 			// 移除避险点图层
-			mpMarkers.value = []
+			// #ifdef MP-WEIXIN
+			// 小程序端：清除避险点标记，保留其他标记（如搜索、路线标记）
+			const shelterIds = (shelters?.value || []).map((s, idx) => Number(s.id || idx + 1))
+			mpMarkers.value = mpMarkers.value.filter(marker => !shelterIds.includes(Number(marker.id)))
+			// #endif
+			
+			// #ifdef H5
+			// H5端：清除避险点标记图层
+			clearH5ShelterMarkers()
+			// #endif
+			
 			mapLayers.value.shelter = null
 			
 			uni.showToast({
@@ -833,6 +970,8 @@ const toggleShelterLayer = () => {
 const createShelterLayer = () => {
 	try {
 		const items = Array.isArray(shelters?.value) ? shelters.value : []
+		
+		// #ifdef MP-WEIXIN
 		mpMarkers.value = items.map((s, idx) => ({
 			id: Number(s.id || idx + 1),
 			latitude: s.location?.lat,
@@ -843,8 +982,14 @@ const createShelterLayer = () => {
 			callout: { content: s.name || '', display: 'BYCLICK' }
 		}))
 		if (items[0]) mpCenter.value = { lat: items[0].location?.lat, lng: items[0].location?.lng }
+		// #endif
+		
+		// #ifdef H5
+		renderH5ShelterMarkers(items)
+		// #endif
+		
 		mapLayers.value.shelter = true
-		console.log('避险点图层创建成功，标记数量:', items.length)
+		console.log('避险点图层创建成功')
 	} catch (error) {
 		console.error('创建避险点图层失败:', error)
 		throw error
@@ -861,6 +1006,7 @@ const suggestLoading = ref(false)
 const showSuggest = ref(false)
 const searchHistory = ref([])
 const showSearchHistory = ref(false)
+const showClearConfirm = ref(false)
 
 // 初始化搜索历史
 const initSearchHistory = () => {
@@ -902,23 +1048,31 @@ const saveSearchHistory = (keyword) => {
 
 // 清理搜索图层
 const clearSearchLayers = () => {
+  // #ifdef MP-WEIXIN
   // 清除搜索结果markers，但保留避险点
   if (!mapLayers.value.shelter) {
     mpMarkers.value = []
   }
+  // #endif
+  
+  // #ifdef H5
+  clearH5SearchMarkers()
+  // #endif
+  
   mapLayers.value.search = null
   mapLayers.value.searchHighlight = null
 }
 
 // 创建搜索结果点图层
 const renderSearchResultsOnMap = (results) => {
-  console.log('🗺️ 开始在地图上渲染搜索结果:', results)
+  console.log('🗺️ 渲染搜索结果到地图')
   if (!results || results.length === 0) {
     console.warn('⚠️ 没有搜索结果需要渲染')
     return
   }
   
   try {
+    // #ifdef MP-WEIXIN
     const markers = results.map((item, idx) => {
       if (!item.location || typeof item.location.lat !== 'number' || typeof item.location.lng !== 'number') {
         console.error('❌ 地点缺少有效坐标:', item)
@@ -936,16 +1090,18 @@ const renderSearchResultsOnMap = (results) => {
       }
     }).filter(marker => marker !== null)
     
-    console.log('📍 生成的地图标记:', markers)
     mpMarkers.value = markers
     
     if (results[0] && results[0].location) {
       const newCenter = { lat: results[0].location.lat, lng: results[0].location.lng }
-      console.log('🎯 地图中心更新为:', newCenter)
       mpCenter.value = newCenter
       mpScale.value = Math.max(12, mpScale.value)
-      console.log('🔍 地图缩放级别:', mpScale.value)
     }
+    // #endif
+    
+    // #ifdef H5
+    renderH5SearchMarkers(results)
+    // #endif
     
     console.log('✅ 地图渲染完成')
   } catch (e) {
@@ -955,7 +1111,7 @@ const renderSearchResultsOnMap = (results) => {
 
 // 高亮单个搜索点
 const highlightSearchItem = (item) => {
-  console.log('⭐ 开始高亮搜索地点:', item)
+  console.log('⭐ 高亮搜索地点')
   
   if (!item) {
     console.warn('⚠️ 没有地点信息需要高亮')
@@ -963,7 +1119,7 @@ const highlightSearchItem = (item) => {
   }
   
   if (!item.location || typeof item.location.lat !== 'number' || typeof item.location.lng !== 'number') {
-    console.error('❌ 地点缺少有效坐标，无法高亮:', item.location)
+    console.error('❌ 地点缺少有效坐标，无法高亮')
     return
   }
   
@@ -972,7 +1128,6 @@ const highlightSearchItem = (item) => {
     const others = (mpMarkers.value || []).filter(m => Number(m.id) !== centerId)
     const newCenter = { lat: item.location.lat, lng: item.location.lng }
     
-    console.log('🎯 高亮地点中心:', newCenter)
     mpCenter.value = newCenter
     mpScale.value = Math.max(15, mpScale.value)
     
@@ -987,7 +1142,7 @@ const highlightSearchItem = (item) => {
     }
     
     mpMarkers.value = [...others, highlightMarker]
-    console.log('✅ 地点高亮完成，标记数量:', mpMarkers.value.length)
+    console.log('✅ 地点高亮完成')
   } catch (e) {
     console.error('❌ 高亮地点失败:', e)
   }
@@ -1056,24 +1211,37 @@ const selectHistoryItem = (keyword) => {
 
 // 清空搜索历史
 const clearSearchHistory = () => {
-	uni.showModal({
-		title: '确认清空',
-		content: '确定要清空所有搜索历史吗？',
-		success: (res) => {
-			if (res.confirm) {
-				searchHistory.value = []
-				try {
-					uni.removeStorageSync('map_search_history')
-					uni.showToast({
-						title: '已清空',
-						icon: 'success'
-					})
-				} catch (e) {
-					console.error('清空搜索历史失败:', e)
-				}
-			}
-		}
-	})
+	console.log('🗑️ 点击清空搜索历史按钮')
+	showClearConfirm.value = true
+}
+
+// 确认清空搜索历史
+const confirmClearHistory = () => {
+	console.log('✅ 用户确认清空')
+	searchHistory.value = []
+	showSearchHistory.value = false
+	showClearConfirm.value = false
+	try {
+		uni.removeStorageSync('map_search_history')
+		console.log('✅ 本地存储已清除')
+		uni.showToast({
+			title: '已清空搜索历史',
+			icon: 'success',
+			duration: 1500
+		})
+	} catch (e) {
+		console.error('❌ 清空搜索历史失败:', e)
+		uni.showToast({
+			title: '清空失败',
+			icon: 'none'
+		})
+	}
+}
+
+// 取消清空搜索历史
+const cancelClearHistory = () => {
+	console.log('❌ 用户取消清空')
+	showClearConfirm.value = false
 }
 
 // 距离与时长格式化（基于腾讯地图返回：distance 单位米，duration 单位秒）
@@ -1089,7 +1257,7 @@ const formatDistance = (distance) => {
 
 // 选择搜索结果
 const selectSearchResult = (item) => {
-  console.log('🎯 选择搜索结果:', item)
+  console.log('🎯 选择搜索结果')
   
   // 将结果层刷新为仅目标地点
   try {
@@ -1250,6 +1418,7 @@ const handleReset = () => {
 
 // 清理路线图层（小程序版本）
 const clearRouteLayers = () => {
+  // #ifdef MP-WEIXIN
   // 清除路线polyline
   mpPolylines.value = []
   
@@ -1259,6 +1428,11 @@ const clearRouteLayers = () => {
       Number(marker.id) !== 10001 && Number(marker.id) !== 10002
     )
   }
+  // #endif
+  
+  // #ifdef H5
+  clearH5Route()
+  // #endif
   
   // 重置路线图层状态
   mapLayers.value.route = null
@@ -1272,6 +1446,7 @@ const drawRouteOnMap = (paths, from, to) => {
   if (!paths || paths.length === 0) return
 
   try {
+    // #ifdef MP-WEIXIN
     // 设置路线 polyline
     mpPolylines.value = [
       {
@@ -1312,9 +1487,6 @@ const drawRouteOnMap = (paths, from, to) => {
     const existingMarkers = mpMarkers.value || []
     mpMarkers.value = [...existingMarkers, ...routeMarkers]
 
-    // 设置路线图层标志
-    mapLayers.value.route = true
-
     // 调整地图视野以包含整条路线
     if (paths.length > 0) {
       const latitudes = paths.map(p => p.lat)
@@ -1345,6 +1517,14 @@ const drawRouteOnMap = (paths, from, to) => {
         mpScale.value = 14
       }
     }
+    // #endif
+    
+    // #ifdef H5
+    drawH5Route(paths, from, to)
+    // #endif
+    
+    // 设置路线图层标志
+    mapLayers.value.route = true
   } catch (e) {
     console.error('绘制路线失败:', e)
   }
@@ -1352,29 +1532,46 @@ const drawRouteOnMap = (paths, from, to) => {
 
 // 路线规划
 const planRouteTo = async (item) => {
-  if (!item || !item.location) return
+  console.log('🗺️ 开始路线规划，目标:', item)
+  if (!item || !item.location) {
+    console.error('❌ 目标地点无效或缺少位置信息')
+    return
+  }
+  
   const to = { lat: item.location.lat, lng: item.location.lng }
+  console.log('📍 终点坐标:', to)
+  
   let from = null
   if (currentPosition) {
     from = { lat: currentPosition.lat || currentPosition.getLat?.(), lng: currentPosition.lng || currentPosition.getLng?.() }
+    console.log('📍 起点坐标(当前位置):', from)
   } else if (mpCenter.value) {
     // 使用小程序地图的当前中心点
     from = { lat: mpCenter.value.lat, lng: mpCenter.value.lng }
+    console.log('📍 起点坐标(地图中心):', from)
   }
+  
   if (!from) {
+    console.error('❌ 缺少起点位置')
     uni.showToast({ title: '缺少起点位置，请先定位', icon: 'none' })
     return
   }
+  
   try {
     routing.value = true
+    console.log('🚗 请求路线规划，模式:', routeMode.value)
     const { paths, distance, duration } = await getRoute({ from, to, mode: routeMode.value })
+    console.log('✅ 路线规划成功:', { pathsCount: paths.length, distance, duration })
     routeInfo.value = { distance, duration }
 
     // 使用统一的绘制路线函数
+    console.log('🎨 开始绘制路线')
     drawRouteOnMap(paths, from, to)
     
     uni.showToast({ title: '路线已规划', icon: 'success' })
+    console.log('✅ 路线规划完成')
   } catch (e) {
+    console.error('❌ 路线规划失败:', e)
     uni.showToast({ title: e.message || '路线规划失败', icon: 'none' })
   } finally {
     routing.value = false
@@ -1383,19 +1580,33 @@ const planRouteTo = async (item) => {
 
 // 确保获取当前位置后再规划路线
 const navigateWithLocation = async (target) => {
+  console.log('🧭 开始带定位的导航，目标:', target.name)
   try {
     let hasPos = currentPosition && typeof currentPosition.lat === 'number' && typeof currentPosition.lng === 'number'
+    console.log('📍 当前位置状态:', hasPos ? '已有位置' : '需要重新定位', currentPosition)
+    
     if (!hasPos) {
+      console.log('🔍 尝试重新定位...')
       try {
         await tryDeviceLocation()
         hasPos = currentPosition && typeof currentPosition.lat === 'number'
-      } catch (_) {
-        try { await getLocationByIP() } catch (_) {}
+        console.log('✅ 设备定位结果:', hasPos ? '成功' : '失败')
+      } catch (e) {
+        console.log('❌ 设备定位失败，尝试IP定位:', e.message)
+        try { 
+          await getLocationByIP() 
+          console.log('✅ IP定位完成')
+        } catch (e2) {
+          console.log('❌ IP定位也失败:', e2.message)
+        }
       }
     }
+    
     selectedDestination.value = { ...target, title: target.name }
+    console.log('🎯 设置目标地点:', selectedDestination.value)
     await planRouteTo(selectedDestination.value)
   } catch (e) {
+    console.error('❌ 定位或导航失败:', e)
     uni.showToast({ title: '定位或导航失败', icon: 'none' })
   }
 }
@@ -1461,6 +1672,14 @@ const updateMapCenter = (position, geoInfo) => {
     try {
         currentPosition = position
         mpCenter.value = { lat: position.lat, lng: position.lng }
+        
+        // #ifdef H5
+        if (h5Map) {
+            updateH5MapCenter(position.lat, position.lng, 15)
+            createH5LocationMarker(position.lat, position.lng)
+        }
+        // #endif
+        
         console.log('地图中心更新成功')
     } catch (error) {
         console.warn('地图中心更新失败:', error)
@@ -1683,32 +1902,79 @@ const createCoordinateLabel = (position) => {
 // 腾讯地图逆地址解析API
 const reverseGeocoding = (lat, lng) => {
 	return new Promise((resolve, reject) => {
-		// 小程序端直连腾讯地图
-		const apiBase = 'https://apis.map.qq.com/ws'
 		const key = 'HEZBZ-LHL3M-UO66E-6DDFU-YS5FZ-4JFWW'
 		
-		// 构建请求URL，添加POI信息获取
-		const url = `${apiBase}/geocoder/v1/?location=${lat},${lng}&key=${key}&get_poi=1&poi_options=radius=1000;policy=2;orderby=_distance`
+	// #ifdef MP-WEIXIN
+	// 小程序端使用uni.request
+	const apiBase = 'https://apis.map.qq.com/ws'
+	const requestUrl = `${apiBase}/geocoder/v1/?location=${lat},${lng}&key=${key}&get_poi=1&poi_options=radius=1000;policy=2;orderby=_distance`
+	
+	uni.request({
+		url: requestUrl,
+		method: 'GET',
+		timeout: 10000,
+		success: (res) => {
+			handleReverseGeocodingResponse(res.data, resolve, reject)
+		},
+		fail: (err) => {
+			console.error('逆地址解析请求失败:', err)
+			reject(new Error('网络请求失败'))
+		}
+	})
+	// #endif
+	
+	// #ifndef MP-WEIXIN
+	// H5端使用JSONP方式绕过CORS
+	const callbackName = 'reverseGeocoding_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)
+	const jsonpUrl = `https://apis.map.qq.com/ws/geocoder/v1/?location=${lat},${lng}&key=${key}&get_poi=1&poi_options=radius=1000;policy=2;orderby=_distance&output=jsonp&callback=${callbackName}`
 		
-		uni.request({
-			url: url,
-			method: 'GET',
-			timeout: 10000, // 10秒超时
-			success: (res) => {
-				console.log('逆地址解析API响应:', res.data)
-				
-				if (res.statusCode !== 200) {
-					reject(new Error(`HTTP错误: ${res.statusCode}`))
-					return
+	console.log('使用JSONP逆地址解析:', jsonpUrl)
+	
+	// 设置全局回调函数
+	window[callbackName] = (data) => {
+		// 清理回调函数
+		delete window[callbackName]
+		// 移除script标签
+		document.body.removeChild(script)
+		
+		handleReverseGeocodingResponse(data, resolve, reject)
+	}
+	
+	// 创建script标签发起JSONP请求
+	const script = document.createElement('script')
+	script.src = jsonpUrl
+		script.onerror = () => {
+			delete window[callbackName]
+			document.body.removeChild(script)
+			reject(new Error('JSONP请求失败'))
+		}
+		
+		// 设置超时
+		setTimeout(() => {
+			if (window[callbackName]) {
+				delete window[callbackName]
+				if (document.body.contains(script)) {
+					document.body.removeChild(script)
 				}
-				
-				if (!res.data) {
+				reject(new Error('请求超时'))
+			}
+		}, 10000)
+		
+		document.body.appendChild(script)
+		// #endif
+	})
+}
+
+// 处理逆地址解析响应的通用函数
+const handleReverseGeocodingResponse = (data, resolve, reject) => {
+	
+	if (!data) {
 					reject(new Error('响应数据为空'))
 					return
 				}
 				
-				if (res.data.status === 0) {
-					const result = res.data.result
+	if (data.status === 0) {
+		const result = data.result
 					
 					// 构建详细地址信息
 					let detailedAddress = ''
@@ -1762,13 +2028,19 @@ const reverseGeocoding = (lat, lng) => {
 					})
 				} else {
 					// 处理API返回的错误状态
-					let errorMessage = `逆地址解析失败 (${res.data.status})`
-					if (res.data.message) {
-						errorMessage += `: ${res.data.message}`
+		console.error('API响应错误，完整响应数据:', data)
+		
+		let errorMessage = '逆地址解析失败'
+		
+		if (data.status !== undefined) {
+			errorMessage = `逆地址解析失败 (状态码: ${data.status})`
+			
+			if (data.message) {
+				errorMessage += `: ${data.message}`
 					}
 					
 					// 根据错误状态码提供具体信息
-					switch (res.data.status) {
+			switch (data.status) {
 						case 121:
 							errorMessage = 'API密钥无效'
 							break
@@ -1784,63 +2056,98 @@ const reverseGeocoding = (lat, lng) => {
 						case 310:
 							errorMessage = '请求参数错误'
 							break
-						default:
-							break
-					}
-					
-					reject(new Error(errorMessage))
-				}
-			},
-			fail: (err) => {
-				console.error('逆地址解析请求失败:', err)
-				
-				// 提供更具体的错误信息
-				let errorMessage = '网络请求失败'
-				if (err.errMsg) {
-					if (err.errMsg.includes('timeout')) {
-						errorMessage = '请求超时，请检查网络连接'
-					} else if (err.errMsg.includes('network')) {
-						errorMessage = '网络连接失败'
-					} else if (err.errMsg.includes('abort')) {
-						errorMessage = '请求被取消'
+			}
+		} else {
+			// status字段不存在，可能是API响应异常
+			if (data.message) {
+				errorMessage = `逆地址解析失败: ${data.message}`
+			} else if (typeof data === 'object') {
+				errorMessage = `逆地址解析失败: API响应格式异常`
+			} else {
+				errorMessage = `逆地址解析失败: 未知响应格式`
 					}
 				}
 				
 				reject(new Error(errorMessage))
 			}
-		})
-	})
 }
 
 // 使用腾讯地图IP定位API
 const getLocationByIP = () => {
 	return new Promise((resolve, reject) => {
-		// 小程序端直连腾讯地图
-		const apiBase = 'https://apis.map.qq.com/ws'
 		const key = 'HEZBZ-LHL3M-UO66E-6DDFU-YS5FZ-4JFWW'
 		
-		// 构建请求URL
-		const url = `${apiBase}/location/v1/ip?key=${key}`
+	// #ifdef MP-WEIXIN
+	// 小程序端使用uni.request
+	const apiBase = 'https://apis.map.qq.com/ws'
+	const requestUrl = `${apiBase}/location/v1/ip?key=${key}`
+	
+	uni.request({
+		url: requestUrl,
+		method: 'GET',
+		timeout: 8000,
+		success: (res) => {
+			handleIPLocationResponse(res.data, resolve, reject)
+		},
+		fail: (err) => {
+			console.error('IP定位请求失败:', err)
+			reject(new Error('网络请求失败'))
+		}
+	})
+	// #endif
+	
+	// #ifndef MP-WEIXIN
+	// H5端使用JSONP方式绕过CORS
+	const callbackName = 'ipLocation_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)
+	const jsonpUrl = `https://apis.map.qq.com/ws/location/v1/ip?key=${key}&output=jsonp&callback=${callbackName}`
+	
+	console.log('使用JSONP IP定位:', jsonpUrl)
 		
-		uni.request({
-			url: url,
-			method: 'GET',
-			timeout: 8000, // 8秒超时
-			success: (res) => {
-				console.log('IP定位API响应:', res.data)
-				
-				if (res.statusCode !== 200) {
-					reject(new Error(`HTTP错误: ${res.statusCode}`))
-					return
+		// 设置全局回调函数
+		window[callbackName] = (data) => {
+			// 清理回调函数
+			delete window[callbackName]
+			// 移除script标签
+			document.body.removeChild(script)
+			
+			handleIPLocationResponse(data, resolve, reject)
+		}
+		
+	// 创建script标签发起JSONP请求
+	const script = document.createElement('script')
+	script.src = jsonpUrl
+	script.onerror = () => {
+		delete window[callbackName]
+		document.body.removeChild(script)
+		reject(new Error('JSONP请求失败'))
+	}
+		
+		// 设置超时
+		setTimeout(() => {
+			if (window[callbackName]) {
+				delete window[callbackName]
+				if (document.body.contains(script)) {
+					document.body.removeChild(script)
 				}
-				
-				if (!res.data) {
+				reject(new Error('请求超时'))
+			}
+		}, 8000)
+		
+		document.body.appendChild(script)
+		// #endif
+	})
+}
+
+// 处理IP定位响应的通用函数
+const handleIPLocationResponse = (data, resolve, reject) => {
+	
+	if (!data) {
 					reject(new Error('IP定位响应数据为空'))
 					return
 				}
 				
-				if (res.data.status === 0) {
-					const result = res.data.result
+	if (data.status === 0) {
+		const result = data.result
 					const location = result.location
 					
 					if (!location || !location.lat || !location.lng) {
@@ -1896,13 +2203,13 @@ const getLocationByIP = () => {
 					})
 				} else {
 					// 处理API返回的错误状态
-					let errorMessage = `IP定位失败 (${res.data.status})`
-					if (res.data.message) {
-						errorMessage += `: ${res.data.message}`
+		let errorMessage = `IP定位失败 (${data.status})`
+		if (data.message) {
+			errorMessage += `: ${data.message}`
 					}
 					
 					// 根据错误状态码提供具体信息
-					switch (res.data.status) {
+		switch (data.status) {
 						case 121:
 							errorMessage = 'API密钥无效'
 							break
@@ -1918,36 +2225,15 @@ const getLocationByIP = () => {
 						case 310:
 							errorMessage = '请求参数错误'
 							break
-						default:
-							break
 					}
 					
 					reject(new Error(errorMessage))
 				}
-			},
-			fail: (err) => {
-				console.error('IP定位请求失败:', err)
-				
-				// 提供更具体的错误信息
-				let errorMessage = 'IP定位网络请求失败'
-				if (err.errMsg) {
-					if (err.errMsg.includes('timeout')) {
-						errorMessage = 'IP定位请求超时，请检查网络连接'
-					} else if (err.errMsg.includes('network')) {
-						errorMessage = 'IP定位网络连接失败'
-					} else if (err.errMsg.includes('abort')) {
-						errorMessage = 'IP定位请求被取消'
-					}
-				}
-				
-				reject(new Error(errorMessage))
-			}
-		})
-	})
 }
 
 // 初始化地图
 const initMap = () => {
+	// #ifdef MP-WEIXIN
 	try {
 		mpCtx = uni.createMapContext('wx-map')
 		console.log('微信小程序地图上下文已创建')
@@ -1973,7 +2259,397 @@ const initMap = () => {
 	} catch (e) {
 		console.error('地图上下文创建失败:', e)
 	}
+	// #endif
+	
+	// #ifdef H5
+	console.log('H5端：初始化腾讯地图JavaScript API')
+	setTimeout(() => {
+		initH5Map()
+	}, 500)
+	// #endif
 }
+
+// #ifdef H5
+// H5地图初始化
+const initH5Map = () => {
+	try {
+		if (typeof TMap === 'undefined') {
+			console.error('腾讯地图API未加载')
+			uni.showToast({ title: '地图加载失败', icon: 'none' })
+			return
+		}
+		
+		// 创建地图实例
+		h5Map = new TMap.Map('h5-map', {
+			center: new TMap.LatLng(mpCenter.value.lat, mpCenter.value.lng),
+			zoom: mpScale.value,
+			viewMode: '2D',
+			showControl: true // 显示地图控件
+		})
+		
+		console.log('✅ H5地图初始化成功')
+		
+		// 地图加载完成后的处理
+		h5Map.on('tilesloaded', () => {
+			// 地图瓦片加载完成，静默处理
+		})
+		
+		// 地图点击事件
+		h5Map.on('click', (evt) => {
+			// 可以在这里添加点击事件处理逻辑
+		})
+		
+				// 地图缩放变化事件
+				h5Map.on('zoom_changed', () => {
+					const zoom = h5Map.getZoom()
+					mpScale.value = Math.round(zoom)
+				})
+				
+				// 地图中心变化事件
+				h5Map.on('center_changed', () => {
+					// 静默处理中心变化，不输出日志
+				})
+		
+	} catch (error) {
+		console.error('H5地图初始化失败:', error)
+		uni.showToast({ title: '地图初始化失败', icon: 'none' })
+	}
+}
+
+// H5端更新地图中心
+const updateH5MapCenter = (lat, lng, zoom) => {
+	if (!h5Map) return
+	try {
+		h5Map.setCenter(new TMap.LatLng(lat, lng))
+		if (zoom) {
+			h5Map.setZoom(zoom)
+		}
+	} catch (error) {
+		console.error('更新地图中心失败:', error)
+	}
+}
+
+// H5端创建用户位置标记
+const createH5LocationMarker = (lat, lng) => {
+	if (!h5Map) return
+	
+	try {
+		// 移除旧标记
+		if (h5LocationMarker) {
+			h5LocationMarker.setMap(null)
+		}
+		
+		// 创建新标记
+		h5LocationMarker = new TMap.MultiMarker({
+			map: h5Map,
+			styles: {
+				location: new TMap.MarkerStyle({
+					width: 25,
+					height: 35,
+					anchor: { x: 12, y: 35 },
+					src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/markerDefault.png'
+				})
+			},
+			geometries: [{
+				id: 'user-location',
+				styleId: 'location',
+				position: new TMap.LatLng(lat, lng)
+			}]
+		})
+		
+		console.log('✅ H5用户位置标记创建成功')
+	} catch (error) {
+		console.error('创建位置标记失败:', error)
+	}
+}
+
+// H5端创建信息窗口
+const createH5InfoWindow = (position, content) => {
+	if (!h5Map) return
+	
+	try {
+		// 关闭之前的信息窗口
+		if (h5InfoWindow) {
+			h5InfoWindow.close()
+		}
+		
+		// 创建新的信息窗口
+		h5InfoWindow = new TMap.InfoWindow({
+			map: h5Map,
+			position: position,
+			content: content,
+			offset: { x: 0, y: -32 }
+		})
+		
+		h5InfoWindow.open()
+		
+		console.log('✅ 信息窗口创建成功')
+	} catch (error) {
+		console.error('创建信息窗口失败:', error)
+	}
+}
+
+// H5端渲染搜索结果标记
+const renderH5SearchMarkers = (results) => {
+	if (!h5Map || !results || results.length === 0) return
+	
+	try {
+		// 清除旧标记
+		h5Markers.forEach(marker => {
+			if (marker) marker.setMap(null)
+		})
+		h5Markers = []
+		
+		// 创建新标记
+		const geometries = results.map((item, index) => ({
+			id: `search-${index}`,
+			styleId: 'search',
+			position: new TMap.LatLng(item.location.lat, item.location.lng),
+			properties: {
+				title: item.title,
+				address: item.address,
+				item: item
+			}
+		}))
+		
+		const marker = new TMap.MultiMarker({
+			map: h5Map,
+			styles: {
+				search: new TMap.MarkerStyle({
+					width: 25,
+					height: 35,
+					anchor: { x: 12, y: 35 },
+					src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/marker_red.png'
+				})
+			},
+			geometries: geometries
+		})
+		
+		// 添加标记点击事件
+		marker.on('click', (evt) => {
+			const geometry = evt.geometry
+			if (geometry && geometry.properties) {
+				const props = geometry.properties
+				const content = `
+					<div style="padding: 10px; min-width: 200px;">
+						<h4 style="margin: 0 0 8px 0; font-size: 16px; color: #333;">${props.title || '未知地点'}</h4>
+						<p style="margin: 0; font-size: 14px; color: #666; line-height: 1.5;">${props.address || '暂无地址信息'}</p>
+						<div style="margin-top: 10px; text-align: right;">
+							<button onclick="window.selectSearchPlace('${evt.geometry.id}')" style="background: #007AFF; color: white; border: none; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">选择此地点</button>
+						</div>
+					</div>
+				`
+				createH5InfoWindow(geometry.position, content)
+				
+				// 将地点信息保存到全局，供按钮点击使用
+				window.currentSearchItem = props.item
+			}
+		})
+		
+		h5Markers.push(marker)
+		
+		// 调整视野包含所有标记
+		if (results.length > 0) {
+			const bounds = new TMap.LatLngBounds()
+			results.forEach(item => {
+				bounds.extend(new TMap.LatLng(item.location.lat, item.location.lng))
+			})
+			h5Map.fitBounds(bounds, { padding: 50 })
+		}
+		
+		// 设置全局选择函数
+		window.selectSearchPlace = (markerId) => {
+			if (window.currentSearchItem) {
+				selectSearchResult(window.currentSearchItem)
+				if (h5InfoWindow) {
+					h5InfoWindow.close()
+				}
+			}
+		}
+		
+		console.log('✅ H5搜索标记渲染成功')
+	} catch (error) {
+		console.error('渲染搜索标记失败:', error)
+	}
+}
+
+// H5端渲染避险点标记
+const renderH5ShelterMarkers = (shelterList) => {
+	if (!h5Map || !shelterList || shelterList.length === 0) return
+	
+	try {
+		// 先清除旧的避险点标记
+		clearH5ShelterMarkers()
+		
+		const geometries = shelterList.map((item, index) => ({
+			id: `shelter-${index}`,
+			styleId: 'shelter',
+			position: new TMap.LatLng(item.location.lat, item.location.lng),
+			properties: {
+				title: item.name,
+				address: item.address,
+				distance: item.distance,
+				item: item
+			}
+		}))
+		
+		h5ShelterMarkers = new TMap.MultiMarker({
+			map: h5Map,
+			styles: {
+				shelter: new TMap.MarkerStyle({
+					width: 25,
+					height: 35,
+					anchor: { x: 12, y: 35 },
+					src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/marker_blue.png'
+				})
+			},
+			geometries: geometries
+		})
+		
+		// 添加避险点标记点击事件
+		h5ShelterMarkers.on('click', (evt) => {
+			const geometry = evt.geometry
+			if (geometry && geometry.properties) {
+				const props = geometry.properties
+				const content = `
+					<div style="padding: 10px; min-width: 200px;">
+						<h4 style="margin: 0 0 8px 0; font-size: 16px; color: #333;">🏠 ${props.title || '避险点'}</h4>
+						<p style="margin: 0 0 4px 0; font-size: 14px; color: #666;">${props.address || '暂无地址'}</p>
+						<p style="margin: 0 0 8px 0; font-size: 13px; color: #007AFF;">📍 距离: ${props.distance || '未知'}</p>
+						<div style="text-align: right;">
+							<button onclick="window.selectShelterPlace('${evt.geometry.id}')" style="background: #007AFF; color: white; border: none; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">前往</button>
+						</div>
+					</div>
+				`
+				createH5InfoWindow(geometry.position, content)
+				
+				// 保存避险点信息到全局
+				window.currentShelterItem = props.item
+			}
+		})
+		
+		// 设置全局选择函数
+		window.selectShelterPlace = (markerId) => {
+			if (window.currentShelterItem) {
+				selectShelter(window.currentShelterItem)
+				if (h5InfoWindow) {
+					h5InfoWindow.close()
+				}
+			}
+		}
+		
+		console.log('✅ H5避险点标记渲染成功')
+	} catch (error) {
+		console.error('渲染避险点标记失败:', error)
+	}
+}
+
+// H5端绘制路线
+const drawH5Route = (paths, from, to) => {
+	if (!h5Map || !paths || paths.length === 0) return
+	
+	try {
+		// 清除旧路线
+		h5Polylines.forEach(line => {
+			if (line) line.setMap(null)
+		})
+		h5Polylines = []
+		
+		// 绘制路线
+		const polyline = new TMap.MultiPolyline({
+			map: h5Map,
+			styles: {
+				route: new TMap.PolylineStyle({
+					color: '#3777FF',
+					width: 6,
+					borderWidth: 2,
+					borderColor: '#FFF',
+					lineCap: 'round'
+				})
+			},
+			geometries: [{
+				id: 'route-line',
+				styleId: 'route',
+				paths: paths.map(p => new TMap.LatLng(p.lat, p.lng))
+			}]
+		})
+		
+		h5Polylines.push(polyline)
+		
+		// 添加起终点标记
+		if (from && to) {
+			const routeMarkers = new TMap.MultiMarker({
+				map: h5Map,
+				styles: {
+					start: new TMap.MarkerStyle({
+						width: 30,
+						height: 40,
+						anchor: { x: 15, y: 40 },
+						src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/start.png'
+					}),
+					end: new TMap.MarkerStyle({
+						width: 30,
+						height: 40,
+						anchor: { x: 15, y: 40 },
+						src: 'https://mapapi.qq.com/web/lbs/javascriptGL/demo/img/end.png'
+					})
+				},
+				geometries: [
+					{
+						id: 'route-start',
+						styleId: 'start',
+						position: new TMap.LatLng(from.lat, from.lng)
+					},
+					{
+						id: 'route-end',
+						styleId: 'end',
+						position: new TMap.LatLng(to.lat, to.lng)
+					}
+				]
+			})
+			
+			h5Markers.push(routeMarkers)
+		}
+		
+		// 调整视野包含整条路线
+		const bounds = new TMap.LatLngBounds()
+		paths.forEach(p => {
+			bounds.extend(new TMap.LatLng(p.lat, p.lng))
+		})
+		h5Map.fitBounds(bounds, { padding: 80 })
+		
+		console.log('✅ H5路线绘制成功')
+	} catch (error) {
+		console.error('绘制路线失败:', error)
+	}
+}
+
+// H5端清除搜索标记
+const clearH5SearchMarkers = () => {
+	h5Markers.forEach(marker => {
+		if (marker) marker.setMap(null)
+	})
+	h5Markers = []
+}
+
+// H5端清除避险点标记
+const clearH5ShelterMarkers = () => {
+	if (h5ShelterMarkers) {
+		h5ShelterMarkers.setMap(null)
+		h5ShelterMarkers = null
+		console.log('✅ H5避险点标记已清除')
+	}
+}
+
+// H5端清除路线
+const clearH5Route = () => {
+	h5Polylines.forEach(line => {
+		if (line) line.setMap(null)
+	})
+	h5Polylines = []
+}
+// #endif
+
 
 // 页面加载时执行
 onMounted(() => {
@@ -2000,11 +2676,35 @@ onMounted(() => {
 	}, 100)
 })
 
+// 页面显示时检查预选避险点
+onShow(async () => {
+	console.log('🗺️ 地图页面显示，检查预选避险点')
+	
+	// 检查是否有从首页选择的避险点
+	const preselected = selectedShelter?.value
+	if (preselected && preselected.location) {
+		console.log('📍 发现预选避险点:', preselected.name)
+		try {
+			await navigateWithLocation(preselected)
+			setSelectedShelter(null) // 清除预选状态
+			console.log('✅ 避险点导航完成')
+		} catch (e) {
+			console.error('❌ 避险点导航失败:', e)
+			uni.showToast({ title: '导航失败，请重试', icon: 'none' })
+		}
+	}
+})
+
 // 页面卸载时清理资源
 onUnmounted(() => {
 	// 小程序端清理：重置状态变量
 	mpMarkers.value = []
 	mpPolylines.value = []
+	
+	// #ifdef H5
+	// H5端清理避险点标记
+	clearH5ShelterMarkers()
+	// #endif
 	
 	// 重置图层状态
 	mapLayers.value.search = null
@@ -2013,23 +2713,153 @@ onUnmounted(() => {
 	mapLayers.value.routeMarkers = null
 	mapLayers.value.shelter = null
 	
-	console.log('小程序地图页面资源清理完成')
+	console.log('地图页面资源清理完成')
 })
 </script>
 
 <style scoped>
-.container {
+/* Web容器 */
+.web-container {
 	min-height: 100vh;
-	background: #f8f9fa;
-	position: relative;
-	padding-bottom: 140rpx;
+	background: #f5f7fa;
+}
+
+/* 主内容包装器 - Web端适配 */
+.main-wrapper {
+	margin-left: 240px; /* 侧边栏宽度 */
+	margin-top: 70px; /* 顶部导航栏高度 */
+	min-height: calc(100vh - 70px);
+	transition: margin-left 0.3s ease;
+}
+
+/* 地图布局 */
+.map-layout {
+	display: flex;
+	height: calc(100vh - 70px);
+	gap: 0;
 }
 
 /* 地图容器 */
 .map-container {
-	height: 50vh;
+	flex: 1;
 	position: relative;
 	overscroll-behavior: contain;
+	background: #f0f0f0;
+}
+
+/* 右侧边栏 */
+.map-sidebar {
+	width: 360px;
+	height: 100%;
+	background: white;
+	box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 16px;
+}
+
+/* 位置信息卡片 */
+.location-info {
+	background: #f8f9fa;
+	border-radius: 12px;
+	padding: 16px;
+	flex-shrink: 0;
+}
+
+.info-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+.info-title {
+	font-size: 16px;
+	font-weight: 600;
+	color: #333;
+}
+
+.info-status {
+	font-size: 12px;
+	padding: 4px 10px;
+	border-radius: 12px;
+	font-weight: 500;
+}
+
+.info-status.success {
+	background: rgba(67, 233, 123, 0.1);
+	color: #43e97b;
+}
+
+.info-status.loading {
+	background: rgba(102, 126, 234, 0.1);
+	color: #667eea;
+}
+
+.info-status.error {
+	background: rgba(255, 107, 107, 0.1);
+	color: #ff6b6b;
+}
+
+.info-content {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.info-address {
+	font-size: 14px;
+	color: #333;
+	line-height: 1.5;
+}
+
+.info-coords {
+	font-size: 12px;
+	color: #999;
+}
+
+/* 响应式设计 */
+@media screen and (max-width: 1200px) {
+	.main-wrapper {
+		margin-left: 70px; /* 折叠侧边栏宽度 */
+	}
+}
+
+@media screen and (max-width: 992px) {
+	.map-layout {
+		flex-direction: column;
+	}
+	
+	.map-sidebar {
+		width: 100%;
+		height: 50vh;
+		box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+	}
+	
+	.map-container {
+		height: 50vh;
+	}
+}
+
+@media screen and (max-width: 768px) {
+	.main-wrapper {
+		margin-left: 0;
+		margin-top: 0;
+	}
+	
+	.map-layout {
+		height: 100vh;
+	}
+	
+	.map-container {
+		height: 60vh;
+	}
+	
+	.map-sidebar {
+		height: 40vh;
+	}
 }
 
 .map-content {
@@ -2040,12 +2870,12 @@ onUnmounted(() => {
 
 /* 缩小地图控件 */
 /* 注意：微信小程序的map组件控件大小由系统控制，CSS调整可能受限 */
-/deep/ .map-compass {
+:deep(.map-compass) {
 	transform: scale(0.7);
 	transform-origin: top right;
 }
 
-/deep/ .map-scale {
+:deep(.map-scale) {
 	font-size: 10px;
 }
 
@@ -2070,52 +2900,186 @@ onUnmounted(() => {
 }
 
 /* 搜索栏 */
-.search-bar {
-    width: 100%;
-    max-width: 700rpx; /* 缩短搜索框长度，防止覆盖指南针 */
-    pointer-events: auto; /* 允许点击输入 */
+/* 地图内搜索栏 - 左上角 */
+.map-search-bar {
+	position: absolute;
+	top: 20px;
+	left: 20px;
+	width: 400px;
+	max-width: calc(100% - 100px);
+	z-index: 1000;
+	pointer-events: auto;
 }
 
-/* 地图控制面板 */
+.map-search-bar .search-input {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: white;
+	padding: 12px 16px;
+	border-radius: 25px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	transition: all 0.3s ease;
+}
+
+.map-search-bar .search-input:hover {
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.map-search-bar .search-icon {
+	font-size: 18px;
+	color: #666;
+}
+
+.map-search-bar .search-text {
+	flex: 1;
+	border: none;
+	outline: none;
+	font-size: 14px;
+	background: transparent;
+}
+
+.map-search-bar .clear-search-icon {
+	font-size: 18px;
+	color: #999;
+	cursor: pointer;
+	padding: 4px;
+	transition: color 0.3s ease;
+}
+
+.map-search-bar .clear-search-icon:hover {
+	color: #666;
+}
+
+/* 搜索历史面板 */
+.map-search-bar .search-history-panel {
+	margin-top: 8px;
+	background: white;
+	border-radius: 12px;
+	padding: 12px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.map-search-bar .history-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 10px;
+}
+
+.map-search-bar .history-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: #333;
+}
+
+.map-search-bar .clear-history-btn {
+	font-size: 12px;
+	color: #667eea;
+	cursor: pointer;
+	padding: 6px 12px;
+	border-radius: 12px;
+	background: rgba(102, 126, 234, 0.1);
+	transition: all 0.3s ease;
+	font-weight: 500;
+}
+
+.map-search-bar .clear-history-btn:hover {
+	background: rgba(102, 126, 234, 0.2);
+	transform: scale(1.05);
+}
+
+.map-search-bar .clear-history-btn:active {
+	transform: scale(0.95);
+}
+
+.map-search-bar .history-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.map-search-bar .history-tag {
+	padding: 8px 14px;
+	background: #f5f5f5;
+	border-radius: 16px;
+	font-size: 12px;
+	color: #666;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	user-select: none;
+}
+
+.map-search-bar .history-tag:hover {
+	background: rgba(102, 126, 234, 0.1);
+	color: #667eea;
+	transform: translateY(-2px);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.map-search-bar .history-tag:active {
+	transform: scale(0.95);
+}
+
+.search-bar {
+    width: 100%;
+    max-width: 700rpx;
+    pointer-events: auto;
+}
+
+/* 地图控制面板 - 左侧中部偏下 */
 .map-controls {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-30%);
+	left: 20px;
 	display: flex;
 	flex-direction: column;
-	gap: 16rpx;
-	    pointer-events: none; /* 容器不拦截事件，允许旁边区域拖动地图 */
+	gap: 12px;
+	z-index: 1000;
+	pointer-events: none;
 }
 
 .control-item {
-	width: 70rpx;
-	height: 70rpx;
-	background: rgba(255,255,255,0.95);
+	width: 60px;
+	height: 60px;
+	background: rgba(255, 255, 255, 0.95);
 	border-radius: 50%;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	box-shadow: 0 4rpx 16rpx rgba(0,0,0,0.15);
-	transition: transform 0.2s ease;
-	pointer-events: auto; /* 仅按钮可交互 */
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	transition: all 0.3s ease;
+	pointer-events: auto;
+	cursor: pointer;
+}
+
+.control-item:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+	background: white;
 }
 
 .control-item:active {
-	transform: scale(0.9);
+	transform: scale(0.95);
 }
 
 .control-item.active {
-	background: rgba(0,122,255,0.2);
-	border: 2rpx solid #007AFF;
+	background: rgba(102, 126, 234, 0.2);
+	border: 2px solid #667eea;
 }
 
 .control-icon {
-	font-size: 28rpx;
-	margin-bottom: 2rpx;
+	font-size: 22px;
+	margin-bottom: 2px;
 }
 
 .control-text {
-	font-size: 18rpx;
+	font-size: 11px;
 	color: #333;
 	white-space: nowrap;
+	font-weight: 500;
 }
 
 /* 统一图层切换按钮组 - 地图右下角 */
@@ -2555,5 +3519,110 @@ onUnmounted(() => {
 .shelter-status.full {
 	background: rgba(244,67,54,0.1);
 	color: #f44336;
+}
+
+/* 确认弹窗 */
+.confirm-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.5);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 10000;
+	animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+.confirm-dialog {
+	background: white;
+	border-radius: 16px;
+	width: 90%;
+	max-width: 400px;
+	overflow: hidden;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+	animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+	from {
+		transform: translateY(50px);
+		opacity: 0;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+.confirm-header {
+	padding: 20px 24px;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.confirm-title {
+	font-size: 18px;
+	font-weight: 600;
+	color: #333;
+}
+
+.confirm-body {
+	padding: 24px;
+}
+
+.confirm-text {
+	font-size: 15px;
+	color: #666;
+	line-height: 1.6;
+}
+
+.confirm-footer {
+	display: flex;
+	border-top: 1px solid #f0f0f0;
+}
+
+.confirm-btn {
+	flex: 1;
+	text-align: center;
+	padding: 16px;
+	font-size: 16px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	user-select: none;
+}
+
+.confirm-btn.cancel {
+	color: #666;
+	background: #f8f9fa;
+	border-right: 1px solid #f0f0f0;
+}
+
+.confirm-btn.cancel:hover {
+	background: #e9ecef;
+}
+
+.confirm-btn.cancel:active {
+	background: #dee2e6;
+}
+
+.confirm-btn.confirm {
+	color: white;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.confirm-btn.confirm:hover {
+	opacity: 0.9;
+}
+
+.confirm-btn.confirm:active {
+	opacity: 0.8;
 }
 </style> 

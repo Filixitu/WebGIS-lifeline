@@ -45,7 +45,7 @@ function saveCache(data, lat, lng) {
   shelterCache.data = data
   shelterCache.position = { lat, lng }
   shelterCache.timestamp = Date.now()
-  console.log(`💾 缓存已保存，共${data.length}条数据`)
+  console.log('💾 缓存已保存')
 }
 
 // 清除缓存
@@ -77,11 +77,13 @@ function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 
+// 根据平台设置API基础地址
+let QQMAP_BASE
 // #ifdef MP-WEIXIN
-const QQMAP_BASE = 'https://apis.map.qq.com/ws'
+QQMAP_BASE = 'https://apis.map.qq.com/ws'
 // #endif
 // #ifndef MP-WEIXIN
-const QQMAP_BASE = '/api/qq-map/ws'
+QQMAP_BASE = '/api/qq-map/ws'
 // #endif
 const QQMAP_KEY = 'HEZBZ-LHL3M-UO66E-6DDFU-YS5FZ-4JFWW'
 
@@ -226,7 +228,7 @@ async function requestWithRetry(requestFn, maxRetries = 3) {
       if (isRateLimit && attempt < maxRetries - 1) {
         // 指数退避：第1次等1秒，第2次等2秒，第3次等4秒
         const waitTime = Math.pow(2, attempt) * 1000
-        console.log(`⚠️ 遇到限流，${waitTime/1000}秒后重试（第${attempt + 1}次）`)
+        console.log(`⚠️ 遇到限流，${waitTime/1000}秒后重试`)
         await sleep(waitTime)
         continue
       }
@@ -288,7 +290,7 @@ export async function queryNearbyShelters({ lat, lng, radius = 10000, forceRefre
       
       // 分页请求之间添加延迟，降低QPS
       if (data.length === PAGE_SIZE) {
-        console.log(`⏱️ 第${pageIndex}页查询完成，等待600ms后继续...`)
+        console.log('⏱️ 分页查询进行中...')
         await sleep(600) // 每页之间间隔600ms
       }
       
@@ -298,7 +300,7 @@ export async function queryNearbyShelters({ lat, lng, radius = 10000, forceRefre
       
       // 如果已经有部分数据，继续使用；否则抛出错误
       if (all.length > 0) {
-        console.log(`⚠️ 已获取${all.length}条数据，停止继续查询`)
+        console.log('⚠️ 已获取足够数据，停止查询')
         break
       }
       

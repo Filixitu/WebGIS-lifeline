@@ -1,129 +1,159 @@
 <template>
-	<view class="profile-container">
-		<!-- 用户信息区域 -->
-		<view class="user-header">
-			<view class="header-bg"></view>
-			<view class="user-info" v-if="hasLogin">
-				<view class="avatar-wrapper" @click="toUserInfoPage">
-					<image :src="userInfo.avatar || defaultAvatar" mode="aspectFill" class="user-avatar"></image>
-					<view class="avatar-badge">
-						<text class="badge-icon">✓</text>
-					</view>
-				</view>
-				<view class="user-details">
-					<text class="username">{{ userInfo.nickname || userInfo.username || '用户' }}</text>
-					<text class="user-desc">{{ userInfo.mobile || '点击完善个人信息' }}</text>
-					<view class="user-tags">
-						<text class="user-tag">已认证</text>
-					</view>
-				</view>
-			</view>
-			<view class="login-prompt" v-else @click="toLogin">
-				<view class="default-avatar">👤</view>
-				<view class="login-text">
-					<text class="login-title">点击登录</text>
-					<text class="login-desc">登录后可设置紧急联系人</text>
-				</view>
-			</view>
-		</view>
-
-		<!-- 登录方式选择区域 -->
-		<view class="login-section" v-if="!hasLogin">
-			<view class="section-title">选择登录方式</view>
-			<uni-forms-item label="登录方式" labelWidth="80">
-				<uni-data-checkbox 
-					:multiple="false" 
-					v-model="loginType" 
-					:localdata="loginTypeOption" 
-					mode="button"
-				></uni-data-checkbox>
-			</uni-forms-item>
-			<button class="login-btn" @click="toLogin">立即登录</button>
-		</view>
-
-		<!-- 功能菜单区域 -->
-		<view class="menu-sections">
-			<!-- 应急管理 -->
-			<view class="menu-section">
-				<text class="section-title">应急管理</text>
-				<view class="menu-items">
-					<view class="menu-item" @click="toEmergencyContacts" v-if="hasLogin">
-						<view class="menu-icon emergency">📞</view>
-						<view class="menu-content">
-							<text class="menu-text">紧急联系人</text>
-							<text class="menu-subtitle">设置家人和朋友联系方式</text>
+	<view class="web-container">
+		<!-- 顶部导航栏 -->
+		<WebNavBar />
+		
+		<!-- 侧边栏 -->
+		<WebSidebar />
+		
+		<!-- 主内容区 -->
+		<view class="main-wrapper">
+			<view class="content-container">
+				<!-- 用户信息卡片 -->
+				<view class="profile-header">
+					<view class="user-card" v-if="hasLogin">
+						<view class="user-bg"></view>
+						<view class="user-main">
+							<view class="avatar-section" @click="toUserInfoPage">
+								<image :src="userInfo.avatar || defaultAvatar" mode="aspectFill" class="user-avatar"></image>
+								<view class="avatar-badge">✓</view>
+							</view>
+							<view class="user-details">
+								<text class="username">{{ userInfo.nickname || userInfo.username || '用户' }}</text>
+								<text class="user-desc">{{ userInfo.mobile || '点击完善个人信息' }}</text>
+								<view class="user-tags">
+									<view class="user-tag verified">
+										<text class="tag-icon">✓</text>
+										<text>已认证</text>
+									</view>
+								</view>
+							</view>
 						</view>
-						<text class="menu-arrow">›</text>
 					</view>
-					<view class="menu-item" @click="toSafetyChecklist" v-if="hasLogin">
-						<view class="menu-icon safety">✓</view>
-						<view class="menu-content">
-							<text class="menu-text">应急物资清单</text>
-							<text class="menu-subtitle">管理应急物资准备情况</text>
+					
+					<view class="login-card" v-else>
+						<view class="login-content" @click="toLogin">
+							<view class="default-avatar">👤</view>
+							<view class="login-info">
+								<text class="login-title">点击登录</text>
+								<text class="login-desc">登录后可设置紧急联系人和管理应急物资</text>
+							</view>
+							<view class="login-arrow">›</view>
 						</view>
-						<text class="menu-arrow">›</text>
+					</view>
+				</view>
+
+				<!-- 功能区域网格 -->
+				<view class="feature-sections">
+					<!-- 应急管理 -->
+					<view class="section-card emergency-section" v-if="hasLogin">
+						<view class="section-header">
+							<text class="section-icon">🚨</text>
+							<text class="section-title">应急管理</text>
+						</view>
+						<view class="menu-grid">
+							<view class="menu-card" @click="toEmergencyContacts">
+								<view class="menu-icon-wrapper emergency">
+									<text class="menu-icon">📞</text>
+								</view>
+								<view class="menu-info">
+									<text class="menu-title">紧急联系人</text>
+									<text class="menu-subtitle">设置家人和朋友联系方式</text>
+								</view>
+							</view>
+							<view class="menu-card" @click="toSafetyChecklist">
+								<view class="menu-icon-wrapper safety">
+									<text class="menu-icon">✓</text>
+								</view>
+								<view class="menu-info">
+									<text class="menu-title">应急物资清单</text>
+									<text class="menu-subtitle">管理应急物资准备情况</text>
+								</view>
+							</view>
+						</view>
+					</view>
+
+					<!-- 账户设置 -->
+					<view class="section-card account-section" v-if="hasLogin">
+						<view class="section-header">
+							<text class="section-icon">⚙️</text>
+							<text class="section-title">账户设置</text>
+						</view>
+						<view class="menu-list">
+							<view class="menu-item" @click="toUserInfoPage">
+								<view class="item-left">
+									<view class="item-icon user">👤</view>
+									<text class="item-text">个人资料</text>
+								</view>
+								<text class="item-arrow">›</text>
+							</view>
+							<view class="menu-item" @click="toSecuritySettings">
+								<view class="item-left">
+									<view class="item-icon lock">🔒</view>
+									<text class="item-text">安全设置</text>
+								</view>
+								<text class="item-arrow">›</text>
+							</view>
+							<view class="menu-item" @click="toNotificationSettings">
+								<view class="item-left">
+									<view class="item-icon notification">🔔</view>
+									<text class="item-text">通知设置</text>
+								</view>
+								<text class="item-arrow">›</text>
+							</view>
+						</view>
+					</view>
+
+					<!-- 其他功能 -->
+					<view class="section-card other-section">
+						<view class="section-header">
+							<text class="section-icon">📌</text>
+							<text class="section-title">其他</text>
+						</view>
+						<view class="menu-list">
+							<view class="menu-item" @click="toAbout">
+								<view class="item-left">
+									<view class="item-icon about">ℹ️</view>
+									<text class="item-text">关于生命线</text>
+								</view>
+								<text class="item-arrow">›</text>
+							</view>
+							<view class="menu-item" @click="toFeedback" v-if="hasLogin">
+								<view class="item-left">
+									<view class="item-icon feedback">💬</view>
+									<text class="item-text">意见反馈</text>
+								</view>
+								<text class="item-arrow">›</text>
+							</view>
+							<view class="menu-item" @click="toHelp">
+								<view class="item-left">
+									<view class="item-icon help">❓</view>
+									<text class="item-text">使用帮助</text>
+								</view>
+								<text class="item-arrow">›</text>
+							</view>
+						</view>
+					</view>
+				</view>
+
+				<!-- 退出登录 -->
+				<view class="logout-section" v-if="hasLogin">
+					<view class="logout-btn" @click="handleLogout">
+						<text class="logout-icon">🚪</text>
+						<text>退出登录</text>
 					</view>
 				</view>
 			</view>
-
-			<!-- 账户设置 -->
-			<view class="menu-section">
-				<text class="section-title">账户设置</text>
-				<view class="menu-items">
-					<view class="menu-item" @click="toUserInfoPage" v-if="hasLogin">
-						<view class="menu-icon user">👤</view>
-						<text class="menu-text">个人资料</text>
-						<text class="menu-arrow">›</text>
-					</view>
-					<view class="menu-item" @click="toSecuritySettings" v-if="hasLogin">
-						<view class="menu-icon lock">🔒</view>
-						<text class="menu-text">安全设置</text>
-						<text class="menu-arrow">›</text>
-					</view>
-					<view class="menu-item" @click="toNotificationSettings" v-if="hasLogin">
-						<view class="menu-icon notification">🔔</view>
-						<text class="menu-text">通知设置</text>
-						<text class="menu-arrow">›</text>
-					</view>
-				</view>
-			</view>
-
-			<!-- 其他功能 -->
-			<view class="menu-section">
-				<text class="section-title">其他</text>
-				<view class="menu-items">
-					<view class="menu-item" @click="toAbout">
-						<view class="menu-icon about">ℹ️</view>
-						<text class="menu-text">关于生命线</text>
-						<text class="menu-arrow">›</text>
-					</view>
-					<view class="menu-item" @click="toFeedback" v-if="hasLogin">
-						<view class="menu-icon feedback">💬</view>
-						<text class="menu-text">意见反馈</text>
-						<text class="menu-arrow">›</text>
-					</view>
-					<view class="menu-item" @click="toHelp">
-						<view class="menu-icon help">❓</view>
-						<text class="menu-text">使用帮助</text>
-						<text class="menu-arrow">›</text>
-					</view>
-				</view>
-			</view>
-		</view>
-
-		<!-- 退出登录按钮 -->
-		<view class="logout-section" v-if="hasLogin">
-			<button class="logout-btn" @click="handleLogout">退出登录</button>
 		</view>
 
 		<!-- 紧急联系人弹窗 -->
-		<view v-if="showEmergencyModal" class="modal-mask" @click="closeEmergencyModal">
+		<view v-if="showEmergencyModal" class="modal-overlay" @click="closeEmergencyModal">
 			<view class="modal-content emergency-modal" @click.stop>
 				<view class="modal-header">
 					<text class="modal-title">紧急联系人</text>
 					<text class="modal-close" @click="closeEmergencyModal">✕</text>
 				</view>
-				<scroll-view class="modal-body" scroll-y>
+				<view class="modal-body">
 					<view class="emergency-list">
 						<view class="emergency-item" v-for="(contact, index) in emergencyContacts" :key="index">
 							<view class="contact-info">
@@ -133,10 +163,10 @@
 							</view>
 							<view class="contact-actions">
 								<view class="action-btn call" @click="callContact(contact.phone)">
-									<text class="btn-icon">📞</text>
+									<text>📞</text>
 								</view>
 								<view class="action-btn delete" @click="deleteContact(index)">
-									<text class="btn-icon">🗑️</text>
+									<text>🗑️</text>
 								</view>
 							</view>
 						</view>
@@ -145,24 +175,24 @@
 							<text class="empty-text">暂无紧急联系人</text>
 						</view>
 					</view>
-				</scroll-view>
+				</view>
 				<view class="modal-footer">
 					<view class="add-btn" @click="showAddContactForm">
 						<text class="add-icon">➕</text>
-						<text class="add-text">添加联系人</text>
+						<text>添加联系人</text>
 					</view>
 				</view>
 			</view>
 		</view>
 
-		<!-- 添加联系人表单弹窗 -->
-		<view v-if="showAddContactModal" class="modal-mask" @click="closeAddContactModal">
+		<!-- 添加联系人表单 -->
+		<view v-if="showAddContactModal" class="modal-overlay" @click="closeAddContactModal">
 			<view class="modal-content add-contact-modal" @click.stop>
 				<view class="modal-header">
 					<text class="modal-title">添加紧急联系人</text>
 					<text class="modal-close" @click="closeAddContactModal">✕</text>
 				</view>
-				<view class="form-body">
+				<view class="modal-body">
 					<view class="form-item">
 						<text class="form-label">姓名 *</text>
 						<input 
@@ -199,42 +229,40 @@
 						/>
 					</view>
 				</view>
-				<view class="form-footer">
-					<view class="form-btn cancel" @click="closeAddContactModal">取消</view>
-					<view class="form-btn confirm" @click="confirmAddContact">确定</view>
+				<view class="modal-footer">
+					<view class="modal-btn cancel" @click="closeAddContactModal">取消</view>
+					<view class="modal-btn confirm" @click="confirmAddContact">确定</view>
 				</view>
 			</view>
 		</view>
 
 		<!-- 应急物资清单弹窗 -->
-		<view v-if="showSuppliesModal" class="modal-mask" @click="closeSuppliesModal">
+		<view v-if="showSuppliesModal" class="modal-overlay" @click="closeSuppliesModal">
 			<view class="modal-content supplies-modal" @click.stop>
 				<view class="modal-header">
 					<text class="modal-title">应急物资清单</text>
 					<text class="modal-close" @click="closeSuppliesModal">✕</text>
 				</view>
-				<view class="supplies-body">
-					<view class="supplies-categories">
-						<view class="category-item" v-for="(category, catIndex) in suppliesCategories" :key="catIndex">
-							<view class="category-header">
-								<text class="category-icon">{{ category.icon }}</text>
-								<text class="category-name">{{ category.name }}</text>
-								<text class="category-progress">{{ getCategoryProgress(category) }}</text>
-							</view>
-							<view class="supplies-list">
-								<view 
-									class="supply-item" 
-									v-for="(item, index) in category.items" 
-									:key="index"
-									@click="toggleSupply(catIndex, index)"
-								>
-									<view class="supply-checkbox" :class="{ checked: item.checked }">
-										<text class="check-icon">{{ item.checked ? '✓' : '' }}</text>
-									</view>
-									<view class="supply-info">
-										<text class="supply-name">{{ item.name }}</text>
-										<text class="supply-note">{{ item.note }}</text>
-									</view>
+				<view class="modal-body supplies-body">
+					<view class="category-item" v-for="(category, catIndex) in suppliesCategories" :key="catIndex">
+						<view class="category-header">
+							<text class="category-icon">{{ category.icon }}</text>
+							<text class="category-name">{{ category.name }}</text>
+							<text class="category-progress">{{ getCategoryProgress(category) }}</text>
+						</view>
+						<view class="supplies-list">
+							<view 
+								class="supply-item" 
+								v-for="(item, index) in category.items" 
+								:key="index"
+								@click="toggleSupply(catIndex, index)"
+							>
+								<view class="supply-checkbox" :class="{ checked: item.checked }">
+									<text>{{ item.checked ? '✓' : '' }}</text>
+								</view>
+								<view class="supply-info">
+									<text class="supply-name">{{ item.name }}</text>
+									<text class="supply-note">{{ item.note }}</text>
 								</view>
 							</view>
 						</view>
@@ -242,37 +270,23 @@
 				</view>
 			</view>
 		</view>
-		
-		<!-- 底部导航 -->
-		<TabBar />
 	</view>
 </template>
 
 <script>
 import { store, mutations } from '@/uni_modules/uni-id-pages/common/store.js'
-import TabBar from '@/components/TabBar.vue'
+import WebNavBar from '@/components/WebNavBar.vue'
+import WebSidebar from '@/components/WebSidebar.vue'
 
 export default {
 	name: 'ProfilePage',
 	components: {
-		TabBar
+		WebNavBar,
+		WebSidebar
 	},
 	data() {
 		return {
 			loginType: "weixin",
-			loginTypeOption: [{
-				"value": "weixin",
-				"text": "微信登录"
-			}, {
-				"value": "univerify", 
-				"text": "一键登录"
-			}, {
-				"value": "username",
-				"text": "账号密码"
-			}, {
-				"value": "smsCode",
-				"text": "手机验证码"
-			}],
 			defaultAvatar: '/static/logo.png',
 			showEmergencyModal: false,
 			showSuppliesModal: false,
@@ -348,59 +362,54 @@ export default {
 			return store.userInfo
 		}
 	},
-	onShow() {
-		this.checkLoginStatus()
-		this.loadEmergencyData()
-		try {
-			uni.$emit('route-changed', '/pages/profile/profile')
-		} catch (error) {}
+	onLoad() {
+		this.loadEmergencyContacts()
+		this.loadSuppliesStatus()
 	},
 	methods: {
-		checkLoginStatus() {},
-		
-		loadEmergencyData() {
-			if (this.hasLogin) {
-				const savedContacts = uni.getStorageSync('emergencyContacts')
-				if (savedContacts) {
-					this.emergencyContacts = savedContacts
-				}
-				
-				const savedSupplies = uni.getStorageSync('suppliesCategories')
-				if (savedSupplies) {
-					this.suppliesCategories = savedSupplies
-				}
-			}
-		},
-		
-		// 跳转登录页面
+		// 登录相关
 		toLogin() {
-			if (this.loginType == 'username') {
-				uni.navigateTo({
-					url: "/uni_modules/uni-id-pages/pages/login/login-withpwd"
-				})
-			} else {
-				uni.navigateTo({
-					url: "/uni_modules/uni-id-pages/pages/login/login-withoutpwd?type=" + this.loginType,
-					animationType: "slide-in-right",
-					animationDuration: 300
-				})
-			}
+			uni.navigateTo({
+				url: '/uni_modules/uni-id-pages/pages/login/login-withpwd'
+			})
 		},
 		
-		// 跳转个人资料页面
+		// 导航方法
 		toUserInfoPage() {
+			if (!this.hasLogin) {
+				this.toLogin()
+				return
+			}
 			uni.navigateTo({
-				url: "/uni_modules/uni-id-pages/pages/userinfo/userinfo?showLoginManage=true"
+				url: '/uni_modules/uni-id-pages/pages/userinfo/userinfo'
 			})
 		},
 		
-		// 跳转安全设置
 		toSecuritySettings() {
-			uni.navigateTo({
-				url: "/uni_modules/uni-id-pages/pages/userinfo/change_pwd/change_pwd"
+			uni.showToast({ title: '功能开发中', icon: 'none' })
+		},
+		
+		toNotificationSettings() {
+			uni.showToast({ title: '功能开发中', icon: 'none' })
+		},
+		
+		toAbout() {
+			uni.showModal({
+				title: '关于生命线',
+				content: '生命线 v1.0.0\n地质灾害预警与应急避险应用\n\n致力于为用户提供及时准确的地质灾害预警信息，帮助用户做好应急准备，保障生命安全。',
+				showCancel: false
 			})
 		},
 		
+		toFeedback() {
+			uni.showToast({ title: '功能开发中', icon: 'none' })
+		},
+		
+		toHelp() {
+			uni.switchTab({ url: '/pages/help/help' })
+		},
+		
+		// 紧急联系人相关
 		toEmergencyContacts() {
 			this.showEmergencyModal = true
 		},
@@ -423,41 +432,24 @@ export default {
 		},
 		
 		confirmAddContact() {
-			if (!this.contactForm.name.trim()) {
-				uni.showToast({ title: '请输入姓名', icon: 'none' })
-				return
-			}
-			if (!this.contactForm.relation) {
-				uni.showToast({ title: '请选择关系', icon: 'none' })
-				return
-			}
-			if (!this.contactForm.phone.trim()) {
-				uni.showToast({ title: '请输入电话号码', icon: 'none' })
+			if (!this.contactForm.name || !this.contactForm.relation || !this.contactForm.phone) {
+				uni.showToast({ title: '请填写完整信息', icon: 'none' })
 				return
 			}
 			
-			const phoneReg = /^1[3-9]\d{9}$/
-			if (!phoneReg.test(this.contactForm.phone)) {
-				uni.showToast({ title: '请输入正确的手机号码', icon: 'none' })
+			if (!/^1[3-9]\d{9}$/.test(this.contactForm.phone)) {
+				uni.showToast({ title: '请输入正确的手机号', icon: 'none' })
 				return
 			}
 			
-			const contact = {
-				name: this.contactForm.name.trim(),
-				relation: this.contactForm.relation,
-				phone: this.contactForm.phone.trim()
-			}
-			
-			this.emergencyContacts.push(contact)
-			uni.setStorageSync('emergencyContacts', this.emergencyContacts)
+			this.emergencyContacts.push({ ...this.contactForm })
+			this.saveEmergencyContacts()
 			this.closeAddContactModal()
 			uni.showToast({ title: '添加成功', icon: 'success' })
 		},
 		
 		callContact(phone) {
-			uni.makePhoneCall({
-				phoneNumber: phone
-			})
+			uni.makePhoneCall({ phoneNumber: phone })
 		},
 		
 		deleteContact(index) {
@@ -467,13 +459,33 @@ export default {
 				success: (res) => {
 					if (res.confirm) {
 						this.emergencyContacts.splice(index, 1)
-						uni.setStorageSync('emergencyContacts', this.emergencyContacts)
-						uni.showToast({ title: '已删除', icon: 'success' })
+						this.saveEmergencyContacts()
+						uni.showToast({ title: '删除成功', icon: 'success' })
 					}
 				}
 			})
 		},
 		
+		loadEmergencyContacts() {
+			try {
+				const contacts = uni.getStorageSync('emergency_contacts')
+				if (contacts) {
+					this.emergencyContacts = JSON.parse(contacts)
+				}
+			} catch (e) {
+				console.error('加载紧急联系人失败:', e)
+			}
+		},
+		
+		saveEmergencyContacts() {
+			try {
+				uni.setStorageSync('emergency_contacts', JSON.stringify(this.emergencyContacts))
+			} catch (e) {
+				console.error('保存紧急联系人失败:', e)
+			}
+		},
+		
+		// 应急物资相关
 		toSafetyChecklist() {
 			this.showSuppliesModal = true
 		},
@@ -485,7 +497,7 @@ export default {
 		toggleSupply(catIndex, itemIndex) {
 			this.suppliesCategories[catIndex].items[itemIndex].checked = 
 				!this.suppliesCategories[catIndex].items[itemIndex].checked
-			uni.setStorageSync('suppliesCategories', this.suppliesCategories)
+			this.saveSuppliesStatus()
 		},
 		
 		getCategoryProgress(category) {
@@ -494,50 +506,48 @@ export default {
 			return `${checked}/${total}`
 		},
 		
-		toNotificationSettings() {
-			uni.showModal({
-				title: '通知设置',
-				content: '可自定义预警通知的接收方式和时间。\n\n功能开发中，敬请期待！',
-				showCancel: false
-			})
+		loadSuppliesStatus() {
+			try {
+				const status = uni.getStorageSync('supplies_status')
+				if (status) {
+					const savedStatus = JSON.parse(status)
+					this.suppliesCategories.forEach((category, catIndex) => {
+						category.items.forEach((item, itemIndex) => {
+							if (savedStatus[catIndex] && savedStatus[catIndex][itemIndex] !== undefined) {
+								item.checked = savedStatus[catIndex][itemIndex]
+							}
+						})
+					})
+				}
+			} catch (e) {
+				console.error('加载物资状态失败:', e)
+			}
 		},
 		
-		toFeedback() {
-			uni.showModal({
-				title: '意见反馈',
-				content: '感谢您使用生命线！请告诉我们您的建议和意见。\n\n功能开发中，敬请期待！',
-				showCancel: false
-			})
+		saveSuppliesStatus() {
+			try {
+				const status = {}
+				this.suppliesCategories.forEach((category, catIndex) => {
+					status[catIndex] = {}
+					category.items.forEach((item, itemIndex) => {
+						status[catIndex][itemIndex] = item.checked
+					})
+				})
+				uni.setStorageSync('supplies_status', JSON.stringify(status))
+			} catch (e) {
+				console.error('保存物资状态失败:', e)
+			}
 		},
 		
-		// 跳转关于页面
-		toAbout() {
-			uni.showModal({
-				title: '关于生命线',
-				content: '生命线 v1.0\n\n基于地理空间大数据的智能地质灾害预警与应急避险系统\n\n© 2024 生命线团队',
-				showCancel: false
-			})
-		},
-		
-		// 跳转帮助中心
-		toHelp() {
-			uni.navigateTo({
-				url: '/pages/help/help'
-			})
-		},
-		
-		// 处理退出登录
+		// 退出登录
 		handleLogout() {
 			uni.showModal({
-				title: '提示',
+				title: '确认退出',
 				content: '确定要退出登录吗？',
 				success: (res) => {
 					if (res.confirm) {
 						mutations.logout()
-						uni.showToast({
-							title: '已退出登录',
-							icon: 'success'
-						})
+						uni.showToast({ title: '已退出登录', icon: 'success' })
 					}
 				}
 			})
@@ -546,323 +556,401 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
-.profile-container {
+<style scoped>
+.web-container {
 	min-height: 100vh;
 	background: #f5f7fa;
-	padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
 }
 
-/* 用户信息区域 */
-.user-header {
+.main-wrapper {
+	margin-left: 240px;
+	margin-top: 70px;
+	min-height: calc(100vh - 70px);
+	transition: margin-left 0.3s ease;
+}
+
+.content-container {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 30px;
+}
+
+/* 用户信息卡片 */
+.profile-header {
+	margin-bottom: 30px;
+}
+
+.user-card {
 	position: relative;
-	padding: 60rpx 30rpx 80rpx;
-	overflow: hidden;
-	
-	.header-bg {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		height: 100%;
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		z-index: 0;
-	}
-	
-	.user-info, .login-prompt {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		color: white;
-	}
-	
-	.avatar-wrapper {
-		position: relative;
-		margin-right: 24rpx;
-		
-		.user-avatar {
-			width: 120rpx;
-			height: 120rpx;
-			border-radius: 60rpx;
-			border: 5rpx solid rgba(255,255,255,0.3);
-			box-shadow: 0 6rpx 20rpx rgba(0,0,0,0.15);
-		}
-		
-		.avatar-badge {
-			position: absolute;
-			bottom: 0;
-			right: 0;
-			width: 36rpx;
-			height: 36rpx;
-			background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
-			border-radius: 18rpx;
-			border: 3rpx solid white;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			
-			.badge-icon {
-				font-size: 18rpx;
-				color: white;
-				font-weight: bold;
-			}
-		}
-	}
-	
-	.default-avatar {
-		width: 120rpx;
-		height: 120rpx;
-		border-radius: 60rpx;
-		border: 5rpx solid rgba(255,255,255,0.3);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 56rpx;
-		margin-right: 24rpx;
-		background: rgba(255,255,255,0.15);
-		box-shadow: 0 6rpx 20rpx rgba(0,0,0,0.15);
-	}
-	
-	.user-details, .login-text {
-		flex: 1;
-		
-		.username, .login-title {
-			display: block;
-			font-size: 36rpx;
-			font-weight: 700;
-			margin-bottom: 10rpx;
-			letter-spacing: 0.5rpx;
-		}
-		
-		.user-desc, .login-desc {
-			display: block;
-			font-size: 24rpx;
-			opacity: 0.9;
-			margin-bottom: 10rpx;
-		}
-		
-		.user-tags {
-			display: flex;
-			gap: 12rpx;
-			margin-top: 12rpx;
-			
-			.user-tag {
-				background: rgba(255,255,255,0.25);
-				padding: 6rpx 16rpx;
-				border-radius: 20rpx;
-				font-size: 22rpx;
-				backdrop-filter: blur(10rpx);
-			}
-		}
-	}
-}
-
-/* 登录区域 */
-.login-section {
 	background: white;
-	margin: 24rpx;
-	border-radius: 24rpx;
-	padding: 30rpx;
-	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
-	
-	.section-title {
-		display: block;
-		font-size: 30rpx;
-		font-weight: 600;
-		color: #333;
-		margin-bottom: 24rpx;
-	}
-	
-	.login-btn {
-		width: 100%;
-		height: 88rpx;
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		color: white;
-		border: none;
-		border-radius: 16rpx;
-		font-size: 28rpx;
-		font-weight: 600;
-		margin-top: 24rpx;
-		box-shadow: 0 4rpx 16rpx rgba(102, 126, 234, 0.3);
-		transition: transform 0.2s ease;
-	}
-	
-	.login-btn:active {
-		transform: scale(0.98);
-	}
-}
-
-/* 功能菜单区域 */
-.menu-sections {
-	padding: 0 24rpx;
-}
-
-.menu-section {
-	background: white;
-	border-radius: 24rpx;
-	margin-bottom: 24rpx;
+	border-radius: 16px;
 	overflow: hidden;
-	box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
-	
-	.section-title {
-		display: block;
-		font-size: 24rpx;
-		font-weight: 600;
-		color: #999;
-		padding: 24rpx 24rpx 12rpx;
-		letter-spacing: 0.5rpx;
-	}
-	
-	.menu-items {
-		.menu-item {
-			display: flex;
-			align-items: center;
-			padding: 24rpx;
-			border-bottom: 1rpx solid #f5f5f5;
-			transition: all 0.2s ease;
-			
-			&:last-child {
-				border-bottom: none;
-			}
-			
-			&:active {
-				background: #f8f9fa;
-				transform: scale(0.99);
-			}
-			
-			.menu-icon {
-				width: 72rpx;
-				height: 72rpx;
-				border-radius: 18rpx;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				font-size: 32rpx;
-				margin-right: 20rpx;
-				flex-shrink: 0;
-				
-				&.emergency {
-					background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-				}
-				
-				&.safety {
-					background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
-				}
-				
-				&.report {
-					background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
-				}
-				
-				&.user {
-					background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-				}
-				
-				&.lock {
-					background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-				}
-				
-				&.notification {
-					background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-				}
-				
-				&.about {
-					background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-				}
-				
-				&.feedback {
-					background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-				}
-				
-				&.help {
-					background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-				}
-			}
-			
-			.menu-content {
-				flex: 1;
-				display: flex;
-				flex-direction: column;
-				gap: 4rpx;
-				
-				.menu-subtitle {
-					font-size: 20rpx;
-					color: #999;
-					line-height: 1.4;
-				}
-			}
-			
-			.menu-text {
-				flex: 1;
-				font-size: 28rpx;
-				color: #333;
-				font-weight: 500;
-			}
-			
-			.menu-arrow {
-				font-size: 36rpx;
-				color: #d0d0d0;
-				font-weight: 300;
-			}
-		}
-	}
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
-/* 退出登录区域 */
+.user-bg {
+	height: 120px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.user-main {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+	padding: 0 30px 30px 30px;
+	margin-top: -50px;
+	position: relative;
+}
+
+.avatar-section {
+	flex-shrink: 0;
+	position: relative;
+	cursor: pointer;
+}
+
+.user-avatar {
+	width: 100px;
+	height: 100px;
+	border-radius: 50%;
+	border: 4px solid white;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.avatar-badge {
+	position: absolute;
+	bottom: 5px;
+	right: 5px;
+	width: 28px;
+	height: 28px;
+	background: #43e97b;
+	border-radius: 50%;
+	border: 3px solid white;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: white;
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.user-details {
+	flex: 1;
+	padding-top: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.username {
+	font-size: 26px;
+	font-weight: 700;
+	color: #333;
+}
+
+.user-desc {
+	font-size: 14px;
+	color: #666;
+}
+
+.user-tags {
+	display: flex;
+	gap: 10px;
+	margin-top: 8px;
+}
+
+.user-tag {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 14px;
+	border-radius: 20px;
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.user-tag.verified {
+	background: rgba(67, 233, 123, 0.1);
+	color: #43e97b;
+}
+
+.tag-icon {
+	font-size: 12px;
+}
+
+/* 登录卡片 */
+.login-card {
+	background: white;
+	border-radius: 16px;
+	padding: 30px;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.login-content {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.login-content:hover {
+	transform: translateX(4px);
+}
+
+.default-avatar {
+	width: 70px;
+	height: 70px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 36px;
+	flex-shrink: 0;
+}
+
+.login-info {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.login-title {
+	font-size: 22px;
+	font-weight: 600;
+	color: #333;
+}
+
+.login-desc {
+	font-size: 14px;
+	color: #666;
+}
+
+.login-arrow {
+	font-size: 32px;
+	color: #999;
+}
+
+/* 功能区域 */
+.feature-sections {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+	gap: 24px;
+	margin-bottom: 24px;
+}
+
+.section-card {
+	background: white;
+	border-radius: 16px;
+	padding: 24px;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.section-header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 20px;
+	padding-bottom: 16px;
+	border-bottom: 2px solid #f0f0f0;
+}
+
+.section-icon {
+	font-size: 24px;
+}
+
+.section-title {
+	font-size: 18px;
+	font-weight: 600;
+	color: #333;
+}
+
+/* 网格菜单 */
+.menu-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 16px;
+}
+
+.menu-card {
+	display: flex;
+	gap: 14px;
+	padding: 18px;
+	background: #f8f9fa;
+	border-radius: 12px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	border: 2px solid transparent;
+}
+
+.menu-card:hover {
+	background: white;
+	border-color: #667eea;
+	transform: translateY(-4px);
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.menu-icon-wrapper {
+	width: 50px;
+	height: 50px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.menu-icon-wrapper.emergency {
+	background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+}
+
+.menu-icon-wrapper.safety {
+	background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.menu-icon {
+	font-size: 24px;
+}
+
+.menu-info {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.menu-title {
+	font-size: 16px;
+	font-weight: 600;
+	color: #333;
+}
+
+.menu-subtitle {
+	font-size: 12px;
+	color: #666;
+	line-height: 1.4;
+}
+
+/* 列表菜单 */
+.menu-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.menu-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 16px;
+	background: #f8f9fa;
+	border-radius: 10px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.menu-item:hover {
+	background: rgba(102, 126, 234, 0.1);
+	transform: translateX(4px);
+}
+
+.item-left {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.item-icon {
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 20px;
+}
+
+.item-icon.user { background: rgba(102, 126, 234, 0.1); }
+.item-icon.lock { background: rgba(255, 107, 107, 0.1); }
+.item-icon.notification { background: rgba(255, 152, 0, 0.1); }
+.item-icon.about { background: rgba(67, 233, 123, 0.1); }
+.item-icon.feedback { background: rgba(79, 172, 254, 0.1); }
+.item-icon.help { background: rgba(250, 112, 154, 0.1); }
+
+.item-text {
+	font-size: 15px;
+	font-weight: 500;
+	color: #333;
+}
+
+.item-arrow {
+	font-size: 20px;
+	color: #999;
+}
+
+/* 退出登录 */
 .logout-section {
-	padding: 24rpx;
-	
-	.logout-btn {
-		width: 100%;
-		height: 88rpx;
-		background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-		color: white;
-		border: none;
-		border-radius: 16rpx;
-		font-size: 28rpx;
-		font-weight: 600;
-		box-shadow: 0 4rpx 16rpx rgba(255, 107, 107, 0.3);
-		transition: transform 0.2s ease;
-	}
-	
-	.logout-btn:active {
-		transform: scale(0.98);
-	}
+	margin-top: 30px;
+}
+
+.logout-btn {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	padding: 16px;
+	background: white;
+	border: 2px solid #ff6b6b;
+	color: #ff6b6b;
+	border-radius: 12px;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+	background: #ff6b6b;
+	color: white;
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+}
+
+.logout-icon {
+	font-size: 18px;
 }
 
 /* 弹窗样式 */
-.modal-mask {
+.modal-overlay {
 	position: fixed;
 	top: 0;
 	left: 0;
 	right: 0;
 	bottom: 0;
-	background: rgba(0, 0, 0, 0.6);
+	background: rgba(0, 0, 0, 0.5);
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	z-index: 9999;
-	padding: 40rpx;
+	padding: 20px;
 }
 
 .modal-content {
 	background: white;
-	border-radius: 24rpx;
+	border-radius: 20px;
 	width: 100%;
-	max-width: 680rpx;
-	max-height: 75vh;
+	max-width: 600px;
+	max-height: 80vh;
 	display: flex;
 	flex-direction: column;
 	animation: slideUp 0.3s ease;
 }
 
-.add-contact-modal {
-	max-height: 600rpx;
-}
-
 @keyframes slideUp {
 	from {
-		transform: translateY(100rpx);
+		transform: translateY(50px);
 		opacity: 0;
 	}
 	to {
@@ -875,45 +963,38 @@ export default {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 30rpx;
-	border-bottom: 1rpx solid #f0f0f0;
+	padding: 24px 28px;
+	border-bottom: 1px solid #f0f0f0;
+	flex-shrink: 0;
 }
 
 .modal-title {
-	font-size: 30rpx;
+	font-size: 20px;
 	font-weight: 600;
 	color: #333;
 }
 
 .modal-close {
-	font-size: 32rpx;
+	font-size: 26px;
 	color: #999;
-	padding: 10rpx;
-	line-height: 1;
-	transition: color 0.2s ease;
+	cursor: pointer;
+	padding: 4px;
+	transition: color 0.3s ease;
 }
 
-.modal-close:active {
+.modal-close:hover {
 	color: #666;
 }
 
 .modal-body {
 	flex: 1;
 	overflow-y: auto;
-	padding: 30rpx;
-	max-height: 50vh;
-}
-
-.supplies-body {
-	flex: 1;
-	overflow-y: scroll;
-	padding: 20rpx 30rpx;
-	max-height: 60vh;
+	padding: 24px 28px;
 }
 
 .modal-footer {
-	padding: 20rpx 30rpx;
-	border-top: 1rpx solid #f0f0f0;
+	padding: 20px 28px;
+	border-top: 1px solid #f0f0f0;
 	flex-shrink: 0;
 }
 
@@ -921,322 +1002,337 @@ export default {
 .emergency-list {
 	display: flex;
 	flex-direction: column;
-	gap: 16rpx;
+	gap: 12px;
 }
 
 .emergency-item {
-	background: #f8f9fa;
-	border-radius: 16rpx;
-	padding: 24rpx;
 	display: flex;
-	align-items: center;
 	justify-content: space-between;
+	align-items: center;
+	padding: 16px;
+	background: #f8f9fa;
+	border-radius: 12px;
 }
 
 .contact-info {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 8rpx;
+	gap: 4px;
 }
 
 .contact-name {
-	font-size: 28rpx;
+	font-size: 16px;
 	font-weight: 600;
 	color: #333;
 }
 
 .contact-relation {
-	font-size: 22rpx;
-	color: #667eea;
-	background: rgba(102, 126, 234, 0.1);
-	padding: 4rpx 10rpx;
-	border-radius: 12rpx;
-	display: inline-block;
+	font-size: 13px;
+	color: #999;
 }
 
 .contact-phone {
-	font-size: 24rpx;
-	color: #666;
+	font-size: 15px;
+	color: #667eea;
+	font-weight: 500;
 }
 
 .contact-actions {
 	display: flex;
-	gap: 12rpx;
+	gap: 8px;
 }
 
 .action-btn {
-	width: 68rpx;
-	height: 68rpx;
-	border-radius: 34rpx;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 28rpx;
-	transition: transform 0.2s ease;
-	box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
-	
-	&:active {
-		transform: scale(0.95);
-	}
-	
-	&.call {
-		background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
-	}
-	
-	&.delete {
-		background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-	}
+	font-size: 18px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.action-btn.call {
+	background: rgba(67, 233, 123, 0.1);
+}
+
+.action-btn.call:hover {
+	background: #43e97b;
+	transform: scale(1.1);
+}
+
+.action-btn.delete {
+	background: rgba(255, 107, 107, 0.1);
+}
+
+.action-btn.delete:hover {
+	background: #ff6b6b;
+	transform: scale(1.1);
+}
+
+.empty-state-small {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 40px;
+	text-align: center;
+	gap: 12px;
+}
+
+.empty-icon {
+	font-size: 48px;
+}
+
+.empty-text {
+	font-size: 14px;
+	color: #999;
 }
 
 .add-btn {
-	width: 100%;
-	height: 88rpx;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-	border-radius: 16rpx;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: 12rpx;
+	gap: 8px;
+	padding: 14px;
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 	color: white;
-	
-	.add-icon {
-		font-size: 32rpx;
-	}
-	
-	.add-text {
-		font-size: 28rpx;
-		font-weight: 600;
-	}
+	border-radius: 12px;
+	cursor: pointer;
+	transition: all 0.3s ease;
 }
 
-/* 应急物资清单 */
-.supplies-categories {
+.add-btn:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.add-icon {
+	font-size: 18px;
+}
+
+/* 表单 */
+.form-item {
+	margin-bottom: 20px;
+}
+
+.form-label {
+	display: block;
+	font-size: 14px;
+	color: #333;
+	margin-bottom: 10px;
+	font-weight: 500;
+}
+
+.form-input {
+	width: 100%;
+	padding: 12px 16px;
+	border: 1px solid #e0e0e0;
+	border-radius: 10px;
+	font-size: 14px;
+	background: #f8f9fa;
+	transition: all 0.3s ease;
+}
+
+.form-input:focus {
+	border-color: #667eea;
+	background: white;
+	outline: none;
+}
+
+.relation-options {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 10px;
+}
+
+.relation-tag {
+	padding: 10px;
+	text-align: center;
+	background: #f8f9fa;
+	border: 2px solid transparent;
+	border-radius: 8px;
+	font-size: 13px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.relation-tag:hover {
+	background: #e9ecef;
+}
+
+.relation-tag.active {
+	background: rgba(102, 126, 234, 0.1);
+	border-color: #667eea;
+	color: #667eea;
+	font-weight: 600;
+}
+
+.modal-btn {
+	flex: 1;
+	text-align: center;
+	padding: 14px;
+	border-radius: 12px;
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.modal-btn.cancel {
+	background: #f8f9fa;
+	color: #666;
+}
+
+.modal-btn.cancel:hover {
+	background: #e9ecef;
+}
+
+.modal-btn.confirm {
+	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	color: white;
+}
+
+.modal-btn.confirm:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+/* 应急物资 */
+.supplies-body {
 	display: flex;
 	flex-direction: column;
-	gap: 20rpx;
+	gap: 20px;
 }
 
 .category-item {
-	background: #f8f9fa;
-	border-radius: 16rpx;
+	border: 1px solid #f0f0f0;
+	border-radius: 12px;
 	overflow: hidden;
 }
 
 .category-header {
-	background: white;
-	padding: 16rpx 20rpx;
 	display: flex;
 	align-items: center;
-	gap: 12rpx;
-	border-bottom: 1rpx solid #f0f0f0;
+	gap: 12px;
+	padding: 16px 20px;
+	background: #f8f9fa;
+	border-bottom: 1px solid #f0f0f0;
 }
 
 .category-icon {
-	font-size: 28rpx;
+	font-size: 22px;
 }
 
 .category-name {
 	flex: 1;
-	font-size: 24rpx;
+	font-size: 16px;
 	font-weight: 600;
 	color: #333;
 }
 
 .category-progress {
-	font-size: 20rpx;
+	font-size: 13px;
 	color: #667eea;
 	font-weight: 600;
-	background: rgba(102, 126, 234, 0.1);
-	padding: 4rpx 10rpx;
-	border-radius: 12rpx;
 }
 
 .supplies-list {
-	padding: 8rpx;
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
 }
 
 .supply-item {
 	display: flex;
 	align-items: center;
-	padding: 12rpx 10rpx;
+	gap: 12px;
+	padding: 12px;
 	background: white;
-	border-radius: 10rpx;
-	margin-bottom: 6rpx;
-	gap: 12rpx;
-	transition: background 0.2s;
-	
-	&:last-child {
-		margin-bottom: 0;
-	}
-	
-	&:active {
-		background: #f5f5f5;
-	}
+	border-radius: 8px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
+
+.supply-item:hover {
+	background: rgba(102, 126, 234, 0.05);
 }
 
 .supply-checkbox {
-	width: 36rpx;
-	height: 36rpx;
-	border: 3rpx solid #d0d0d0;
-	border-radius: 8rpx;
+	width: 22px;
+	height: 22px;
+	border: 2px solid #ddd;
+	border-radius: 6px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	font-size: 14px;
+	color: white;
 	flex-shrink: 0;
-	transition: all 0.2s;
-	
-	&.checked {
-		background: linear-gradient(135deg, #4caf50 0%, #43a047 100%);
-		border-color: #4caf50;
-		
-		.check-icon {
-			color: white;
-			font-size: 20rpx;
-			font-weight: bold;
-		}
-	}
+	transition: all 0.3s ease;
+}
+
+.supply-checkbox.checked {
+	background: #43e97b;
+	border-color: #43e97b;
 }
 
 .supply-info {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 4rpx;
+	gap: 4px;
 }
 
 .supply-name {
-	font-size: 24rpx;
-	color: #333;
+	font-size: 14px;
 	font-weight: 500;
+	color: #333;
 }
 
 .supply-note {
-	font-size: 20rpx;
+	font-size: 12px;
 	color: #999;
-	line-height: 1.3;
 }
 
-/* 添加联系人表单 */
-.form-body {
-	padding: 30rpx;
-}
-
-.form-item {
-	margin-bottom: 28rpx;
-}
-
-.form-label {
-	display: block;
-	font-size: 24rpx;
-	color: #333;
-	margin-bottom: 12rpx;
-	font-weight: 500;
-}
-
-.form-input {
-	width: 100%;
-	padding: 16rpx 20rpx;
-	border: 1rpx solid #e0e0e0;
-	border-radius: 12rpx;
-	font-size: 24rpx;
-	background: #f8f9fa;
-	transition: all 0.2s ease;
-	
-	&:focus {
-		border-color: #667eea;
-		background: white;
-		box-shadow: 0 2rpx 8rpx rgba(102, 126, 234, 0.1);
+/* 响应式设计 */
+@media screen and (max-width: 1200px) {
+	.main-wrapper {
+		margin-left: 70px;
 	}
 }
 
-.relation-options {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12rpx;
-}
-
-.relation-tag {
-	padding: 10rpx 18rpx;
-	background: #f8f9fa;
-	border: 2rpx solid #e0e0e0;
-	border-radius: 20rpx;
-	font-size: 22rpx;
-	color: #666;
-	transition: all 0.2s ease;
-	
-	&:active {
-		transform: scale(0.98);
+@media screen and (max-width: 992px) {
+	.feature-sections {
+		grid-template-columns: 1fr;
 	}
 	
-	&.active {
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		border-color: #667eea;
-		color: white;
-		box-shadow: 0 2rpx 8rpx rgba(102, 126, 234, 0.3);
+	.menu-grid {
+		grid-template-columns: 1fr;
 	}
 }
 
-.form-footer {
-	display: flex;
-	gap: 20rpx;
-	padding: 20rpx 30rpx;
-	border-top: 1rpx solid #f0f0f0;
-}
-
-.form-btn {
-	flex: 1;
-	text-align: center;
-	padding: 18rpx;
-	border-radius: 16rpx;
-	font-size: 26rpx;
-	font-weight: 600;
-	transition: all 0.2s ease;
-	
-	&.cancel {
-		background: #f8f9fa;
-		color: #666;
-		border: 1rpx solid #e0e0e0;
+@media screen and (max-width: 768px) {
+	.main-wrapper {
+		margin-left: 0;
 	}
 	
-	&.cancel:active {
-		background: #f0f0f0;
+	.content-container {
+		padding: 20px;
 	}
 	
-	&.confirm {
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		color: white;
-		box-shadow: 0 2rpx 8rpx rgba(102, 126, 234, 0.3);
+	.user-main {
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
 	}
 	
-	&.confirm:active {
-		transform: scale(0.98);
-	}
-}
-
-/* 空状态 */
-.empty-state-small {
-	text-align: center;
-	padding: 60rpx 40rpx;
-	
-	.empty-icon {
-		font-size: 72rpx;
-		display: block;
-		opacity: 0.3;
-		margin-bottom: 16rpx;
-	}
-	
-	.empty-text {
-		font-size: 24rpx;
-		color: #999;
-		display: block;
-	}
-}
-
-/* 响应式适配 */
-@media (max-width: 750rpx) {
-	.menu-sections {
-		padding: 0 16rpx;
+	.relation-options {
+		grid-template-columns: repeat(2, 1fr);
 	}
 }
 </style>
+

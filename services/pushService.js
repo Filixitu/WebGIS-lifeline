@@ -70,13 +70,7 @@ class PushService {
       })
       
       // 记录推送日志
-      console.log('预警推送成功:', {
-        alertId: alertData._id,
-        level: alertData.level,
-        audience: audience,
-        messageId: result.messageId,
-        timestamp: new Date().toISOString()
-      })
+      console.log('预警推送成功')
       
       return {
         success: true,
@@ -103,7 +97,7 @@ class PushService {
     try {
       // 只对高优先级资讯进行推送
       if (newsData.priority < 70) {
-        console.log('资讯优先级较低，跳过推送:', newsData.title)
+        console.log('资讯优先级较低，跳过推送')
         return { success: true, skipped: true }
       }
       
@@ -138,11 +132,7 @@ class PushService {
         }
       })
       
-      console.log('资讯推送成功:', {
-        newsId: newsData._id,
-        category: newsData.category,
-        messageId: result.messageId
-      })
+      console.log('资讯推送成功')
       
       return {
         success: true,
@@ -190,10 +180,7 @@ class PushService {
         }
       })
       
-      console.log('系统通知推送成功:', {
-        title: title,
-        messageId: result.messageId
-      })
+      console.log('系统通知推送成功')
       
       return {
         success: true,
@@ -389,12 +376,7 @@ class PushService {
       // TODO: 集成真实的uni-push服务
       // 这里是模拟实现，实际使用时需要替换为真实的uni-push调用
       
-      console.log('发送推送消息:', {
-        audience: pushData.audience,
-        title: pushData.notification.title,
-        content: pushData.notification.content,
-        options: pushData.options
-      })
+      console.log('发送推送消息')
       
       /*
       // 真实的uni-push调用示例:

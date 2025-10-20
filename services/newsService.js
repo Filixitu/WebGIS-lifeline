@@ -12,8 +12,6 @@ class NewsService {
   async getNews(params = {}) {
     try {
       console.log('==================== 资讯服务调用开始 ====================')
-      console.log('1. 调用参数:', JSON.stringify(params, null, 2))
-      console.log('2. 云对象状态:', this.newsObj ? '已初始化' : '未初始化')
       
       // 检查云对象是否已初始化
       if (!this.newsObj) {
@@ -21,16 +19,11 @@ class NewsService {
         throw new Error('云对象未初始化，请检查 uniCloud 配置')
       }
       
-      console.log('3. 开始调用云对象 news-service.getNews()...')
+      console.log('调用云对象 news-service.getNews()...')
       const result = await this.newsObj.getNews(params)
       
-      console.log('4. 云对象返回完整结果:', JSON.stringify(result, null, 2))
-      console.log('5. 返回码 (code):', result.code)
-      console.log('6. 返回消息 (message):', result.message)
-      console.log('7. 返回数据 (data):', result.data)
-      
       if (result.code === 0) {
-        console.log('✅ 获取资讯成功！数据条数:', result.data?.list?.length || 0)
+        console.log('✅ 获取资讯成功')
         console.log('==================== 资讯服务调用成功 ====================')
         return result.data
       } else {
@@ -114,13 +107,11 @@ class NewsService {
   async getHotNews(limit = 10) {
     try {
       console.log('==================== 获取热门资讯 ====================')
-      console.log('请求数量:', limit)
       
       const result = await this.newsObj.getHotNews(limit)
-      console.log('热门资讯返回结果:', JSON.stringify(result, null, 2))
       
       if (result.code === 0) {
-        console.log('✅ 获取热门资讯成功，数量:', result.data?.length || 0)
+        console.log('✅ 获取热门资讯成功')
         return result.data
       } else {
         console.error('❌ 获取热门资讯失败:', result.message)
