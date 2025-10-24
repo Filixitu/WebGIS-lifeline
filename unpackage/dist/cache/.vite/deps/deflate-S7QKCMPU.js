@@ -1,0 +1,18 @@
+import {
+  BaseDecoder
+} from "./chunk-BJ4YAMS3.js";
+import {
+  inflate_1
+} from "./chunk-VYZRDWI4.js";
+import "./chunk-UV5CTPV7.js";
+
+// E:/Code/WebGIScode/Web-lifeline/node_modules/geotiff/dist-module/compression/deflate.js
+var DeflateDecoder = class extends BaseDecoder {
+  decodeBlock(buffer) {
+    return inflate_1(new Uint8Array(buffer)).buffer;
+  }
+};
+export {
+  DeflateDecoder as default
+};
+//# sourceMappingURL=deflate-S7QKCMPU.js.map

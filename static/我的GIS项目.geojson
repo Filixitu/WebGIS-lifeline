@@ -1,0 +1,209 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            12945154.091868937,
+            4853265.893200889
+          ],
+          [
+            12953763.77300626,
+            4858461.6236321125
+          ],
+          [
+            12963239.51759875,
+            4850489.745295011
+          ],
+          [
+            12951140.112929815,
+            4840938.772380797
+          ],
+          [
+            12946988.106951354,
+            4844555.405903126
+          ]
+        ]
+      },
+      "properties": {
+        "name": "LineString_1761114080308",
+        "type": "LineString",
+        "createTime": "2025-10-22T06:21:20.308Z",
+        "description": "",
+        "fileId": "LineString_1761114080308"
+      },
+      "id": "LineString_1761114080308"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              12953789.246215317,
+              4854004.503327442
+            ],
+            [
+              12955648.734506793,
+              4847382.493885734
+            ],
+            [
+              12962424.4005617,
+              4851533.984223039
+            ],
+            [
+              12961838.535409952,
+              4857366.445793246
+            ],
+            [
+              12953865.66351042,
+              4856271.266788489
+            ],
+            [
+              12953789.246215317,
+              4854004.503327442
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "name": "Polygon_1761114088703",
+        "type": "Polygon",
+        "createTime": "2025-10-22T06:21:28.703Z",
+        "description": "",
+        "fileId": "Polygon_1761114088703"
+      },
+      "id": "Polygon_1761114088703"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12957632.88870514,
+          4861010.608792653
+        ]
+      },
+      "properties": {
+        "name": "Point_1761114094933",
+        "type": "Point",
+        "createTime": "2025-10-22T06:21:34.933Z",
+        "description": "",
+        "fileId": "Point_1761114094933"
+      },
+      "id": "Point_1761114094933"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12964612.335768363,
+          4858641.967509928
+        ]
+      },
+      "properties": {
+        "name": "Point_1761114095508",
+        "type": "Point",
+        "createTime": "2025-10-22T06:21:35.508Z",
+        "description": "",
+        "fileId": "Point_1761114095508"
+      },
+      "id": "Point_1761114095508"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12966904.854621384,
+          4852987.791544713
+        ]
+      },
+      "properties": {
+        "name": "Point_1761114096001",
+        "type": "Point",
+        "createTime": "2025-10-22T06:21:36.001Z",
+        "description": "",
+        "fileId": "Point_1761114096001"
+      },
+      "id": "Point_1761114096001"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12964281.193378903,
+          4847741.124534432
+        ]
+      },
+      "properties": {
+        "name": "Point_1761114097408",
+        "type": "Point",
+        "createTime": "2025-10-22T06:21:37.408Z",
+        "description": "",
+        "fileId": "Point_1761114097408"
+      },
+      "id": "Point_1761114097408"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12968993.59246609,
+          4847155.329974506
+        ]
+      },
+      "properties": {
+        "name": "Point_1761114098161",
+        "type": "Point",
+        "createTime": "2025-10-22T06:21:38.161Z",
+        "description": "",
+        "fileId": "Point_1761114098161"
+      },
+      "id": "Point_1761114098161"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12964306.66658796,
+          4847715.654496067
+        ]
+      },
+      "properties": {
+        "name": "Point_1761114102722",
+        "type": "Point",
+        "createTime": "2025-10-22T06:21:42.722Z",
+        "description": "",
+        "fileId": "Point_1761114102722"
+      },
+      "id": "Point_1761114102722"
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12965172.727711054,
+          4855076.271732548
+        ]
+      },
+      "properties": {
+        "name": "Point_1761114105011",
+        "type": "Point",
+        "createTime": "2025-10-22T06:21:45.011Z",
+        "description": "",
+        "fileId": "Point_1761114105011"
+      },
+      "id": "Point_1761114105011"
+    }
+  ]
+}

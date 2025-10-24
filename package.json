@@ -16,7 +16,10 @@
     ],
     "author": "",
     "license": "ISC",
-    "dependencies": [],
+    "dependencies": {
+        "geotiff": "^2.1.4-beta.0",
+        "ol": "^10.6.1"
+    },
     "displayName": "一键登录、微信登录、短信验证码登录、用户密码登录、邮箱登录、苹果登录、支付宝登录",
     "dcloudext": {
         "category": [

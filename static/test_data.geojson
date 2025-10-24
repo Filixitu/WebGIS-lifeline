@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "北京市中心",
+        "type": "兴趣点",
+        "description": "天安门广场"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [116.397428, 39.90923]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "测试线路",
+        "type": "道路",
+        "length": "5.2km"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [116.397428, 39.90923],
+          [116.407428, 39.91923],
+          [116.417428, 39.92923],
+          [116.427428, 39.91923]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "测试区域",
+        "type": "建筑",
+        "area": "2500㎡"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [116.380000, 39.900000],
+          [116.385000, 39.900000],
+          [116.385000, 39.905000],
+          [116.380000, 39.905000],
+          [116.380000, 39.900000]
+        ]]
+      }
+    }
+  ]
+}
+

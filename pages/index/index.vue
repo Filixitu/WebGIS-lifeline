@@ -83,9 +83,9 @@
 										<text class="btn-icon">🔍</text>
 										<text class="btn-text">筛选</text>
 									</view>
-									<view class="action-btn upload" @click="showUploadModal">
-										<text class="btn-icon">📤</text>
-										<text class="btn-text">上报</text>
+									<view class="action-btn gis-report" @click="navigateToGisReport">
+										<text class="btn-icon">🗺️</text>
+										<text class="btn-text">地图上报</text>
 									</view>
 								</view>
 							</view>
@@ -248,85 +248,6 @@
 			</view>
 		</view>
 
-		<!-- 用户上报预警信息弹窗 -->
-		<view v-if="showUpload" class="modal-overlay" @click="hideUploadModal">
-			<view class="modal-content large" @click.stop>
-				<view class="modal-header">
-					<text class="modal-title">上报预警信息</text>
-					<text class="modal-close" @click="hideUploadModal">✕</text>
-				</view>
-				
-				<view class="modal-body">
-					<view class="form-item">
-						<text class="form-label">预警标题 *</text>
-						<input class="form-input" v-model="uploadForm.title" placeholder="请输入预警标题" maxlength="50" />
-						<text v-if="formErrors.title" class="form-error">{{ formErrors.title }}</text>
-					</view>
-					
-					<view class="form-item">
-						<text class="form-label">预警描述 *</text>
-						<textarea class="form-textarea" v-model="uploadForm.description" placeholder="请详细描述预警情况" maxlength="500"></textarea>
-						<text v-if="formErrors.description" class="form-error">{{ formErrors.description }}</text>
-					</view>
-					
-					<view class="form-item">
-						<text class="form-label">预警等级 *</text>
-						<view class="form-radio-group">
-							<view class="form-radio" 
-								v-for="level in alertLevels" 
-								:key="level.value"
-								:class="{ active: uploadForm.level === level.value }"
-								@click="uploadForm.level = level.value"
-							>
-								<text class="radio-text">{{ level.label }}</text>
-								<text class="radio-icon">{{ uploadForm.level === level.value ? '🔘' : '⚪' }}</text>
-							</view>
-						</view>
-						<text v-if="formErrors.level" class="form-error">{{ formErrors.level }}</text>
-					</view>
-					
-					<view class="form-item">
-						<text class="form-label">灾害类型 *</text>
-						<view class="form-radio-group">
-							<view class="form-radio"
-								v-for="type in alertTypes"
-								:key="type.value"
-								:class="{ active: uploadForm.type === type.value }"
-								@click="uploadForm.type = type.value"
-							>
-								<text class="radio-text">{{ type.label }}</text>
-								<text class="radio-icon">{{ uploadForm.type === type.value ? '🔘' : '⚪' }}</text>
-							</view>
-						</view>
-						<text v-if="formErrors.type" class="form-error">{{ formErrors.type }}</text>
-					</view>
-					
-					<view class="form-item">
-						<text class="form-label">详细位置</text>
-						<view class="location-input">
-							<input class="form-input location-text" v-model="uploadForm.locationText" placeholder="请输入详细位置（可选）" />
-							<view class="location-btn" @click="getCurrentLocation">
-								<text class="location-icon">📍</text>
-								<text class="location-label">定位</text>
-							</view>
-						</view>
-					</view>
-					
-					<view class="form-item">
-						<text class="form-label">信息来源</text>
-						<input class="form-input" v-model="uploadForm.source" placeholder="请输入信息来源（可选）" maxlength="50" />
-					</view>
-				</view>
-				
-				<view class="modal-footer">
-					<view class="modal-btn cancel" @click="hideUploadModal">取消</view>
-					<view class="modal-btn confirm" @click="submitUpload" :class="{ loading: uploading }">
-						<text v-if="uploading">上传中...</text>
-						<text v-else>提交</text>
-					</view>
-				</view>
-			</view>
-		</view>
 	</view>
 </template>
 
@@ -369,37 +290,20 @@ const levelOptions = [
     { label: '低风险', value: 'low' }
 ]
 
-// 用户上报预警信息相关
-const showUpload = ref(false)
-const uploading = ref(false)
-const uploadForm = ref({
-    title: '',
-    description: '',
-    level: '',
-    type: '',
-    locationText: '',
-    source: '',
-    region: {}
-})
-const formErrors = ref({})
-
-// 预警等级选项
-const alertLevels = [
-    { value: 'low', label: '低风险' },
-    { value: 'medium', label: '中风险' },
-    { value: 'high', label: '高风险' },
-    { value: 'critical', label: '紧急' }
-]
-
-// 灾害类型选项
-const alertTypes = [
-    { value: 'earthquake', label: '地震' },
-    { value: 'landslide', label: '滑坡' },
-    { value: 'flood', label: '洪水' },
-    { value: 'typhoon', label: '台风' },
-    { value: 'fire', label: '火灾' },
-    { value: 'other', label: '其他' }
-]
+// 页面导航相关
+const navigateToGisReport = () => {
+	uni.showModal({
+		title: '地图上报',
+		content: '即将前往GIS页面进行地图上报预警信息，您可以在地图上精确选择预警位置',
+		confirmText: '前往',
+		cancelText: '取消',
+		success: (res) => {
+			if (res.confirm) {
+				uni.navigateTo({ url: '/pages/gis/gis' })
+			}
+		}
+	})
+}
 
 // 最近避险点距离
 const nearestShelterDistance = computed(() => {
@@ -632,155 +536,6 @@ const oneClickHelp = (type) => {
 	})
 }
 
-const showUploadModal = () => {
-    showUpload.value = true
-    uploadForm.value = {
-        title: '',
-        description: '',
-        level: '',
-        type: '',
-        locationText: '',
-        source: '',
-        region: {}
-    }
-    formErrors.value = {}
-}
-
-const hideUploadModal = () => {
-    showUpload.value = false
-    uploading.value = false
-}
-
-const getCurrentLocation = async () => {
-    try {
-        uni.showLoading({ title: '获取位置中...' })
-        const { position } = await locateWithFallback()
-        if (position && position.lat && position.lng) {
-            uploadForm.value.region = {
-                coordinates: {
-                    lat: position.lat,
-                    lng: position.lng
-                }
-            }
-            uni.hideLoading()
-            uni.showToast({ title: '位置获取成功', icon: 'success' })
-        }
-    } catch (error) {
-        uni.hideLoading()
-        uni.showToast({ title: '位置获取失败', icon: 'none' })
-    }
-}
-
-const validateForm = () => {
-    const errors = {}
-    if (!uploadForm.value.title || uploadForm.value.title.trim() === '') {
-        errors.title = '请输入预警标题'
-    } else if (uploadForm.value.title.length < 2) {
-        errors.title = '标题至少需要2个字符'
-    }
-    if (!uploadForm.value.description || uploadForm.value.description.trim() === '') {
-        errors.description = '请输入预警描述'
-    } else if (uploadForm.value.description.length < 10) {
-        errors.description = '描述至少需要10个字符'
-    }
-    if (!uploadForm.value.level) {
-        errors.level = '请选择预警等级'
-    }
-    if (!uploadForm.value.type) {
-        errors.type = '请选择灾害类型'
-    }
-    formErrors.value = errors
-    return Object.keys(errors).length === 0
-}
-
-const submitUpload = async () => {
-    if (!validateForm()) {
-        uni.showToast({ title: '请完善必填信息', icon: 'none' })
-        return
-    }
-    
-    try {
-        uploading.value = true
-        const now = new Date()
-        const expireTime = new Date(Date.now() + 24 * 60 * 60 * 1000)
-        
-        const alertData = {
-            title: uploadForm.value.title.trim(),
-            description: uploadForm.value.description.trim(),
-            level: uploadForm.value.level,
-            type: uploadForm.value.type,
-            source: uploadForm.value.source.trim() || '用户上报',
-            status: 'active',
-            effective_time: now,
-            expire_time: expireTime,
-            priority: calculatePriority(uploadForm.value.level),
-            region: uploadForm.value.region.coordinates ? {
-                ...uploadForm.value.region,
-                description: uploadForm.value.locationText.trim()
-            } : {
-                description: uploadForm.value.locationText.trim()
-            }
-        }
-        
-        try {
-            const alertObj = uniCloud.importObject('alert-service')
-            const result = await alertObj.createAlert(alertData)
-            
-            if (result && result.code === 0) {
-                uni.showToast({ title: '上报成功，感谢您的贡献！', icon: 'success', duration: 3000 })
-                hideUploadModal()
-                const inserted = result.data || alertData
-                const formatted = formatAlertForDisplay({
-                    ...inserted,
-                    create_time: inserted.create_time || Date.now()
-                })
-                addAlert(formatted)
-                refreshAlerts().catch(() => {})
-            } else {
-                throw new Error(result?.message || '云对象调用失败')
-            }
-        } catch (cloudError) {
-            throw cloudError
-        }
-    } catch (error) {
-        let errorMessage = '上报失败，请稍后重试'
-        if (error.message) {
-            if (error.message.includes('云对象')) {
-                errorMessage = '云服务连接失败，请检查网络或稍后重试'
-            } else if (error.message.includes('权限')) {
-                errorMessage = '权限不足，请重新登录'
-            } else if (error.message.includes('参数')) {
-                errorMessage = '参数错误：' + error.message
-            } else {
-                errorMessage = error.message
-            }
-        }
-        
-        uni.showModal({
-            title: '上报失败',
-            content: `错误详情：${errorMessage}\n\n请确保：\n1. 网络连接正常\n2. 云服务已部署\n3. 输入信息完整`,
-            confirmText: '重试',
-            cancelText: '取消',
-            success: (res) => {
-                if (res.confirm) {
-                    setTimeout(() => submitUpload(), 1000)
-                }
-            }
-        })
-    } finally {
-        uploading.value = false
-    }
-}
-
-const calculatePriority = (level) => {
-    const priorityMap = {
-        'critical': 100,
-        'high': 80,
-        'medium': 60,
-        'low': 40
-    }
-    return priorityMap[level] || 40
-}
 
 const handleRefreshAlerts = async () => {
 	try {
@@ -1111,14 +866,14 @@ const handleRefreshAlerts = async () => {
 	transform: translateY(-2px);
 }
 
-.action-btn.upload {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+.action-btn.gis-report {
+	background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
 	color: white;
 }
 
-.action-btn.upload:hover {
+.action-btn.gis-report:hover {
 	transform: translateY(-2px);
-	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+	box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
 }
 
 .btn-icon {
@@ -1530,131 +1285,6 @@ const handleRefreshAlerts = async () => {
 	font-weight: bold;
 }
 
-/* 表单 */
-.form-item {
-	margin-bottom: 20px;
-}
-
-.form-label {
-	display: block;
-	font-size: 14px;
-	color: #333;
-	margin-bottom: 10px;
-	font-weight: 500;
-}
-
-.form-input {
-	width: 100%;
-	padding: 12px 16px;
-	border: 1px solid #e0e0e0;
-	border-radius: 10px;
-	font-size: 14px;
-	background: #f8f9fa;
-	transition: all 0.3s ease;
-}
-
-.form-input:focus {
-	border-color: #667eea;
-	background: white;
-	outline: none;
-}
-
-.form-textarea {
-	width: 100%;
-	padding: 12px 16px;
-	border: 1px solid #e0e0e0;
-	border-radius: 10px;
-	font-size: 14px;
-	background: #f8f9fa;
-	min-height: 100px;
-	resize: vertical;
-	transition: all 0.3s ease;
-}
-
-.form-textarea:focus {
-	border-color: #667eea;
-	background: white;
-	outline: none;
-}
-
-.form-radio-group {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 10px;
-}
-
-.form-radio {
-	padding: 12px 16px;
-	border: 1px solid #e0e0e0;
-	border-radius: 10px;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	background: #f8f9fa;
-	cursor: pointer;
-	transition: all 0.3s ease;
-}
-
-.form-radio:hover {
-	background: #e9ecef;
-}
-
-.form-radio.active {
-	border-color: #667eea;
-	background: rgba(102, 126, 234, 0.1);
-}
-
-.radio-text {
-	font-size: 14px;
-	color: #333;
-}
-
-.radio-icon {
-	font-size: 16px;
-}
-
-.location-input {
-	display: flex;
-	gap: 10px;
-	align-items: center;
-}
-
-.location-text {
-	flex: 1;
-}
-
-.location-btn {
-	background: #667eea;
-	color: white;
-	padding: 12px 16px;
-	border-radius: 10px;
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	flex-shrink: 0;
-	cursor: pointer;
-	transition: all 0.3s ease;
-}
-
-.location-btn:hover {
-	background: #5568d3;
-}
-
-.location-icon {
-	font-size: 16px;
-}
-
-.location-label {
-	font-size: 14px;
-	font-weight: 500;
-}
-
-.form-error {
-	display: block;
-	color: #ff6b6b;
-	font-size: 12px;
-	margin-top: 6px;
-}
 
 /* 弹窗底部 */
 .modal-footer {

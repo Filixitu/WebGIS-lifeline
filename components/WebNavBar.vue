@@ -54,6 +54,12 @@ const menuList = ref([
 		type: 'switchTab'
 	},
 	{
+		path: '/pages/gis/gis',
+		text: '数据管理',
+		icon: '📊',
+		type: 'navigate'
+	},
+	{
 		path: '/pages/news/news',
 		text: '安全资讯',
 		icon: '📋',

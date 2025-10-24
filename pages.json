@@ -46,6 +46,15 @@
 			}
 		},
 		{
+			"path": "pages/gis/gis",
+			"style": {
+				"navigationBarTitleText": "GIS数据管理",
+				"navigationBarBackgroundColor": "#667eea",
+				"navigationBarTextStyle": "white",
+				"enablePullDownRefresh": false
+			}
+		},
+		{
 			"path": "uni_modules/uni-id-pages/pages/userinfo/deactivate/deactivate",
 			"style": {
 				"navigationBarTitleText": "注销账号"

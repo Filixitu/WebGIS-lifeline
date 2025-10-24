@@ -1,8 +1,343 @@
 {
-  "hash": "1d3288d3",
+  "hash": "c6bf8645",
   "configHash": "d04251d0",
-  "lockfileHash": "e3b0c442",
-  "browserHash": "f40b5f99",
-  "optimized": {},
-  "chunks": {}
+  "lockfileHash": "d7fc9060",
+  "browserHash": "cf3e128d",
+  "optimized": {
+    "ol": {
+      "src": "../../../../../node_modules/ol/index.js",
+      "file": "ol.js",
+      "fileHash": "912f919d",
+      "needsInterop": false
+    },
+    "ol/layer/Tile": {
+      "src": "../../../../../node_modules/ol/layer/Tile.js",
+      "file": "ol_layer_Tile.js",
+      "fileHash": "ef893241",
+      "needsInterop": false
+    },
+    "ol/layer/Vector": {
+      "src": "../../../../../node_modules/ol/layer/Vector.js",
+      "file": "ol_layer_Vector.js",
+      "fileHash": "c53cf31b",
+      "needsInterop": false
+    },
+    "ol/source/Vector": {
+      "src": "../../../../../node_modules/ol/source/Vector.js",
+      "file": "ol_source_Vector.js",
+      "fileHash": "ddbb735a",
+      "needsInterop": false
+    },
+    "ol/source": {
+      "src": "../../../../../node_modules/ol/source.js",
+      "file": "ol_source.js",
+      "fileHash": "1c071bd1",
+      "needsInterop": false
+    },
+    "ol/proj": {
+      "src": "../../../../../node_modules/ol/proj.js",
+      "file": "ol_proj.js",
+      "fileHash": "01ff5bbf",
+      "needsInterop": false
+    },
+    "ol/interaction": {
+      "src": "../../../../../node_modules/ol/interaction.js",
+      "file": "ol_interaction.js",
+      "fileHash": "fb867933",
+      "needsInterop": false
+    },
+    "ol/style": {
+      "src": "../../../../../node_modules/ol/style.js",
+      "file": "ol_style.js",
+      "fileHash": "8ac6ac87",
+      "needsInterop": false
+    },
+    "ol/geom": {
+      "src": "../../../../../node_modules/ol/geom.js",
+      "file": "ol_geom.js",
+      "fileHash": "149d4c31",
+      "needsInterop": false
+    },
+    "ol/format": {
+      "src": "../../../../../node_modules/ol/format.js",
+      "file": "ol_format.js",
+      "fileHash": "050b172b",
+      "needsInterop": false
+    },
+    "ol/control": {
+      "src": "../../../../../node_modules/ol/control.js",
+      "file": "ol_control.js",
+      "fileHash": "bb410859",
+      "needsInterop": false
+    },
+    "ol/layer/Image": {
+      "src": "../../../../../node_modules/ol/layer/Image.js",
+      "file": "ol_layer_Image.js",
+      "fileHash": "a989a911",
+      "needsInterop": false
+    },
+    "ol/source/ImageStatic": {
+      "src": "../../../../../node_modules/ol/source/ImageStatic.js",
+      "file": "ol_source_ImageStatic.js",
+      "fileHash": "e8142bf7",
+      "needsInterop": false
+    },
+    "ol/extent": {
+      "src": "../../../../../node_modules/ol/extent.js",
+      "file": "ol_extent.js",
+      "fileHash": "d50bc7e7",
+      "needsInterop": false
+    },
+    "geotiff": {
+      "src": "../../../../../node_modules/geotiff/dist-module/geotiff.js",
+      "file": "geotiff.js",
+      "fileHash": "a449bd43",
+      "needsInterop": false
+    },
+    "ol/geom/GeometryCollection": {
+      "src": "../../../../../node_modules/ol/geom/GeometryCollection.js",
+      "file": "ol_geom_GeometryCollection.js",
+      "fileHash": "e5120124",
+      "needsInterop": false
+    },
+    "ol/style/Text": {
+      "src": "../../../../../node_modules/ol/style/Text.js",
+      "file": "ol_style_Text.js",
+      "fileHash": "012883d0",
+      "needsInterop": false
+    },
+    "ol/geom/Point": {
+      "src": "../../../../../node_modules/ol/geom/Point.js",
+      "file": "ol_geom_Point.js",
+      "fileHash": "c6545993",
+      "needsInterop": false
+    },
+    "ol/Feature": {
+      "src": "../../../../../node_modules/ol/Feature.js",
+      "file": "ol_Feature.js",
+      "fileHash": "0ca92259",
+      "needsInterop": false
+    },
+    "ol/Overlay": {
+      "src": "../../../../../node_modules/ol/Overlay.js",
+      "file": "ol_Overlay.js",
+      "fileHash": "9f9ef3c3",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "packbits-3CU4JUNS": {
+      "file": "packbits-3CU4JUNS.js"
+    },
+    "lerc-V7QWXF26": {
+      "file": "lerc-V7QWXF26.js"
+    },
+    "zstd-ZAIPXD2A": {
+      "file": "zstd-ZAIPXD2A.js"
+    },
+    "webimage-STETRYPG": {
+      "file": "webimage-STETRYPG.js"
+    },
+    "packbits-7YYDF67Q": {
+      "file": "packbits-7YYDF67Q.js"
+    },
+    "lerc-Y7MIF2EO": {
+      "file": "lerc-Y7MIF2EO.js"
+    },
+    "chunk-CR26RZVR": {
+      "file": "chunk-CR26RZVR.js"
+    },
+    "webimage-UCIDXFG2": {
+      "file": "webimage-UCIDXFG2.js"
+    },
+    "decoder-IEJZTBNY": {
+      "file": "decoder-IEJZTBNY.js"
+    },
+    "raw-TL32P3VA": {
+      "file": "raw-TL32P3VA.js"
+    },
+    "lzw-WWOBYUGF": {
+      "file": "lzw-WWOBYUGF.js"
+    },
+    "jpeg-WGEQDHTD": {
+      "file": "jpeg-WGEQDHTD.js"
+    },
+    "deflate-S7QKCMPU": {
+      "file": "deflate-S7QKCMPU.js"
+    },
+    "chunk-B67HFCSI": {
+      "file": "chunk-B67HFCSI.js"
+    },
+    "chunk-EI5HG47T": {
+      "file": "chunk-EI5HG47T.js"
+    },
+    "chunk-BJ4YAMS3": {
+      "file": "chunk-BJ4YAMS3.js"
+    },
+    "raw-4EBZ36XK": {
+      "file": "raw-4EBZ36XK.js"
+    },
+    "lzw-ZXLYTFF3": {
+      "file": "lzw-ZXLYTFF3.js"
+    },
+    "jpeg-AI3W6CUS": {
+      "file": "jpeg-AI3W6CUS.js"
+    },
+    "deflate-HVUVNNZA": {
+      "file": "deflate-HVUVNNZA.js"
+    },
+    "chunk-VYZRDWI4": {
+      "file": "chunk-VYZRDWI4.js"
+    },
+    "chunk-XEFODDMB": {
+      "file": "chunk-XEFODDMB.js"
+    },
+    "chunk-YAV5VOUG": {
+      "file": "chunk-YAV5VOUG.js"
+    },
+    "chunk-OCL2BDPO": {
+      "file": "chunk-OCL2BDPO.js"
+    },
+    "chunk-JDPMKZW6": {
+      "file": "chunk-JDPMKZW6.js"
+    },
+    "chunk-2L2V4IIN": {
+      "file": "chunk-2L2V4IIN.js"
+    },
+    "chunk-LR4LJHTX": {
+      "file": "chunk-LR4LJHTX.js"
+    },
+    "chunk-T5ADC4WY": {
+      "file": "chunk-T5ADC4WY.js"
+    },
+    "chunk-4VE5PMZD": {
+      "file": "chunk-4VE5PMZD.js"
+    },
+    "chunk-R5GUXWNY": {
+      "file": "chunk-R5GUXWNY.js"
+    },
+    "chunk-PIWKNES7": {
+      "file": "chunk-PIWKNES7.js"
+    },
+    "chunk-EUFMSRHA": {
+      "file": "chunk-EUFMSRHA.js"
+    },
+    "chunk-DHQQAOMI": {
+      "file": "chunk-DHQQAOMI.js"
+    },
+    "chunk-LOKM2GTI": {
+      "file": "chunk-LOKM2GTI.js"
+    },
+    "chunk-MX2U7MUH": {
+      "file": "chunk-MX2U7MUH.js"
+    },
+    "chunk-QXWXZVHV": {
+      "file": "chunk-QXWXZVHV.js"
+    },
+    "chunk-QTAV57S3": {
+      "file": "chunk-QTAV57S3.js"
+    },
+    "chunk-XJHD4OZP": {
+      "file": "chunk-XJHD4OZP.js"
+    },
+    "chunk-KTYXHDYK": {
+      "file": "chunk-KTYXHDYK.js"
+    },
+    "chunk-ROTKWQHM": {
+      "file": "chunk-ROTKWQHM.js"
+    },
+    "chunk-AEWNPUNY": {
+      "file": "chunk-AEWNPUNY.js"
+    },
+    "chunk-JLBKF3YA": {
+      "file": "chunk-JLBKF3YA.js"
+    },
+    "chunk-2MGE6TWB": {
+      "file": "chunk-2MGE6TWB.js"
+    },
+    "chunk-RI4CIA6Y": {
+      "file": "chunk-RI4CIA6Y.js"
+    },
+    "chunk-7METL37M": {
+      "file": "chunk-7METL37M.js"
+    },
+    "chunk-WN2HSHO6": {
+      "file": "chunk-WN2HSHO6.js"
+    },
+    "chunk-WX7ILFO4": {
+      "file": "chunk-WX7ILFO4.js"
+    },
+    "chunk-LS7DDTBW": {
+      "file": "chunk-LS7DDTBW.js"
+    },
+    "chunk-NJRGUWAK": {
+      "file": "chunk-NJRGUWAK.js"
+    },
+    "chunk-S2LFMCUN": {
+      "file": "chunk-S2LFMCUN.js"
+    },
+    "chunk-WHPSB5M4": {
+      "file": "chunk-WHPSB5M4.js"
+    },
+    "chunk-WEX3DMXO": {
+      "file": "chunk-WEX3DMXO.js"
+    },
+    "chunk-BGWXJLIO": {
+      "file": "chunk-BGWXJLIO.js"
+    },
+    "chunk-VYSCNFLY": {
+      "file": "chunk-VYSCNFLY.js"
+    },
+    "chunk-NYRSICKT": {
+      "file": "chunk-NYRSICKT.js"
+    },
+    "chunk-6W5TFJH3": {
+      "file": "chunk-6W5TFJH3.js"
+    },
+    "chunk-6QPKAHYC": {
+      "file": "chunk-6QPKAHYC.js"
+    },
+    "chunk-ANDYV54B": {
+      "file": "chunk-ANDYV54B.js"
+    },
+    "chunk-E5P42WMA": {
+      "file": "chunk-E5P42WMA.js"
+    },
+    "chunk-RGIBNG7D": {
+      "file": "chunk-RGIBNG7D.js"
+    },
+    "chunk-O2YEPLBE": {
+      "file": "chunk-O2YEPLBE.js"
+    },
+    "chunk-JXIH5Z3Z": {
+      "file": "chunk-JXIH5Z3Z.js"
+    },
+    "chunk-QMTCGUC5": {
+      "file": "chunk-QMTCGUC5.js"
+    },
+    "chunk-BY273GGZ": {
+      "file": "chunk-BY273GGZ.js"
+    },
+    "chunk-5Y6BIRSH": {
+      "file": "chunk-5Y6BIRSH.js"
+    },
+    "chunk-H2ZXU6LP": {
+      "file": "chunk-H2ZXU6LP.js"
+    },
+    "chunk-PMOITZ3T": {
+      "file": "chunk-PMOITZ3T.js"
+    },
+    "chunk-DHL7P5N3": {
+      "file": "chunk-DHL7P5N3.js"
+    },
+    "chunk-H7AHZUA2": {
+      "file": "chunk-H7AHZUA2.js"
+    },
+    "chunk-G2TQJXBQ": {
+      "file": "chunk-G2TQJXBQ.js"
+    },
+    "chunk-UV5CTPV7": {
+      "file": "chunk-UV5CTPV7.js"
+    }
+  }
 }
