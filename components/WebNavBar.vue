@@ -146,8 +146,9 @@ onShow(() => {
 	left: 0;
 	right: 0;
 	height: 70px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+	background: #eaf3ff;
+	border-bottom: 1px solid #dbe9fb;
+	box-shadow: 0 2px 10px rgba(74, 144, 226, 0.08);
 	z-index: 1000;
 }
 
@@ -178,7 +179,7 @@ onShow(() => {
 	width: 50px;
 	height: 50px;
 	border-radius: 10px;
-	background: rgba(255, 255, 255, 0.2);
+	background: #d9eafe;
 	padding: 5px;
 }
 
@@ -191,13 +192,13 @@ onShow(() => {
 .brand-title {
 	font-size: 24px;
 	font-weight: 700;
-	color: white;
+	color: #1f2d3d;
 	line-height: 1.2;
 }
 
 .brand-subtitle {
 	font-size: 12px;
-	color: rgba(255, 255, 255, 0.9);
+	color: #5b6b7d;
 	line-height: 1.2;
 }
 
@@ -217,19 +218,19 @@ onShow(() => {
 	gap: 8px;
 	padding: 10px 20px;
 	border-radius: 25px;
-	color: white;
+	color: #1f2d3d;
 	cursor: pointer;
 	transition: all 0.3s ease;
-	background: rgba(255, 255, 255, 0);
+	background: transparent;
 }
 
 .menu-item:hover {
-	background: rgba(255, 255, 255, 0.2);
+	background: #dcecff;
 	transform: translateY(-2px);
 }
 
 .menu-item.active {
-	background: rgba(255, 255, 255, 0.25);
+	background: #cfe4ff;
 }
 
 .menu-icon {
@@ -255,25 +256,25 @@ onShow(() => {
 	align-items: center;
 	gap: 8px;
 	padding: 8px 15px;
-	background: rgba(255, 255, 255, 0.2);
+	background: #dcecff;
 	border-radius: 25px;
 	cursor: pointer;
 	transition: all 0.3s ease;
 }
 
 .user-info:hover {
-	background: rgba(255, 255, 255, 0.3);
+	background: #cfe4ff;
 	transform: translateY(-2px);
 }
 
 .user-icon {
 	font-size: 20px;
-	color: white;
+	color: #1f2d3d;
 }
 
 .user-name {
 	font-size: 14px;
-	color: white;
+	color: #1f2d3d;
 	font-weight: 500;
 	white-space: nowrap;
 }

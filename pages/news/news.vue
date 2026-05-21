@@ -491,7 +491,7 @@ onShow(() => {
 <style scoped>
 .web-container {
 	min-height: 100vh;
-	background: #f5f7fa;
+	background: #f2f6fb;
 }
 
 .main-wrapper {
@@ -509,11 +509,11 @@ onShow(() => {
 
 /* 页面头部 */
 .page-header {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	border-radius: 16px;
 	padding: 24px;
 	margin-bottom: 24px;
-	color: white;
+	color: #ffffff;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -581,7 +581,7 @@ onShow(() => {
 	background: transparent;
 	border: none;
 	outline: none;
-	color: white;
+	color: #ffffff;
 	font-size: 15px;
 }
 
@@ -623,19 +623,19 @@ onShow(() => {
 	gap: 6px;
 	padding: 10px 20px;
 	border-radius: 20px;
-	background: #f5f5f5;
+	background: #eaf3ff;
 	cursor: pointer;
 	transition: all 0.3s ease;
 }
 
 .category-item:hover {
-	background: #e8e8e8;
+	background: #dcecff;
 	transform: translateY(-2px);
 }
 
 .category-item.active {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-	color: white;
+	background: #4a90e2;
+	color: #ffffff;
 }
 
 .category-icon {
@@ -682,7 +682,7 @@ onShow(() => {
 .card-image {
 	position: relative;
 	height: 100px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -703,10 +703,10 @@ onShow(() => {
 	background: rgba(255, 255, 255, 0.9);
 }
 
-.card-category.warning { color: #ff6b6b; }
-.card-category.knowledge { color: #4facfe; }
-.card-category.news { color: #43e97b; }
-.card-category.guide { color: #fa709a; }
+.card-category.warning { color: #b45309; }
+.card-category.knowledge { color: #2563eb; }
+.card-category.news { color: #1e3a8a; }
+.card-category.guide { color: #0369a1; }
 
 .card-content {
 	padding: 12px;
@@ -815,13 +815,13 @@ onShow(() => {
 	gap: 12px;
 	padding: 12px;
 	border-radius: 8px;
-	background: #f8f9fa;
+	background: #edf5ff;
 	cursor: pointer;
 	transition: all 0.3s ease;
 }
 
 .hot-item:hover {
-	background: #e9ecef;
+	background: #dbe9fb;
 	transform: translateX(4px);
 }
 
@@ -840,8 +840,8 @@ onShow(() => {
 }
 
 .hot-rank.top {
-	background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
-	color: white;
+	background: #4a90e2;
+	color: #ffffff;
 }
 
 .hot-content {
@@ -886,13 +886,13 @@ onShow(() => {
 	gap: 12px;
 	padding: 12px;
 	border-radius: 8px;
-	background: #f8f9fa;
+	background: #edf5ff;
 	cursor: pointer;
 	transition: all 0.3s ease;
 }
 
 .knowledge-item:hover {
-	background: rgba(102, 126, 234, 0.1);
+	background: rgba(74, 144, 226, 0.1);
 	transform: translateX(4px);
 }
 
@@ -900,7 +900,7 @@ onShow(() => {
 	width: 40px;
 	height: 40px;
 	border-radius: 10px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -940,8 +940,8 @@ onShow(() => {
 .loading-spinner {
 	width: 50px;
 	height: 50px;
-	border: 4px solid rgba(102, 126, 234, 0.2);
-	border-top-color: #667eea;
+	border: 4px solid rgba(74, 144, 226, 0.2);
+	border-top-color: #4a90e2;
 	border-radius: 50%;
 	animation: spin 1s linear infinite;
 }
@@ -987,8 +987,8 @@ onShow(() => {
 	align-items: center;
 	gap: 8px;
 	padding: 12px 24px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-	color: white;
+	background: #4a90e2;
+	color: #ffffff;
 	border-radius: 20px;
 	cursor: pointer;
 	transition: all 0.3s ease;
@@ -996,7 +996,7 @@ onShow(() => {
 
 .empty-btn:hover {
 	transform: translateY(-2px);
-	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+	box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
 }
 
 .btn-icon {
@@ -1010,7 +1010,7 @@ onShow(() => {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	background: rgba(0, 0, 0, 0.5);
+	background: rgba(15, 23, 42, 0.28);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -1083,10 +1083,10 @@ onShow(() => {
 	font-weight: 600;
 }
 
-.detail-category.warning { background: rgba(255, 107, 107, 0.1); color: #ff6b6b; }
-.detail-category.knowledge { background: rgba(79, 172, 254, 0.1); color: #4facfe; }
-.detail-category.news { background: rgba(67, 233, 123, 0.1); color: #43e97b; }
-.detail-category.guide { background: rgba(250, 112, 154, 0.1); color: #fa709a; }
+.detail-category.warning { background: #fff4df; color: #b45309; }
+.detail-category.knowledge { background: #eaf3ff; color: #2563eb; }
+.detail-category.news { background: #e8f1ff; color: #1e3a8a; }
+.detail-category.guide { background: #e6f6ff; color: #0369a1; }
 
 .detail-time {
 	font-size: 13px;

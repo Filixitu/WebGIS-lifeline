@@ -178,8 +178,109 @@
 					</view>
 				</view>
 
-		<!-- 附近避险点 -->
-		<ShelterCard :full-height="true" @shelter-click="selectShelter" />
+				<!-- 预警信息卡片 -->
+				<view class="info-card">
+					<view class="card-header">
+						<view class="header-left">
+							<text class="card-title">附近预警信息<text class="count-badge-inline">{{ filteredAlerts.length }}</text></text>
+						</view>
+						<view class="header-actions">
+							<view class="action-btn filter" @click="showFilterModal = true">
+								<text class="btn-icon">🔍</text>
+								<text class="btn-text">筛选</text>
+							</view>
+						</view>
+					</view>
+
+					<view class="filter-tags" v-if="hasActiveFilters">
+						<view class="filter-tag" v-if="currentRadius !== 50000">
+							<text>{{ currentRadius / 1000 }}km</text>
+							<text class="tag-close" @click="resetRadiusFilter">✕</text>
+						</view>
+						<view class="filter-tag" v-if="currentLevel">
+							<text>{{ getLevelText(currentLevel) }}</text>
+							<text class="tag-close" @click="resetLevelFilter">✕</text>
+						</view>
+						<view class="filter-tag reset-all" @click="resetAllFilters">
+							<text>清除筛选</text>
+						</view>
+					</view>
+
+					<view class="card-content">
+						<view class="loading-state" v-if="isLoadingAlerts">
+							<view class="loading-spinner"></view>
+							<text class="loading-text">正在获取预警信息...</text>
+						</view>
+
+						<view class="empty-state" v-else-if="filteredAlerts.length === 0">
+							<view class="empty-icon">🎉</view>
+							<text class="empty-title">暂无预警信息</text>
+							<text class="empty-desc">您附近{{ currentRadius / 1000 }}km范围内暂时没有预警</text>
+							<view class="empty-actions">
+								<view class="empty-btn" @click="expandSearchRadius">扩大搜索范围</view>
+								<view class="empty-btn secondary" @click="handleRefreshAlerts">刷新重试</view>
+							</view>
+						</view>
+
+						<view class="content-list" v-if="!isLoadingAlerts && filteredAlerts.length > 0">
+							<view class="list-item alert-item" v-for="(alert, index) in filteredAlerts" :key="index" :class="alert.level" @click="viewAlert(alert)">
+								<view class="item-icon">
+									<text class="icon-emoji" v-if="alert.level === 'high' || alert.level === 'critical'">🚨</text>
+									<text class="icon-emoji" v-else-if="alert.level === 'medium'">⚠️</text>
+									<text class="icon-emoji" v-else>📢</text>
+								</view>
+								<view class="item-content">
+									<text class="item-title">{{ alert.title }}</text>
+									<text class="item-desc">{{ alert.description }}</text>
+									<view class="item-meta">
+										<text class="meta-distance" v-if="alert.distanceText">📍 {{ alert.distanceText }}</text>
+										<text class="meta-time">{{ alert.time }}</text>
+									</view>
+								</view>
+								<view class="item-status">
+									<text>{{ alert.status }}</text>
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+
+				<!-- 预警筛选弹窗 -->
+				<view v-if="showFilterModal" class="modal-overlay" @click="showFilterModal = false">
+					<view class="modal-content" @click.stop>
+						<view class="modal-header">
+							<text class="modal-title">筛选预警</text>
+							<text class="modal-close" @click="showFilterModal = false">✕</text>
+						</view>
+						<view class="modal-body">
+							<view class="filter-section">
+								<text class="filter-label">距离范围</text>
+								<view class="filter-options">
+									<view class="filter-option" v-for="option in radiusOptions" :key="option.value" :class="{ active: currentRadius === option.value }" @click="selectRadius(option.value)">
+										<text>{{ option.label }}</text>
+										<text class="option-icon">{{ currentRadius === option.value ? '✓' : '' }}</text>
+									</view>
+								</view>
+							</view>
+							<view class="filter-section">
+								<text class="filter-label">预警等级</text>
+								<view class="filter-options">
+									<view class="filter-option" v-for="option in levelOptions" :key="option.value" :class="{ active: currentLevel === option.value }" @click="selectLevel(option.value)">
+										<text>{{ option.label }}</text>
+										<text class="option-icon">{{ currentLevel === option.value ? '✓' : '' }}</text>
+									</view>
+								</view>
+							</view>
+						</view>
+						<view class="modal-footer">
+							<view class="modal-btn reset" @click="resetAllFilters">重置</view>
+							<view class="modal-btn confirm" @click="applyFilters">确定</view>
+						</view>
+					</view>
+				</view>
+
+				<!-- 附近避险点 -->
+				<ShelterCard :full-height="true" @shelter-click="selectShelter" />
 		</view>
 	</view>
 	
@@ -207,7 +308,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import WebNavBar from '@/components/WebNavBar.vue'
 import WebSidebar from '@/components/WebSidebar.vue'
@@ -215,7 +316,7 @@ import { searchPlaces, suggestPlaces } from '@/services/qqmap.js'
 import { getRoute } from '@/services/qqmapDirections.js'
 import SearchSuggestList from '@/components/SearchSuggestList.vue'
 import SearchResultList from '@/components/SearchResultList.vue'
-import { shelters, replaceShelters, alerts, selectedShelter, setSelectedShelter } from '@/services/sharedData.js'
+import { shelters, alerts, selectedShelter, setSelectedShelter, refreshNearbyAlertsShared, refreshNearbySheltersShared, refreshAlerts } from '@/services/sharedData.js'
 import ShelterCard from '@/components/ShelterCard.vue'
 
 // 响应式数据
@@ -247,6 +348,135 @@ const routing = ref(false)
 const routeInfo = ref({ distance: 0, duration: 0 })
 const selectedDestination = ref(null)
 // shelters 来自全局共享模块，保障与首页同步
+
+// 预警筛选相关
+const showFilterModal = ref(false)
+const currentRadius = ref(50000)
+const currentLevel = ref('')
+const isLoadingAlerts = ref(false)
+
+const radiusOptions = [
+	{ label: '10km', value: 10000 },
+	{ label: '30km', value: 30000 },
+	{ label: '50km', value: 50000 },
+	{ label: '100km', value: 100000 }
+]
+
+const levelOptions = [
+	{ label: '全部等级', value: '' },
+	{ label: '紧急', value: 'critical' },
+	{ label: '高风险', value: 'high' },
+	{ label: '中风险', value: 'medium' },
+	{ label: '低风险', value: 'low' }
+]
+
+const filteredAlerts = computed(() => {
+	let result = Array.isArray(alerts?.value) ? alerts.value : []
+	if (currentLevel.value) {
+		result = result.filter((alert) => alert.level === currentLevel.value)
+	}
+	return result
+})
+
+const hasActiveFilters = computed(() => currentRadius.value !== 50000 || currentLevel.value !== '')
+
+const selectRadius = (value) => {
+	currentRadius.value = value
+}
+
+const selectLevel = (value) => {
+	currentLevel.value = value
+}
+
+const getLevelText = (level) => {
+	const option = levelOptions.find(opt => opt.value === level)
+	return option ? option.label : level
+}
+
+const resetRadiusFilter = async () => {
+	currentRadius.value = 50000
+	await applyFilters()
+}
+
+const resetLevelFilter = async () => {
+	currentLevel.value = ''
+	await applyFilters()
+}
+
+const resetAllFilters = async () => {
+	currentRadius.value = 50000
+	currentLevel.value = ''
+	showFilterModal.value = false
+	await applyFilters()
+}
+
+const applyFilters = async () => {
+	showFilterModal.value = false
+	await refreshAlertsData({ force: true })
+}
+
+const expandSearchRadius = async () => {
+	const currentIndex = radiusOptions.findIndex(opt => opt.value === currentRadius.value)
+	if (currentIndex < radiusOptions.length - 1) {
+		currentRadius.value = radiusOptions[currentIndex + 1].value
+		await applyFilters()
+	}
+}
+
+const refreshAlertsData = async (options = {}) => {
+	const { force = false } = options
+	try {
+		isLoadingAlerts.value = true
+		await refreshNearbyAlertsShared({
+			radius: currentRadius.value,
+			level: currentLevel.value,
+			force,
+			useCache: true
+		})
+	} catch (error) {
+		console.error('获取附近预警信息失败:', error)
+		try {
+			await refreshAlerts()
+		} catch (fallbackError) {
+			console.error('降级方案也失败:', fallbackError)
+		}
+	} finally {
+		isLoadingAlerts.value = false
+	}
+}
+
+const handleRefreshAlerts = async () => {
+	if (isLoadingAlerts.value) return
+
+	try {
+		isLoadingAlerts.value = true
+		uni.showLoading({ title: '刷新中...' })
+		const result = await refreshNearbyAlertsShared({
+			radius: currentRadius.value,
+			level: currentLevel.value,
+			force: true,
+			useCache: false
+		})
+		if (result && result.list) {
+			uni.showToast({ title: `已更新，共${result.total || result.list.length}条预警`, icon: 'success' })
+		}
+	} catch (error) {
+		console.error('刷新预警失败:', error)
+	} finally {
+		isLoadingAlerts.value = false
+		uni.hideLoading()
+	}
+}
+
+const viewAlert = (alert) => {
+	uni.showModal({
+		title: alert.title,
+		content: `${alert.description}\n\n时间: ${alert.time}\n状态: ${alert.status}`,
+		confirmText: '确定',
+		showCancel: false
+	})
+}
+
 
 // 小程序地图状态
 const mpCenter = ref({ lat: 39.9042, lng: 116.4074 })
@@ -766,8 +996,10 @@ async function checkNearbyDisasters() {
 	}
 }
 
-// 拉取附近"避难场所"并更新信息卡片（10KM内，按距离升序）- 优化版本
-const handleShelter = async () => {
+// 拉取附近"避难场所"并更新信息卡片（10KM内，按距离升序）- 共享去重版本
+const handleShelter = async (options = {}) => {
+  const { force = false } = options
+
   try {
     // 获取参考位置：优先当前定位，其次地图中心
     let centerLat = null
@@ -785,15 +1017,15 @@ const handleShelter = async () => {
       return
     }
 
-    uni.showLoading({ title: '正在查询附近避险点' })
+    uni.showLoading({ title: force ? '正在刷新避险点' : '正在查询附近避险点' })
 
-    // 使用优化后的服务（自动处理缓存、节流、重试等）
-    const { queryNearbyShelters } = await import('@/services/location.js')
-    const enriched = await queryNearbyShelters({ 
-      lat: centerLat, 
+    const result = await refreshNearbySheltersShared({
+      lat: centerLat,
       lng: centerLng,
-      forceRefresh: false // 允许使用缓存
+      force
     })
+
+    const listForCard = Array.isArray(result?.list) ? result.list : []
 
     // 更新避险点图层：仅当避险点图层开启时才在地图上显示
     try {
@@ -804,31 +1036,16 @@ const handleShelter = async () => {
         const shelterIds = (shelters?.value || []).map((s, idx) => Number(s.id || idx + 1))
         mpMarkers.value = mpMarkers.value.filter(marker => !shelterIds.includes(Number(marker.id)))
         // #endif
-        
+
         // #ifdef H5
         // H5端：清除避险点标记
         clearH5ShelterMarkers()
         // #endif
-        
+
         mapLayers.value.shelter = null
         createShelterLayer()
       }
     } catch (e) {}
-
-    // 映射到信息卡片需要的结构，并写入全局 shelters
-    const listForCard = enriched.map((item, idx) => ({
-      id: item.id || `${Date.now()}-${idx}`,
-      name: item.title,
-      address: item.address || '',
-      distance: formatDistance(item.distanceMeters),
-      distanceMeters: item.distanceMeters,
-      location: item.location,
-      status: 'open',
-      statusText: '可用',
-      source: 'qqmap'
-    }))
-
-    replaceShelters(listForCard)
 
     if (!listForCard.length) {
       uni.showToast({ title: '附近暂无避险点', icon: 'none', duration: 2000 })
@@ -837,11 +1054,11 @@ const handleShelter = async () => {
     }
   } catch (e) {
     console.error('查询避险点失败:', e)
-    
+
     // 优化错误提示
     const errorMsg = e.message || '查询失败'
     let userMsg = '避险点查询失败'
-    
+
     if (errorMsg.includes('请求过于频繁')) {
       userMsg = errorMsg // 直接显示节流信息
     } else if (errorMsg.includes('请求量已达到上限') || errorMsg.includes('配额')) {
@@ -851,7 +1068,7 @@ const handleShelter = async () => {
     } else if (errorMsg.includes('超时')) {
       userMsg = '请求超时，请重试'
     }
-    
+
     uni.showToast({ title: userMsg, icon: 'none', duration: 2500 })
   } finally {
     uni.hideLoading()
@@ -2679,6 +2896,10 @@ onMounted(() => {
 // 页面显示时检查预选避险点
 onShow(async () => {
 	console.log('🗺️ 地图页面显示，检查预选避险点')
+
+	try {
+		await refreshAlertsData()
+	} catch (_) {}
 	
 	// 检查是否有从首页选择的避险点
 	const preselected = selectedShelter?.value
@@ -3519,6 +3740,504 @@ onUnmounted(() => {
 .shelter-status.full {
 	background: rgba(244,67,54,0.1);
 	color: #f44336;
+}
+
+/* ===== 右侧边栏预警系统样式（与 GIS 页面统一，map页仅接收不含上报） ===== */
+.map-sidebar {
+  width: 360px;
+  height: 100%;
+  background: white;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.location-info {
+  background: white;
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+}
+
+.info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.info-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+.info-status {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.info-status.status-success {
+  color: #4caf50;
+  background: rgba(76, 175, 80, 0.1);
+}
+
+.info-status.status-loading {
+  color: #ff9800;
+  background: rgba(255, 152, 0, 0.1);
+}
+
+.info-status.status-error {
+  color: #f44336;
+  background: rgba(244, 67, 54, 0.1);
+}
+
+.info-address {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.4;
+}
+
+.info-coords {
+  font-size: 12px;
+  color: #666;
+}
+
+.info-card {
+  background: white;
+  border-radius: 10px;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.card-content {
+  padding: 12px 14px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.count-badge-inline {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+  display: inline-block;
+  margin-left: 6px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 12px;
+}
+
+.action-btn.filter {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.action-btn.filter:hover {
+  background: #e8e8e8;
+  transform: translateY(-2px);
+}
+
+.btn-icon {
+  font-size: 14px;
+}
+
+.btn-text {
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.filter-tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #555;
+  font-size: 12px;
+}
+
+.filter-tag .tag-close {
+  font-size: 12px;
+  color: #999;
+  cursor: pointer;
+}
+
+.filter-tag.reset-all {
+  background: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+  gap: 15px;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(102, 126, 234, 0.2);
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-text {
+  font-size: 14px;
+  color: #999;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 60px;
+  margin-bottom: 15px;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+.empty-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.empty-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 10px 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.empty-btn.secondary {
+  background: #eef1f6;
+  color: #5f6b7a;
+}
+
+.empty-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.content-list {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+}
+
+.list-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.list-item:hover {
+  background: #e9ecef;
+  transform: translateX(3px);
+}
+
+.list-item:last-child {
+  margin-bottom: 0;
+}
+
+.alert-item.critical {
+  background: rgba(211, 47, 47, 0.08);
+  border-left: 4px solid #d32f2f;
+}
+
+.alert-item.high {
+  background: rgba(244, 67, 54, 0.08);
+  border-left: 4px solid #f44336;
+}
+
+.alert-item.medium {
+  background: rgba(255, 152, 0, 0.08);
+  border-left: 4px solid #ff9800;
+}
+
+.alert-item.low {
+  background: rgba(76, 175, 80, 0.08);
+  border-left: 4px solid #4caf50;
+}
+
+.alert-item:hover {
+  background: rgba(102, 126, 234, 0.1);
+}
+
+.shelter-item {
+  border-left: 4px solid #667eea;
+}
+
+.shelter-item:hover {
+  background: rgba(102, 126, 234, 0.1);
+}
+
+.item-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background: white;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-emoji {
+  font-size: 16px;
+}
+
+.item-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.item-desc {
+  font-size: 11px;
+  color: #666;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.meta-distance {
+  font-size: 10px;
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.meta-time {
+  font-size: 10px;
+  color: #999;
+  white-space: nowrap;
+}
+
+.item-status {
+  font-size: 12px;
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
+  padding: 6px 12px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal-content {
+  width: 420px;
+  max-width: 90vw;
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.modal-close {
+  font-size: 18px;
+  color: #999;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 14px 16px;
+}
+
+.filter-section {
+  margin-bottom: 14px;
+}
+
+.filter-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #666;
+  font-weight: 500;
+}
+
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f7f8fa;
+  color: #556;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.filter-option.active {
+  background: rgba(102, 126, 234, 0.12);
+  color: #667eea;
+  font-weight: 600;
+}
+
+.modal-footer {
+  display: flex;
+  border-top: 1px solid #f0f0f0;
+}
+
+.modal-btn {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.modal-btn.reset {
+  color: #666;
+  background: #f8f9fb;
+}
+
+.modal-btn.confirm {
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
 /* 确认弹窗 */

@@ -8,6 +8,14 @@ class AlertService {
     this.locationCacheTime = 0 // 位置缓存时间
     this.alertsCache = null // 预警数据缓存
     this.alertsCacheTime = 0 // 预警数据缓存时间
+
+    // 调用去重与熔断保护
+    this.pendingNearbyPromise = null
+    this.pendingNearbyKey = ''
+    this.pendingAlertsPromise = null
+    this.lastFailureTime = 0
+    this.failureCount = 0
+    this.failFastWindow = 60 * 1000 // 连续失败后1分钟内快速失败，避免打爆云函数
   }
 
   /**
@@ -16,21 +24,34 @@ class AlertService {
    * @returns {Object} 预警列表数据
    */
   async getAlerts(params = {}) {
-    try {
-      const result = await this.alertObj.getAlerts(params)
-      if (result.code === 0) {
-        return result.data
-      } else {
-        throw new Error(result.message)
-      }
-    } catch (error) {
-      console.error('获取预警信息失败:', error)
-      uni.showToast({
-        title: '获取预警信息失败',
-        icon: 'none'
-      })
-      throw error
+    // 避免并发重复请求
+    if (this.pendingAlertsPromise) {
+      return this.pendingAlertsPromise
     }
+
+    this.pendingAlertsPromise = (async () => {
+      try {
+        const result = await this.alertObj.getAlerts(params)
+        this._recordCallSuccess()
+        if (result.code === 0) {
+          return result.data
+        } else {
+          throw new Error(result.message)
+        }
+      } catch (error) {
+        this._recordCallFailure(error)
+        console.error('获取预警信息失败:', error)
+        uni.showToast({
+          title: '获取预警信息失败',
+          icon: 'none'
+        })
+        throw error
+      } finally {
+        this.pendingAlertsPromise = null
+      }
+    })()
+
+    return this.pendingAlertsPromise
   }
 
   /**
@@ -54,111 +75,149 @@ class AlertService {
       useCache = true
     } = options
 
-    try {
-      // 检查缓存（3分钟内有效）
-      const now = Date.now()
-      if (useCache && this.alertsCache && (now - this.alertsCacheTime < 3 * 60 * 1000)) {
-        console.log('使用预警数据缓存')
-        return this.alertsCache
-      }
+    const now = Date.now()
+    const requestKey = JSON.stringify({ radius, level: level || '', type: type || '', page, limit, useCache })
 
-      // 1. 获取用户位置
-      console.log('开始获取用户位置...')
-      const userLocation = await this._getUserLocation()
+    // 熔断：连续失败时短时间快速失败，避免继续压垮云函数
+    if (this._shouldFailFast()) {
+      throw new Error('服务繁忙，请稍后再试')
+    }
 
-      // 2. 调用云函数获取附近预警
-      console.log(`查询 ${radius/1000}km 范围内的预警...`)
-      const result = await this.alertObj.getNearbyAlerts({
-        userLocation,
-        radius,
-        level,
-        type,
-        page,
-        limit
-      })
+    // 相同参数并发去重
+    if (this.pendingNearbyPromise && this.pendingNearbyKey === requestKey) {
+      return this.pendingNearbyPromise
+    }
 
-      if (result.code === 0) {
-        // 格式化预警数据
-        const formattedData = {
-          ...result.data,
-          list: result.data.list.map(alert => this.formatAlertForDisplay(alert))
-        }
-
-        // 缓存结果
-        this.alertsCache = formattedData
-        this.alertsCacheTime = now
-
-        console.log('成功获取附近预警')
-        return formattedData
-      } else {
-        throw new Error(result.message)
-      }
-    } catch (error) {
-      console.error('获取附近预警信息失败:', error)
-      
-      // 错误分类处理
-      let errorMessage = '获取附近预警失败'
-      let showToast = true
-      
-      if (error.message) {
-        if (error.message.includes('无法获取用户位置') || error.message.includes('定位')) {
-          errorMessage = '定位失败，请检查定位权限'
-        } else if (error.message.includes('网络') || error.message.includes('timeout')) {
-          errorMessage = '网络连接失败'
-        } else if (error.message.includes('权限')) {
-          errorMessage = '权限不足，请重新登录'
-        } else if (error.code && error.code !== 0) {
-          errorMessage = error.message
-        }
-      }
-      
-      // 降级策略：如果有缓存，返回缓存数据
-      if (this.alertsCache) {
-        console.log('📦 使用缓存数据作为降级方案')
-        uni.showToast({
-          title: '网络异常，显示缓存数据',
-          icon: 'none',
-          duration: 2000
-        })
-        return this.alertsCache
-      }
-
-      // 降级策略2：尝试获取全部预警（不带位置过滤）
+    this.pendingNearbyKey = requestKey
+    this.pendingNearbyPromise = (async () => {
       try {
-        console.log('🔄 尝试降级方案：获取全部预警')
-        const fallbackResult = await this.getAlerts({ status: 'active', limit: 20 })
-        if (fallbackResult && fallbackResult.list && fallbackResult.list.length > 0) {
+        // 检查缓存（3分钟内有效）
+        if (useCache && this.alertsCache && (now - this.alertsCacheTime < 3 * 60 * 1000)) {
+          console.log('使用预警数据缓存')
+          return this.alertsCache
+        }
+
+        // 1. 获取用户位置
+        console.log('开始获取用户位置...')
+        const userLocation = await this._getUserLocation()
+
+        // 2. 调用云函数获取附近预警
+        console.log(`查询 ${radius/1000}km 范围内的预警...`)
+        const result = await this.alertObj.getNearbyAlerts({
+          userLocation,
+          radius,
+          level,
+          type,
+          page,
+          limit,
+          useCache
+        })
+
+        if (result.code === 0) {
+          // 格式化预警数据
+          const formattedData = {
+            ...result.data,
+            list: result.data.list.map(alert => this.formatAlertForDisplay(alert))
+          }
+
+          // 缓存结果
+          this.alertsCache = formattedData
+          this.alertsCacheTime = now
+          this._recordCallSuccess()
+
+          console.log('成功获取附近预警')
+          return formattedData
+        }
+
+        throw new Error(result.message)
+      } catch (error) {
+        this._recordCallFailure(error)
+        console.error('获取附近预警信息失败:', error)
+
+        // 错误分类处理
+        let errorMessage = '获取附近预警失败'
+        let showToast = true
+
+        if (error.message) {
+          if (error.message.includes('无法获取用户位置') || error.message.includes('定位')) {
+            errorMessage = '定位失败，请检查定位权限'
+          } else if (error.message.includes('网络') || error.message.includes('timeout')) {
+            errorMessage = '网络连接失败'
+          } else if (error.message.includes('权限')) {
+            errorMessage = '权限不足，请重新登录'
+          } else if (error.code && error.code !== 0) {
+            errorMessage = error.message
+          }
+        }
+
+        // 降级策略：如果有缓存，返回缓存数据
+        if (this.alertsCache) {
           uni.showToast({
-            title: '定位失败，显示全部预警',
+            title: '网络异常，显示缓存数据',
             icon: 'none',
             duration: 2000
           })
-          const formattedData = {
-            list: fallbackResult.list.map(alert => this.formatAlertForDisplay(alert)),
-            total: fallbackResult.total || fallbackResult.list.length,
-            page: 1,
-            limit: 20
-          }
-          // 缓存降级数据
-          this.alertsCache = formattedData
-          this.alertsCacheTime = Date.now()
-          return formattedData
+          return this.alertsCache
         }
-      } catch (fallbackError) {
-        console.error('降级方案也失败:', fallbackError)
-      }
 
-      // 所有方案都失败，显示错误
-      if (showToast) {
-        uni.showToast({
-          title: errorMessage,
-          icon: 'none',
-          duration: 2500
-        })
+        // 降级策略2：尝试获取全部预警（不带位置过滤）
+        try {
+          const fallbackResult = await this.getAlerts({ status: 'active', limit: 20 })
+          if (fallbackResult && fallbackResult.list && fallbackResult.list.length > 0) {
+            uni.showToast({
+              title: '定位失败，显示全部预警',
+              icon: 'none',
+              duration: 2000
+            })
+            const formattedData = {
+              list: fallbackResult.list.map(alert => this.formatAlertForDisplay(alert)),
+              total: fallbackResult.total || fallbackResult.list.length,
+              page: 1,
+              limit: 20
+            }
+            // 缓存降级数据
+            this.alertsCache = formattedData
+            this.alertsCacheTime = Date.now()
+            return formattedData
+          }
+        } catch (fallbackError) {
+          console.error('降级方案也失败:', fallbackError)
+        }
+
+        if (showToast) {
+          uni.showToast({
+            title: errorMessage,
+            icon: 'none',
+            duration: 2500
+          })
+        }
+
+        throw error
+      } finally {
+        this.pendingNearbyPromise = null
+        this.pendingNearbyKey = ''
       }
-      
-      throw error
+    })()
+
+    return this.pendingNearbyPromise
+  }
+
+  _recordCallSuccess() {
+    this.failureCount = 0
+    this.lastFailureTime = 0
+  }
+
+  _recordCallFailure(error) {
+    this.lastFailureTime = Date.now()
+    this.failureCount = Math.min(this.failureCount + 1, 10)
+    if (error && error.message && error.message.includes('resource exhausted')) {
+      this.failureCount = Math.max(this.failureCount, 3)
     }
+  }
+
+  _shouldFailFast() {
+    if (this.failureCount < 3) return false
+    return (Date.now() - this.lastFailureTime) < this.failFastWindow
   }
 
   /**

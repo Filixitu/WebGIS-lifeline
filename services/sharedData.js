@@ -1,6 +1,7 @@
 import { ref, watch, reactive } from 'vue'
 import { getShelters, setShelters, getAlerts, setAlerts } from './db.js'
 import alertService from './alertService.js'
+import { queryNearbyShelters } from './location.js'
 
 // 云服务引入（可选）
 let newsService = null
@@ -33,6 +34,22 @@ const loading = reactive({
   news: false,
   shelters: false
 })
+
+// 附近预警拉取状态（跨页面共享，避免重复请求）
+const nearbyAlertsState = reactive({
+  inFlight: null,
+  lastFetchAt: 0,
+  lastQueryKey: ''
+})
+
+const nearbySheltersState = reactive({
+  inFlight: null,
+  lastFetchAt: 0,
+  lastQueryKey: ''
+})
+
+const DEFAULT_NEARBY_ALERTS_MIN_INTERVAL = 30 * 1000
+const DEFAULT_NEARBY_SHELTERS_MIN_INTERVAL = 30 * 1000
 
 // 全局状态管理
 const globalState = reactive({
@@ -190,9 +207,132 @@ const removeAlertAt = (index) => {
   }
 }
 
+/**
+ * 跨页面共享的附近预警刷新入口（带节流+并发去重）
+ */
+const refreshNearbyAlertsShared = async (params = {}) => {
+  const {
+    radius = 50000,
+    level = '',
+    force = false,
+    useCache = true,
+    minInterval = DEFAULT_NEARBY_ALERTS_MIN_INTERVAL
+  } = params
+
+  const queryKey = JSON.stringify({ radius, level: level || '' })
+
+  if (nearbyAlertsState.inFlight && nearbyAlertsState.lastQueryKey === queryKey) {
+    return nearbyAlertsState.inFlight
+  }
+
+  const now = Date.now()
+  if (!force && (now - nearbyAlertsState.lastFetchAt < minInterval) && nearbyAlertsState.lastQueryKey === queryKey) {
+    return {
+      list: Array.isArray(alerts.value) ? alerts.value : [],
+      total: Array.isArray(alerts.value) ? alerts.value.length : 0,
+      fromCache: true
+    }
+  }
+
+  nearbyAlertsState.lastQueryKey = queryKey
+  nearbyAlertsState.inFlight = (async () => {
+    try {
+      const result = await alertService.getNearbyAlerts({
+        radius,
+        level,
+        useCache
+      })
+
+      const list = Array.isArray(result?.list) ? result.list : []
+      alerts.value = list
+      nearbyAlertsState.lastFetchAt = Date.now()
+
+      return {
+        ...result,
+        list
+      }
+    } finally {
+      nearbyAlertsState.inFlight = null
+    }
+  })()
+
+  return nearbyAlertsState.inFlight
+}
+
 // 选中避险点设置/清空
 const setSelectedShelter = (item) => {
   selectedShelter.value = item || null
+}
+
+/**
+ * 跨页面共享的附近避险点刷新入口（带节流+并发去重）
+ */
+const refreshNearbySheltersShared = async (params = {}) => {
+  const {
+    lat,
+    lng,
+    radius = 10000,
+    force = false,
+    minInterval = DEFAULT_NEARBY_SHELTERS_MIN_INTERVAL
+  } = params
+
+  if (typeof lat !== 'number' || typeof lng !== 'number') {
+    throw new Error('refreshNearbySheltersShared 缺少有效坐标')
+  }
+
+  const queryKey = JSON.stringify({ lat: +lat.toFixed(5), lng: +lng.toFixed(5), radius })
+
+  if (nearbySheltersState.inFlight && nearbySheltersState.lastQueryKey === queryKey) {
+    return nearbySheltersState.inFlight
+  }
+
+  const now = Date.now()
+  if (!force && (now - nearbySheltersState.lastFetchAt < minInterval) && nearbySheltersState.lastQueryKey === queryKey) {
+    return {
+      list: Array.isArray(shelters.value) ? shelters.value : [],
+      total: Array.isArray(shelters.value) ? shelters.value.length : 0,
+      fromCache: true
+    }
+  }
+
+  nearbySheltersState.lastQueryKey = queryKey
+  nearbySheltersState.inFlight = (async () => {
+    try {
+      const enriched = await queryNearbyShelters({
+        lat,
+        lng,
+        radius,
+        forceRefresh: force
+      })
+
+      const list = (Array.isArray(enriched) ? enriched : []).map((item, idx) => ({
+        id: item.id || `${Date.now()}-${idx}`,
+        name: item.title,
+        address: item.address || '',
+        distance: typeof item.distanceMeters === 'number'
+          ? (item.distanceMeters < 1000 ? `${Math.round(item.distanceMeters)}米` : `${Math.round((item.distanceMeters / 1000) * 10) / 10}公里`)
+          : '—',
+        distanceMeters: item.distanceMeters,
+        location: item.location,
+        status: 'open',
+        statusText: '可用',
+        source: 'qqmap',
+        coordinates: item.location ? [item.location.lng, item.location.lat] : null
+      }))
+
+      shelters.value = list
+      nearbySheltersState.lastFetchAt = Date.now()
+
+      return {
+        list,
+        total: list.length
+      }
+    } finally {
+      nearbySheltersState.inFlight = null
+    }
+  })()
+
+  return nearbySheltersState.inFlight
 }
 
 /**
@@ -335,6 +475,8 @@ export {
   loading,
   globalState,
   refreshAlerts,
+  refreshNearbyAlertsShared,
+  refreshNearbySheltersShared,
   refreshNews,
   initSampleData,
   getLastUpdateTimeText,

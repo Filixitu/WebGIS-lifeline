@@ -18,6 +18,44 @@
                 </view>
               </view>
               
+              <!-- GeoServer 同步模式指示器 -->
+              <view class="sync-mode-indicator">
+                <view class="sync-mode-item" @click="toggleSyncMode" :title="syncModeTitle">
+                  <text class="sync-icon">{{ syncMode === 'server' ? '☁️' : '💾' }}</text>
+                  <text class="sync-text">{{ syncMode === 'server' ? '服务器模式' : '本地模式' }}</text>
+                  <view class="status-indicator" :class="{ online: geoServerAvailable, offline: !geoServerAvailable }"></view>
+                </view>
+              </view>
+              
+              <!-- GeoServer 图层控制 -->
+              <view v-if="geoServerAvailable && syncMode === 'server'" class="geoserver-controls">
+                <view class="control-header">
+                  <text class="control-title">GeoServer图层</text>
+                </view>
+                <view class="layer-controls">
+                  <view class="layer-item">
+                    <text class="layer-name">lifeline:user_drawings</text>
+                    <view class="layer-buttons">
+                      <view 
+                        class="layer-btn" 
+                        :class="{ active: wmsLayerVisible }"
+                        @click="toggleWMSLayerVisibility"
+                        :title="wmsLayerVisible ? '隐藏图层' : '显示图层'"
+                      >
+                        <text class="btn-icon">{{ wmsLayerVisible ? '👁️' : '👁️‍🗨️' }}</text>
+                      </view>
+                      <view 
+                        class="layer-btn"
+                        @click="refreshWMSLayer"
+                        title="刷新图层"
+                      >
+                        <text class="btn-icon">🔄</text>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+              </view>
+              
               <view class="card-content">
                 <!-- 项目信息 -->
                 <view class="project-info">
@@ -168,52 +206,54 @@
             <view class="card-content">
               <!-- 批量操作 -->
               <view class="batch-actions" v-if="featureFiles.length > 0">
-                <view class="action-btn batch-export-btn" @click="exportSelectedFeatures">
-                  <text class="btn-icon">📤</text>
-                  <text class="btn-text">批量导出</text>
-                  </view>
-                  <view class="action-btn clear-all-btn" @click="clearAllFeatureFiles">
-                    <text class="btn-icon">🗑️</text>
-                    <text class="btn-text">清空全部</text>
+                <view class="action-btn batch-export-btn" @click="exportAllFeatures">
+                  <text class="btn-icon">{{ syncMode === 'server' ? '☁️' : '📤' }}</text>
+                  <text class="btn-text">
+                    {{ syncMode === 'server' ? '同步服务器' : '批量导出' }}
+                    <text v-if="syncMode === 'server' && unsyncedCount > 0" class="sync-badge">{{ unsyncedCount }}</text>
+                  </text>
                 </view>
+                <view class="action-btn clear-all-btn" @click="clearAllFeatureFiles">
+                  <text class="btn-icon">🗑️</text>
+                  <text class="btn-text">清空全部</text>
+                </view>
+              </view>
+              
+              <!-- 同步状态提示 -->
+              <view v-if="syncMode === 'server' && syncStatusText" class="sync-status-tip">
+                <text class="status-icon">ℹ️</text>
+                <text class="status-text">{{ syncStatusText }}</text>
               </view>
               
               <!-- 要素文件列表 -->
               <view class="feature-file-list" v-if="featureFiles.length > 0">
                 <view class="file-item" v-for="file in featureFiles" :key="file.id">
-                  <view class="file-info">
-                    <view class="file-header">
-                      <text class="file-icon">{{ getFeatureTypeIcon(file.type) }}</text>
-                      <view class="file-details">
-                        <text class="file-name">{{ file.name }}</text>
-                        <view class="file-meta">
-                          <text class="file-type">{{ getFeatureTypeName(file.type) }}</text>
-                          <text class="file-coords">{{ file.coordinates }} 坐标</text>
-                          <text class="file-status" :class="{ saved: file.saved }">
-                            {{ file.saved ? '已保存' : '未保存' }}
-                          </text>
-                        </view>
-                      </view>
+                  <text class="file-icon">{{ getFeatureTypeIcon(file.type) }}</text>
+                  <view class="file-details">
+                    <text class="file-name">{{ file.name }}</text>
+                    <view class="file-meta">
+                      <text class="file-type">{{ getFeatureTypeName(file.type) }}</text>
+                      <text class="file-coords">{{ file.coordinates }} 坐标</text>
                     </view>
-                    
-                    <view class="file-actions">
-                      <view 
-                        class="file-toggle" 
-                        :class="{ active: file.visible }" 
-                        @click="toggleFeatureFileVisibility(file.id)"
-                        title="显示/隐藏"
-                      >
-                        <text class="toggle-icon">{{ file.visible ? '👁️' : '🙈' }}</text>
-                      </view>
-                      <view class="file-control" @click="zoomToFeatureFile(file.id)" title="缩放到要素">
-                        <text class="control-icon">🎯</text>
-                      </view>
-                      <view class="file-control" @click="renameFeatureFile(file.id)" title="重命名">
-                        <text class="control-icon">✏️</text>
-                      </view>
-                      <view class="file-control delete-control" @click="deleteFeatureFile(file.id)" title="删除文件">
-                        <text class="control-icon">❌</text>
-                      </view>
+                  </view>
+                  <text class="file-status" :class="{ saved: file.saved }">{{ file.saved ? '已保存' : '' }}</text>
+                  <view class="file-actions">
+                    <view 
+                      class="file-control" 
+                      :class="{ active: file.visible }" 
+                      @click="toggleFeatureFileVisibility(file.id)"
+                      title="显示/隐藏"
+                    >
+                      <text class="control-icon">{{ file.visible ? '👁️' : '🙈' }}</text>
+                    </view>
+                    <view class="file-control" @click="zoomToFeatureFile(file.id)" title="缩放到要素">
+                      <text class="control-icon">🎯</text>
+                    </view>
+                    <view class="file-control" @click="openStyleEditor(file.id)" title="样式编辑">
+                      <text class="control-icon">🎨</text>
+                    </view>
+                    <view class="file-control delete-control" @click="deleteFeatureFile(file.id)" title="删除文件">
+                      <text class="control-icon">❌</text>
                     </view>
                   </view>
                 </view>
@@ -241,11 +281,6 @@
                   <text class="import-text">本地文件</text>
                   <text class="import-desc">GeoJSON, KML, GPX, TIFF</text>
                 </view>
-                <view class="import-btn" @click="connectOnlineService">
-                  <text class="import-icon">🌐</text>
-                  <text class="import-text">在线服务</text>
-                  <text class="import-desc">WMS, WFS, TMS</text>
-                </view>
               </view>
             </view>
           </view>
@@ -269,6 +304,24 @@
           
           <!-- 统一图层切换按钮组 - 地图右下角 -->
           <view class="unified-layer-container">
+            <!-- 路线模式切换按钮组（仅在有路线时显示） -->
+            <view v-if="routeInfo.distance > 0" class="unified-layer-group">
+              <view 
+                class="unified-layer-btn" 
+                :class="{ active: routeMode === 'driving' }"
+                @click="setRouteMode('driving')"
+              >
+                <text class="unified-btn-text">驾车</text>
+              </view>
+              <view 
+                class="unified-layer-btn" 
+                :class="{ active: routeMode === 'walking' }"
+                @click="setRouteMode('walking')"
+              >
+                <text class="unified-btn-text">步行</text>
+              </view>
+            </view>
+            
             <!-- 底图切换按钮组 -->
             <view class="unified-layer-group">
               <view 
@@ -310,6 +363,19 @@
               >
                 <text class="unified-btn-text">避险点</text>
               </view>
+            </view>
+          </view>
+          
+          <!-- 路线信息卡片 - 地图底部居中（仅在有路线时显示） -->
+          <view 
+            v-if="routeInfo.distance > 0" 
+            class="route-info-card route-info-centered"
+          >
+            <view class="route-info-main">
+              <text class="route-info-text">距离：{{ formatDistance(routeInfo.distance) }}</text>
+            </view>
+            <view class="route-clear-btn" @click="handleResetRoute">
+              <text class="clear-btn-text">✕</text>
             </view>
           </view>
         </view>
@@ -790,6 +856,22 @@
         </view>
       </view>
     </view>
+    
+    <!-- 要素样式编辑器 -->
+    <view v-if="showStyleEditor" class="modal-overlay" @click="closeStyleEditor">
+      <view class="modal-content style-editor-modal" @click.stop>
+        <FeatureStyleEditor
+          v-if="currentEditingFeature"
+          :featureName="currentEditingFeature.name"
+          :featureType="currentEditingFeature.typeName"
+          :geometryType="currentEditingFeature.type"
+          :currentStyle="currentEditingFeature.customStyle || getDefaultStyleConfig(currentEditingFeature.type)"
+          @close="closeStyleEditor"
+          @apply="applyCustomStyle"
+          @rename="handleFeatureRename"
+        />
+      </view>
+    </view>
   </view>
 </template>
 
@@ -799,7 +881,7 @@ import { Map, View } from 'ol'
 import TileLayer from 'ol/layer/Tile'
 import VectorLayer from 'ol/layer/Vector'
 import VectorSource from 'ol/source/Vector'
-import { OSM, XYZ } from 'ol/source'
+import { OSM, XYZ, TileWMS, Cluster } from 'ol/source'
 import { fromLonLat, toLonLat } from 'ol/proj'
 import { Draw, Modify, Snap, Select } from 'ol/interaction'
 import { Style, Fill, Stroke, Circle, Text } from 'ol/style'
@@ -817,11 +899,49 @@ import { fromArrayBuffer } from 'geotiff'
 
 // 导入组件
 import WebNavBar from '../../components/WebNavBar.vue'
+import FeatureStyleEditor from '../../components/FeatureStyleEditor.vue'
 
 // 引入首页的数据和服务
-import { shelters, alerts, replaceShelters, refreshAlerts, loading as sharedLoading, alertStats, getLastUpdateTimeText, setSelectedShelter, addAlert, formatAlertForDisplay } from '@/services/sharedData.js'
-import { locateWithFallback, queryNearbyShelters } from '@/services/location.js'
+import { shelters, alerts, refreshAlerts, refreshNearbyAlertsShared, refreshNearbySheltersShared, loading as sharedLoading, alertStats, getLastUpdateTimeText, setSelectedShelter, addAlert, formatAlertForDisplay } from '@/services/sharedData.js'
+import { locateWithFallback } from '@/services/location.js'
 import alertService from '@/services/alertService.js'
+// 引入 GeoServer 服务
+import geoServerService from '@/services/geoServerService.js'
+// 引入路线规划服务
+import { getRoute } from '@/services/qqmapDirections.js'
+import LineString from 'ol/geom/LineString'
+
+// 开发模式开关（生产环境可设为false以禁用console.log）
+const DEV_MODE = true
+
+// 开发日志函数（优化生产环境性能）
+const devLog = (...args) => {
+  if (DEV_MODE) console.log(...args)
+}
+const devWarn = (...args) => {
+  if (DEV_MODE) console.warn(...args)
+}
+const devError = (...args) => {
+  console.error(...args) // 错误始终输出
+}
+
+// UI反馈工具函数（简化重复代码）
+const showSuccess = (title, duration = 2000) => {
+  uni.showToast({ title, icon: 'success', duration })
+}
+const showError = (title, duration = 2000) => {
+  uni.showToast({ title, icon: 'none', duration })
+}
+const showConfirm = (title, content, onConfirm, onCancel = null) => {
+  uni.showModal({
+    title,
+    content,
+    success: (res) => {
+      if (res.confirm && onConfirm) onConfirm()
+      else if (res.cancel && onCancel) onCancel()
+    }
+  })
+}
 
 // 响应式数据
 const loading = ref(false)
@@ -838,6 +958,14 @@ const projectCreateTime = ref(new Date())
 const allFilesSaved = ref(true)
 const systemOnline = ref(true)
 const isLoadingAlerts = ref(false)
+
+// GeoServer 相关数据
+const geoServerAvailable = ref(false)
+const syncMode = ref('local') // 'local' 或 'server'
+
+// GeoServer 图层管理
+const userDrawingsWMSLayer = ref(null)
+const wmsLayerVisible = ref(true)
 
 // 文件管理数据
 const loadedFiles = ref([])
@@ -874,6 +1002,18 @@ const mapSelectMarker = ref(null) // 地图选点标记
 // 自动定位相关数据
 const autoLocationEnabled = ref(true) // 是否启用自动定位
 const isInitialLocationLoading = ref(false) // 是否正在进行初始定位
+
+// 路线规划相关数据
+const routeMode = ref('driving') // 'driving' | 'walking'
+const routing = ref(false)
+const routeInfo = ref({ distance: 0, duration: 0 })
+const selectedDestination = ref(null)
+let routeLayer = null // 路线图层
+let routeMarkersLayer = null // 起终点标记图层
+
+// 要素样式编辑器相关数据
+const showStyleEditor = ref(false)
+const currentEditingFeature = ref(null)
 
 // 从本地存储恢复自动定位设置
 const loadAutoLocationSetting = () => {
@@ -958,8 +1098,10 @@ let selectInteraction = null
 // 预警和避险点图层
 let alertLayer = null
 let alertSource = null
+let alertClusterSource = null // 预警点聚合源
 let shelterLayer = null
 let shelterSource = null
+let shelterClusterSource = null // 避险点聚合源
 
 // 图层显示控制
 const showAlertLayer = ref(true)
@@ -973,6 +1115,9 @@ let loadedLayerCounter = 0
 const featureFiles = reactive([])
 let featureFileCounter = 0
 
+// 已删除要素跟踪（用于服务器同步）
+const deletedFeatures = reactive([])
+
 // 绘制工具配置
 const drawTools = [
   { type: 'select', name: '选择', icon: '👆', tooltip: '选择和编辑要素' },
@@ -984,7 +1129,7 @@ const drawTools = [
 
 
 // 初始化地图
-const initMap = () => {
+const initMap = async () => {
   loading.value = true
   loadingText.value = '初始化地图...'
 
@@ -999,58 +1144,110 @@ const initMap = () => {
       zIndex: 999 // 确保矢量图层在最上层
     })
 
-    // 创建预警点图层
+    // 检查 GeoServer 连接
+    try {
+      console.log('🔍 正在检查 GeoServer 连接...')
+      geoServerAvailable.value = await geoServerService.healthCheck()
+      
+      if (geoServerAvailable.value) {
+        console.log('✅ GeoServer 连接成功 - 端口8081')
+        
+        // 验证 lifeline:user_drawings 图层是否存在
+        const layerExists = await geoServerService.checkLayer('lifeline', 'user_drawings')
+        
+        if (layerExists) {
+          syncMode.value = 'server'
+          console.log('✅ lifeline:user_drawings 图层验证成功')
+          // WMS图层将在地图创建后添加
+        } else {
+          console.warn('⚠️ lifeline:user_drawings 图层不存在，使用本地模式')
+          geoServerAvailable.value = false
+          syncMode.value = 'local'
+        }
+      } else {
+        console.warn('⚠️ GeoServer 不可用，使用本地模式')
+        syncMode.value = 'local'
+      }
+    } catch (error) {
+      console.warn('⚠️ GeoServer 连接检查失败:', error.message)
+      geoServerAvailable.value = false
+      syncMode.value = 'local'
+    }
+
+    // 创建预警点图层（带聚合功能）
     alertSource = new VectorSource()
+    alertClusterSource = new Cluster({
+      distance: 40, // 聚合距离（像素）
+      minDistance: 20, // 最小聚合距离
+      source: alertSource
+    })
     alertLayer = new VectorLayer({
-      source: alertSource,
-      style: createAlertStyle,
+      source: alertClusterSource,
+      style: createClusteredAlertStyle,
       zIndex: 1010 // 确保预警图层在最上层
     })
 
-    // 创建避险点图层
+    // 创建避险点图层（带聚合功能）
     shelterSource = new VectorSource()
+    shelterClusterSource = new Cluster({
+      distance: 40, // 聚合距离（像素）
+      minDistance: 20, // 最小聚合距离
+      source: shelterSource
+    })
     shelterLayer = new VectorLayer({
-      source: shelterSource,
-      style: createShelterStyle,
+      source: shelterClusterSource,
+      style: createClusteredShelterStyle,
       zIndex: 1005 // 避险点图层
     })
 
-    // 创建地图
+    // 创建地图（性能优化版）
     map = new Map({
       target: 'openlayers-gis-map',
       layers: [
-        // 腾讯地图图层 (默认)
+        // 腾讯地图图层 (默认) - 添加性能优化
         new TileLayer({
           name: 'osm',
           source: new XYZ({
             url: 'https://rt{0-3}.map.gtimg.com/tile?z={z}&x={x}&y={-y}&styleid=1',
             attributions: '© 腾讯地图',
             maxZoom: 18,
-            crossOrigin: 'anonymous'
+            crossOrigin: 'anonymous',
+            transition: 0, // 禁用瓦片过渡动画
+            cacheSize: 512 // 增加缓存大小
           }),
-          visible: true
+          visible: true,
+          preload: 0, // 不预加载
+          useInterimTilesOnError: false // 出错时不使用临时瓦片
         }),
-        // 高德地图图层
+        // 高德地图图层 - 添加性能优化
         new TileLayer({
           name: 'amap',
           source: new XYZ({
             url: 'https://webrd0{1-4}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
             attributions: '© 高德地图',
             maxZoom: 18,
-            crossOrigin: 'anonymous'
+            crossOrigin: 'anonymous',
+            transition: 0,
+            cacheSize: 512
           }),
-          visible: false
+          visible: false,
+          preload: 0,
+          useInterimTilesOnError: false
         }),
-        // 高德卫星图层
+        // 高德卫星图层 - 添加性能优化
         new TileLayer({
           name: 'satellite',
           source: new XYZ({
             url: 'https://webst0{1-4}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
             attributions: '© 高德地图',
             maxZoom: 18,
-            crossOrigin: 'anonymous'
+            crossOrigin: 'anonymous',
+            transition: 0,
+            cacheSize: 512
           }),
-          visible: false
+          visible: false,
+          preload: 0,
+          useInterimTilesOnError: false
         }),
         // 矢量图层
         vectorLayer,
@@ -1064,14 +1261,20 @@ const initMap = () => {
         zoom: 12,
         minZoom: 3,
         maxZoom: 18,
-        constrainResolution: true
+        constrainResolution: true, // 限制分辨率，优化渲染
+        smoothResolutionConstraint: false, // 禁用平滑分辨率，提升性能
+        smoothExtentConstraint: false // 禁用平滑范围，提升性能
       }),
       // 禁用默认控件，只保留归属信息
       controls: defaultControls({
         zoom: false, // 禁用默认缩放按钮
         rotate: false, // 禁用旋转按钮
         attribution: true // 保留版权信息
-      })
+      }),
+      // 性能优化配置
+      pixelRatio: 1, // 固定像素比率，避免高DPI屏幕性能问题
+      moveTolerance: 1, // 鼠标移动容差，减少不必要的事件触发
+      maxTilesLoading: 16 // 限制并发加载的瓦片数量，默认16
     })
     
     // 添加瓦片加载错误处理
@@ -1090,6 +1293,15 @@ const initMap = () => {
     // 绑定事件
     bindEvents()
     
+    // 如果GeoServer可用且图层存在，添加WMS图层
+    if (geoServerAvailable.value && syncMode.value === 'server') {
+      try {
+        addUserDrawingsWMSLayer()
+      } catch (error) {
+        console.error('❌ 添加WMS图层失败:', error)
+      }
+    }
+    
     // 强制刷新地图视图
     setTimeout(() => {
       map.updateSize()
@@ -1107,6 +1319,11 @@ const initMap = () => {
           console.warn('初始化时获取避险点数据失败:', error)
         }
       }, 500)
+      
+      // 从GeoServer加载数据（如果可用）
+      if (geoServerAvailable.value && syncMode.value === 'server') {
+        setTimeout(loadDataFromGeoServer, 1000)
+      }
     }, 100)
 
     loading.value = false
@@ -1168,18 +1385,70 @@ const initInteractions = () => {
   })
 }
 
-// 绑定地图事件
+// 节流函数 - 优化高频事件性能
+const throttle = (func, limit) => {
+  let inThrottle
+  return function(...args) {
+    if (!inThrottle) {
+      func.apply(this, args)
+      inThrottle = true
+      setTimeout(() => inThrottle = false, limit)
+    }
+  }
+}
+
+// 防抖函数 - 优化高频事件性能
+const debounce = (func, wait) => {
+  let timeout
+  return function(...args) {
+    clearTimeout(timeout)
+    timeout = setTimeout(() => func.apply(this, args), wait)
+  }
+}
+
+// 绑定地图事件（性能优化版）
 const bindEvents = () => {
-  // 鼠标移动事件
-  map.on('pointermove', (event) => {
+  // 鼠标移动事件 - 使用节流优化（50ms更新一次坐标）
+  const updateCoordinates = throttle((event) => {
     const coordinate = toLonLat(event.coordinate)
     mouseCoordinates.value = `${coordinate[0].toFixed(6)}, ${coordinate[1].toFixed(6)}`
+  }, 50)
+
+  // 鼠标悬停效果 - 使用节流优化（100ms检查一次）
+  const updateCursor = throttle((event) => {
+    try {
+      const pixel = event.pixel
+      const hit = map.hasFeatureAtPixel(pixel, {
+        layerFilter: (layer) => layer === alertLayer || layer === shelterLayer,
+        // 添加命中容差，减少精确检测的性能消耗
+        hitTolerance: 5
+      })
+      
+      const target = map.getTarget()
+      if (target && target.style) {
+        target.style.cursor = hit ? 'pointer' : ''
+      }
+    } catch (error) {
+      // 静默处理鼠标移动事件错误，避免控制台污染
+    }
+  }, 100)
+
+  // 合并鼠标移动事件处理（减少事件监听器数量）
+  map.on('pointermove', (event) => {
+    updateCoordinates(event)
+    updateCursor(event)
   })
 
-  // 缩放变化事件
-  map.getView().on('change:resolution', () => {
-    mapZoom.value = map.getView().getZoom()
-  })
+  // 缩放变化事件 - 使用防抖优化
+  if (map && map.getView()) {
+    const updateZoom = debounce(() => {
+      if (map && map.getView()) {
+        mapZoom.value = map.getView().getZoom()
+      }
+    }, 100)
+    
+    map.getView().on('change:resolution', updateZoom)
+  }
 
   // 要素添加事件
   vectorSource.on('addfeature', () => {
@@ -1202,34 +1471,25 @@ const bindEvents = () => {
       return
     }
     
-    // 检查点击的要素
+    // 检查点击的要素（添加命中容差优化性能，处理聚合）
     map.forEachFeatureAtPixel(pixel, (feature, layer) => {
       if (layer === alertLayer) {
-        showAlertDetails(feature)
+        handleAlertClusterClick(feature, coordinate)
         return true
       } else if (layer === shelterLayer) {
-        showShelterDetails(feature)
+        handleShelterClusterClick(feature, coordinate)
         return true
       }
+    }, {
+      hitTolerance: 5 // 添加5像素容差
     })
   })
-
-  // 鼠标悬停效果
-  map.on('pointermove', (event) => {
-    try {
-      const pixel = event.pixel
-      const hit = map.hasFeatureAtPixel(pixel, {
-        layerFilter: (layer) => layer === alertLayer || layer === shelterLayer
-      })
-      
-      const target = map.getTarget()
-      if (target && target.style) {
-        target.style.cursor = hit ? 'pointer' : ''
-      }
-    } catch (error) {
-      // 静默处理鼠标移动事件错误，避免控制台污染
-    }
-  })
+  
+  // 添加地图移动结束事件 - 优化渲染
+  map.on('moveend', debounce(() => {
+    // 移动结束后可以触发一些更新操作
+    // 例如更新可见区域内的数据
+  }, 200))
 }
 
 // 创建默认样式
@@ -1264,6 +1524,11 @@ const createDefaultStyle = (feature) => {
   }
 
   return styles[geometryType] || styles['Point']
+}
+
+// 创建隐藏样式（返回空样式数组以完全隐藏要素）
+const createHiddenStyle = () => {
+  return [] // 返回空数组会让要素完全不显示
 }
 
 // 创建选中样式
@@ -1358,6 +1623,117 @@ const createShelterStyle = (feature) => {
   })
 }
 
+// 聚合预警点样式（根据聚合数量动态调整）
+const createClusteredAlertStyle = (feature) => {
+  const features = feature.get('features')
+  const size = features.length
+  
+  // 如果只有一个点，使用原始样式
+  if (size === 1) {
+    return createAlertStyle(features[0])
+  }
+  
+  // 聚合样式 - 根据数量确定颜色和大小
+  let radius = 15
+  let fontSize = '12px'
+  let color = '#ff9800' // 默认橙色
+  
+  if (size >= 10) {
+    radius = 25
+    fontSize = '14px'
+    color = '#d32f2f' // 红色 - 大量聚合
+  } else if (size >= 5) {
+    radius = 20
+    fontSize = '13px'
+    color = '#f44336' // 深橙色 - 中量聚合
+  }
+  
+  // 检查是否有高危预警
+  const hasCritical = features.some(f => f.get('level') === 'critical')
+  const hasHigh = features.some(f => f.get('level') === 'high')
+  
+  if (hasCritical) {
+    color = '#b71c1c' // 深红色
+  } else if (hasHigh) {
+    color = '#d32f2f' // 红色
+  }
+  
+  return new Style({
+    image: new Circle({
+      radius: radius,
+      fill: new Fill({ 
+        color: color + 'dd' // 添加透明度
+      }),
+      stroke: new Stroke({ 
+        color: '#ffffff', 
+        width: 3 
+      })
+    }),
+    text: new Text({
+      text: size.toString(),
+      font: `bold ${fontSize} sans-serif`,
+      fill: new Fill({ color: '#ffffff' }),
+      stroke: new Stroke({
+        color: 'rgba(0, 0, 0, 0.3)',
+        width: 2
+      }),
+      offsetY: 0
+    }),
+    zIndex: 1000
+  })
+}
+
+// 聚合避险点样式（根据聚合数量动态调整）
+const createClusteredShelterStyle = (feature) => {
+  const features = feature.get('features')
+  const size = features.length
+  
+  // 如果只有一个点，使用原始样式
+  if (size === 1) {
+    return createShelterStyle(features[0])
+  }
+  
+  // 聚合样式 - 根据数量确定大小
+  let radius = 15
+  let fontSize = '12px'
+  
+  if (size >= 10) {
+    radius = 25
+    fontSize = '14px'
+  } else if (size >= 5) {
+    radius = 20
+    fontSize = '13px'
+  }
+  
+  // 检查是否都可用
+  const allAvailable = features.every(f => f.get('status') === 'available')
+  const color = allAvailable ? '#2196F3' : '#757575'
+  
+  return new Style({
+    image: new Circle({
+      radius: radius,
+      fill: new Fill({ 
+        color: color + 'dd' // 添加透明度
+      }),
+      stroke: new Stroke({ 
+        color: '#ffffff', 
+        width: 3 
+      })
+    }),
+    text: new Text({
+      text: size.toString(),
+      font: `bold ${fontSize} sans-serif`,
+      fill: new Fill({ color: '#ffffff' }),
+      stroke: new Stroke({
+        color: 'rgba(0, 0, 0, 0.3)',
+        width: 2
+      }),
+      offsetY: 0
+    }),
+    zIndex: 900
+  })
+}
+
 // 加载预警标记
 const loadAlertMarkers = () => {
   if (!alertSource || !alerts.value) return
@@ -1412,42 +1788,32 @@ const loadAlertMarkers = () => {
 // 获取真实的避险点数据
 const fetchRealShelterData = async () => {
   try {
+    // 检查地图实例是否存在
+    if (!map || !map.getView()) {
+      console.warn('⚠️ 地图未初始化，无法获取避险点数据')
+      return
+    }
+
     // 获取当前地图中心位置
     const center = map.getView().getCenter()
     const lonlat = toLonLat(center)
-    
+
     console.log('🔍 正在获取真实避险点数据，中心位置:', lonlat)
-    
-    // 使用腾讯地图API获取真实避险点数据
-    const enriched = await queryNearbyShelters({ 
-      lat: lonlat[1], 
+
+    const result = await refreshNearbySheltersShared({
+      lat: lonlat[1],
       lng: lonlat[0],
-      forceRefresh: false // 允许使用缓存
+      force: false
     })
-    
-    // 映射到标准结构并更新全局数据
-    const realShelters = enriched.map((item, idx) => ({
-      id: item.id || `shelter_${Date.now()}_${idx}`,
-      name: item.title,
-      address: item.address || '',
-      distance: item.distanceMeters ? formatDistance(item.distanceMeters) : '未知',
-      distanceMeters: item.distanceMeters,
-      location: item.location, // 真实的坐标信息
-      status: 'available',
-      statusText: '可用',
-      source: 'qqmap',
-      coordinates: item.location ? [item.location.lng, item.location.lat] : null
-    }))
-    
-    // 更新全局避险点数据
-    replaceShelters(realShelters)
-    
+
+    const realShelters = Array.isArray(result?.list) ? result.list : []
+
     console.log(`✅ 获取到 ${realShelters.length} 个真实避险点数据`)
     return realShelters
-    
+
   } catch (error) {
     console.warn('⚠️ 获取真实避险点数据失败:', error)
-    
+
     // 如果获取失败，返回现有数据
     return shelters.value || []
   }
@@ -1539,6 +1905,94 @@ const loadShelterMarkers = async () => {
       icon: 'none',
       duration: 2000
     })
+  }
+}
+
+// 处理预警点聚合点击
+const handleAlertClusterClick = (clusterFeature, coordinate) => {
+  const features = clusterFeature.get('features')
+  
+  if (!features || features.length === 0) return
+  
+  // 如果只有一个要素，直接显示详情
+  if (features.length === 1) {
+    showAlertDetails(features[0])
+    return
+  }
+  
+  // 如果聚合数量较少（<=5），显示列表让用户选择
+  if (features.length <= 5) {
+    const items = features.map((f, index) => {
+      const title = f.get('title') || '未命名预警'
+      const level = f.get('level') || 'low'
+      const levelText = getLevelText(level)
+      return `${index + 1}. [${levelText}] ${title}`
+    })
+    
+    uni.showActionSheet({
+      itemList: items,
+      success: (res) => {
+        if (res.tapIndex >= 0 && res.tapIndex < features.length) {
+          showAlertDetails(features[res.tapIndex])
+        }
+      }
+    })
+  } else {
+    // 如果聚合数量较多，放大地图以分散聚合
+    const view = map.getView()
+    const currentZoom = view.getZoom()
+    
+    view.animate({
+      center: coordinate,
+      zoom: Math.min(currentZoom + 2, 18),
+      duration: 500
+    })
+    
+    showSuccess(`该区域有 ${features.length} 个预警，已放大地图`)
+  }
+}
+
+// 处理避险点聚合点击
+const handleShelterClusterClick = (clusterFeature, coordinate) => {
+  const features = clusterFeature.get('features')
+  
+  if (!features || features.length === 0) return
+  
+  // 如果只有一个要素，直接显示详情
+  if (features.length === 1) {
+    showShelterDetails(features[0])
+    return
+  }
+  
+  // 如果聚合数量较少（<=5），显示列表让用户选择
+  if (features.length <= 5) {
+    const items = features.map((f, index) => {
+      const name = f.get('name') || '未命名避险点'
+      const status = f.get('status') || 'available'
+      const statusText = status === 'available' ? '可用' : '不可用'
+      return `${index + 1}. ${name} [${statusText}]`
+    })
+    
+    uni.showActionSheet({
+      itemList: items,
+      success: (res) => {
+        if (res.tapIndex >= 0 && res.tapIndex < features.length) {
+          showShelterDetails(features[res.tapIndex])
+        }
+      }
+    })
+  } else {
+    // 如果聚合数量较多，放大地图以分散聚合
+    const view = map.getView()
+    const currentZoom = view.getZoom()
+    
+    view.animate({
+      center: coordinate,
+      zoom: Math.min(currentZoom + 2, 18),
+      duration: 500
+    })
+    
+    showSuccess(`该区域有 ${features.length} 个避险点，已放大地图`)
   }
 }
 
@@ -1667,39 +2121,24 @@ const zoomToAllAlerts = () => {
 const refreshShelterData = async () => {
   try {
     uni.showLoading({ title: '获取最新避险点数据...' })
-    
+
     // 强制获取最新数据
     const center = map.getView().getCenter()
     const lonlat = toLonLat(center)
-    
-    const enriched = await queryNearbyShelters({ 
-      lat: lonlat[1], 
+
+    const result = await refreshNearbySheltersShared({
+      lat: lonlat[1],
       lng: lonlat[0],
-      forceRefresh: true // 强制刷新，不使用缓存
+      force: true
     })
-    
-    // 映射到标准结构并更新全局数据
-    const realShelters = enriched.map((item, idx) => ({
-      id: item.id || `shelter_${Date.now()}_${idx}`,
-      name: item.title,
-      address: item.address || '',
-      distance: item.distanceMeters ? formatDistance(item.distanceMeters) : '未知',
-      distanceMeters: item.distanceMeters,
-      location: item.location, // 真实的坐标信息
-      status: 'available',
-      statusText: '可用',
-      source: 'qqmap',
-      coordinates: item.location ? [item.location.lng, item.location.lat] : null
-    }))
-    
-    // 更新全局避险点数据
-    replaceShelters(realShelters)
-    
+
+    const realShelters = Array.isArray(result?.list) ? result.list : []
+
     // 重新加载地图标记
     await loadShelterMarkers()
-    
+
     uni.hideLoading()
-    
+
     if (realShelters.length > 0) {
       uni.showToast({
         title: `已更新 ${realShelters.length} 个避险点`,
@@ -1794,27 +2233,27 @@ const toggleDrawTools = () => {
   showDrawTools.value = !showDrawTools.value
 }
 
-// 放大地图
-const zoomIn = () => {
+// 地图缩放工具函数（合并优化）
+const adjustZoom = (delta) => {
+  if (!map || !map.getView()) {
+    console.warn('⚠️ 地图未初始化')
+    return
+  }
+  
   const view = map.getView()
   const currentZoom = view.getZoom()
-  const newZoom = Math.min(currentZoom + 1, 18)
-  view.animate({
-    zoom: newZoom,
-    duration: 250
-  })
+  const newZoom = delta > 0 
+    ? Math.min(currentZoom + delta, 18) 
+    : Math.max(currentZoom + delta, 3)
+  
+  view.animate({ zoom: newZoom, duration: 250 })
 }
 
+// 放大地图
+const zoomIn = () => adjustZoom(1)
+
 // 缩小地图
-const zoomOut = () => {
-  const view = map.getView()
-  const currentZoom = view.getZoom()
-  const newZoom = Math.max(currentZoom - 1, 3)
-  view.animate({
-    zoom: newZoom,
-    duration: 250
-  })
-}
+const zoomOut = () => adjustZoom(-1)
 
 // 设置绘制工具
 const setDrawTool = (toolType) => {
@@ -1859,11 +2298,6 @@ const setDrawTool = (toolType) => {
   map.addInteraction(drawInteraction)
 }
 
-
-
-
-
-
 // 处理加载按钮点击
 const handleLoadClick = () => {
   console.log('📁 点击加载按钮')
@@ -1880,7 +2314,20 @@ const handleLoadClick = () => {
   // #endif
 }
 
-// 创建文件输入并触发
+// 清理临时input元素（提取公共函数）
+const cleanupInputElement = (input) => {
+  setTimeout(() => {
+    try {
+      if (document.body.contains(input)) {
+        document.body.removeChild(input)
+      }
+    } catch (err) {
+      console.warn('清理input元素失败:', err)
+    }
+  }, 100)
+}
+
+// 创建文件输入并触发（优化版）
 const createFileInput = () => {
   console.log('🔧 创建文件输入元素')
   
@@ -1895,29 +2342,12 @@ const createFileInput = () => {
       if (e.target.files && e.target.files.length > 0) {
         handleFileUpload(e)
       }
-      // 清理临时元素
-      setTimeout(() => {
-        try {
-          if (document.body.contains(input)) {
-            document.body.removeChild(input)
-          }
-        } catch (err) {
-          console.warn('清理input元素失败:', err)
-        }
-      }, 100)
+      cleanupInputElement(input)
     }
     
     input.oncancel = () => {
       console.log('❌ 用户取消选择文件')
-      setTimeout(() => {
-        try {
-          if (document.body.contains(input)) {
-            document.body.removeChild(input)
-          }
-        } catch (err) {
-          console.warn('清理input元素失败:', err)
-        }
-      }, 100)
+      cleanupInputElement(input)
     }
     
     document.body.appendChild(input)
@@ -2740,7 +3170,9 @@ const toggleFeatureFileVisibility = (fileId) => {
   const file = featureFiles.find(f => f.id === fileId)
   if (file) {
     file.visible = !file.visible
-    file.feature.setStyle(file.visible ? createDefaultStyle(file.feature) : null)
+    // 使用隐藏样式（空数组）来真正隐藏要素，而不是null
+    file.feature.setStyle(file.visible ? createDefaultStyle(file.feature) : createHiddenStyle())
+    console.log(`🔄 切换要素 "${file.name}" 可见性: ${file.visible}`)
   }
 }
 
@@ -2754,6 +3186,16 @@ const deleteFeatureFile = (fileId) => {
         const fileIndex = featureFiles.findIndex(f => f.id === fileId)
         if (fileIndex > -1) {
           const file = featureFiles[fileIndex]
+          
+          // 如果是已保存的要素，记录到删除列表（用于服务器同步）
+          if (file.saved && file.serverFeatureId) {
+            deletedFeatures.push({
+              id: file.serverFeatureId,
+              name: file.name,
+              deletedAt: new Date().toISOString()
+            })
+            console.log('📝 记录删除要素:', file.name, file.serverFeatureId)
+          }
           
           // 从地图移除要素
           vectorSource.removeFeature(file.feature)
@@ -2776,28 +3218,159 @@ const deleteFeatureFile = (fileId) => {
   })
 }
 
-// 重命名要素文件
-const renameFeatureFile = (fileId) => {
+// 打开样式编辑器
+const openStyleEditor = (fileId) => {
   const file = featureFiles.find(f => f.id === fileId)
   if (file) {
-    uni.showModal({
-      title: '重命名要素文件',
-      editable: true,
-      placeholderText: file.name,
-      success: (res) => {
-        if (res.confirm && res.content.trim()) {
-          file.name = res.content.trim()
-          // 同时更新要素属性
-          file.feature.set('name', file.name)
-          file.saved = false // 标记为未保存
-          uni.showToast({
-            title: '重命名成功',
-            icon: 'success'
-          })
-        }
-      }
+    currentEditingFeature.value = {
+      ...file,
+      typeName: getFeatureTypeName(file.type)
+    }
+    showStyleEditor.value = true
+  }
+}
+
+// 关闭样式编辑器
+const closeStyleEditor = () => {
+  showStyleEditor.value = false
+  setTimeout(() => {
+    currentEditingFeature.value = null
+  }, 300)
+}
+
+// 处理要素重命名
+const handleFeatureRename = (newName) => {
+  if (!currentEditingFeature.value || !newName || !newName.trim()) return
+  
+  const fileId = currentEditingFeature.value.id
+  const file = featureFiles.find(f => f.id === fileId)
+  
+  if (file) {
+    const oldName = file.name
+    file.name = newName.trim()
+    file.feature.set('name', file.name)
+    file.saved = false // 标记为未保存
+    
+    // 更新当前编辑要素的名称
+    currentEditingFeature.value.name = file.name
+    
+    console.log('✅ 要素已重命名:', oldName, '->', file.name)
+  }
+}
+
+// 应用自定义样式
+const applyCustomStyle = (styleConfig) => {
+  if (!currentEditingFeature.value) return
+  
+  const fileId = currentEditingFeature.value.id
+  const file = featureFiles.find(f => f.id === fileId)
+  
+  if (file) {
+    // 保存自定义样式到文件对象
+    file.customStyle = styleConfig
+    file.saved = false // 标记为未保存
+    
+    // 创建新的样式并应用到要素
+    const newStyle = createStyleFromConfig(file.type, styleConfig)
+    file.feature.setStyle(newStyle)
+    
+    // 刷新地图显示
+    if (map) {
+      map.render()
+    }
+    
+    showSuccess('样式已更新')
+    closeStyleEditor()
+    
+    console.log('✅ 应用自定义样式:', file.name, styleConfig)
+  }
+}
+
+// 根据配置创建样式
+const createStyleFromConfig = (geometryType, config) => {
+  const {
+    fillColor = '#ff6b6b',
+    fillOpacity = 0.3,
+    strokeColor = '#2d9cdb',
+    strokeWidth = 2,
+    pointRadius = 8
+  } = config
+  
+  // 转换颜色为RGBA格式
+  const rgbaFill = hexToRgba(fillColor, fillOpacity)
+  
+  if (geometryType === 'Point') {
+    return new Style({
+      image: new Circle({
+        radius: pointRadius,
+        fill: new Fill({ color: strokeColor }),
+        stroke: new Stroke({ color: '#ffffff', width: 2 })
+      })
+    })
+  } else if (geometryType === 'LineString') {
+    return new Style({
+      stroke: new Stroke({
+        color: strokeColor,
+        width: strokeWidth,
+        lineCap: 'round',
+        lineJoin: 'round'
+      })
+    })
+  } else if (geometryType === 'Polygon' || geometryType === 'Circle') {
+    return new Style({
+      fill: new Fill({ color: rgbaFill }),
+      stroke: new Stroke({
+        color: strokeColor,
+        width: strokeWidth
+      })
     })
   }
+  
+  // 默认样式
+  return createDefaultStyle({ getGeometry: () => ({ getType: () => geometryType }) })
+}
+
+// 颜色转换函数
+const hexToRgba = (hex, alpha) => {
+  const r = parseInt(hex.slice(1, 3), 16)
+  const g = parseInt(hex.slice(3, 5), 16)
+  const b = parseInt(hex.slice(5, 7), 16)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+// 获取默认样式配置
+const getDefaultStyleConfig = (geometryType) => {
+  const configs = {
+    'Point': {
+      fillColor: '#ff6b6b',
+      fillOpacity: 1,
+      strokeColor: '#ff6b6b',
+      strokeWidth: 2,
+      pointRadius: 8
+    },
+    'LineString': {
+      fillColor: '#4ecdc4',
+      fillOpacity: 0.3,
+      strokeColor: '#4ecdc4',
+      strokeWidth: 3,
+      pointRadius: 8
+    },
+    'Polygon': {
+      fillColor: '#2d9cdb',
+      fillOpacity: 0.3,
+      strokeColor: '#2d9cdb',
+      strokeWidth: 2,
+      pointRadius: 8
+    },
+    'Circle': {
+      fillColor: '#9b59b6',
+      fillOpacity: 0.3,
+      strokeColor: '#9b59b6',
+      strokeWidth: 2,
+      pointRadius: 8
+    }
+  }
+  return configs[geometryType] || configs['Point']
 }
 
 // 缩放到要素文件
@@ -2816,7 +3389,7 @@ const zoomToFeatureFile = (fileId) => {
 }
 
 // 批量导出所有要素文件
-const exportAllFeatures = () => {
+const exportAllFeatures = async () => {
   if (featureFiles.length === 0) {
     uni.showToast({
       title: '没有要素可导出',
@@ -2824,7 +3397,61 @@ const exportAllFeatures = () => {
     })
     return
   }
+
+  // 根据当前模式选择保存方式
+  if (syncMode.value === 'server' && geoServerAvailable.value) {
+    // 保存到 GeoServer
+    await saveDataToServer()
+  } else {
+    // 保存到本地文件
+    saveDataToLocal()
+  }
+}
+
+/**
+ * 保存数据到服务器（增量同步）
+ */
+const saveDataToServer = async () => {
+  // 检查是否有需要同步的数据
+  const hasUnsaved = featureFiles.some(f => !f.saved)
+  const hasDeleted = deletedFeatures.length > 0
   
+  if (!hasUnsaved && !hasDeleted) {
+    uni.showToast({
+      title: '所有数据已同步',
+      icon: 'success'
+    })
+    return
+  }
+
+  try {
+    loading.value = true
+    loadingText.value = '正在同步到服务器...'
+
+    // 调用增量同步函数
+    await saveToGeoServer()
+
+    loading.value = false
+  } catch (error) {
+    loading.value = false
+    console.error('❌ 同步到服务器失败:', error)
+    
+    uni.showModal({
+      title: '服务器同步失败',
+      content: '是否改为保存到本地文件？',
+      success: (res) => {
+        if (res.confirm) {
+          saveDataToLocal()
+        }
+      }
+    })
+  }
+}
+
+/**
+ * 保存数据到本地文件
+ */
+const saveDataToLocal = () => {
   uni.showModal({
     title: '保存项目',
     editable: true,
@@ -2859,7 +3486,7 @@ const exportAllFeatures = () => {
           featureFiles.forEach(f => f.saved = true)
           
           uni.showToast({
-            title: `项目 "${projectName}" 已保存`,
+            title: `项目 "${projectName}" 已保存到本地`,
             icon: 'success',
             duration: 2000
           })
@@ -2906,12 +3533,25 @@ const clearAllFeatureFiles = () => {
         
         // 清除绘制的要素文件
         if (hasDrawnFeatures) {
-        featureFiles.forEach(file => {
-          vectorSource.removeFeature(file.feature)
-        })
+          // 在服务器模式下，记录已保存的要素到删除列表
+          if (syncMode.value === 'server') {
+            featureFiles.forEach(file => {
+              if (file.saved && file.serverFeatureId) {
+                deletedFeatures.push({
+                  id: file.serverFeatureId,
+                  name: file.name,
+                  deletedAt: new Date().toISOString()
+                })
+              }
+            })
+          }
+          
+          featureFiles.forEach(file => {
+            vectorSource.removeFeature(file.feature)
+          })
           clearCount += featureFiles.length
-        featureFiles.splice(0)
-        featureFileCounter = 0
+          featureFiles.splice(0)
+          featureFileCounter = 0
         }
         
         // 清除加载的图层
@@ -3335,20 +3975,6 @@ const saveAsProject = () => {
   })
 }
 
-// 批量导出选中要素
-const exportSelectedFeatures = () => {
-  exportAllFeatures()
-}
-
-// 连接在线服务
-const connectOnlineService = () => {
-  uni.showModal({
-    title: '在线服务',
-    content: '此功能正在开发中，敬请期待！\n\n将支持：\n• WMS 地图服务\n• WFS 要素服务\n• TMS 瓦片服务',
-    showCancel: false
-  })
-}
-
 // ===== 已移除旧的预警系统功能 =====
 
 
@@ -3386,7 +4012,7 @@ const resetAllFilters = async () => {
 
 const applyFilters = async () => {
   showFilterModal.value = false
-  await refreshAlertsData()
+  await refreshAlertsData({ force: true })
 }
 
 const expandSearchRadius = async () => {
@@ -3398,18 +4024,17 @@ const expandSearchRadius = async () => {
 }
 
 // 刷新预警信息数据
-const refreshAlertsData = async () => {
+const refreshAlertsData = async (options = {}) => {
+  const { force = false } = options
+
   try {
     isLoadingAlerts.value = true
-    const result = await alertService.getNearbyAlerts({
+    await refreshNearbyAlertsShared({
       radius: currentRadius.value,
       level: currentLevel.value,
+      force,
       useCache: true
     })
-    
-    if (result && result.list) {
-      alerts.value = result.list
-    }
   } catch (error) {
     console.error('获取附近预警信息失败:', error)
     try {
@@ -3423,18 +4048,21 @@ const refreshAlertsData = async () => {
 }
 
 const handleRefreshAlerts = async () => {
+  if (isLoadingAlerts.value) return
+
   try {
     isLoadingAlerts.value = true
     uni.showLoading({ title: '刷新中...' })
-    
-    const result = await alertService.forceRefreshNearbyAlerts({
+
+    const result = await refreshNearbyAlertsShared({
       radius: currentRadius.value,
-      level: currentLevel.value
+      level: currentLevel.value,
+      force: true,
+      useCache: false
     })
-    
+
     if (result && result.list) {
-      alerts.value = result.list
-      uni.showToast({ title: `已更新，共${result.total}条预警`, icon: 'success' })
+      uni.showToast({ title: `已更新，共${result.total || result.list.length}条预警`, icon: 'success' })
     }
   } catch (error) {
     console.error('刷新预警失败:', error)
@@ -3453,27 +4081,259 @@ const viewAlert = (alert) => {
   })
 }
 
-const selectShelter = (shelter) => {
-  uni.showModal({
-    title: '查看路线',
-    content: `${shelter.name}\n距离: ${shelter.distance}\n地址: ${shelter.address}\n\n即将前往地图页面规划路线`,
-    confirmText: '去导航',
-    cancelText: '取消',
-    success: (res) => {
-      if (res.confirm) {
-        setSelectedShelter(shelter)
-        // 在地图上显示选中的避险点
-        if (map && shelter.coordinates) {
-          const coords = fromLonLat(shelter.coordinates)
-          map.getView().animate({
-            center: coords,
-            zoom: 15,
-            duration: 1000
-          })
-        }
-      }
+const selectShelter = async (shelter) => {
+  console.log('📍 选择避险点:', shelter.name)
+  
+  if (!shelter || !shelter.location) {
+    uni.showToast({ title: '避险点位置信息缺失', icon: 'none' })
+    return
+  }
+  
+  // 设置为当前目标
+  selectedDestination.value = { ...shelter, title: shelter.name }
+  
+  // 规划路线
+  await planRouteTo(selectedDestination.value)
+}
+
+// ===== 路线规划功能 =====
+
+// 清除路线图层
+const clearRouteLayers = () => {
+  try {
+    if (routeLayer && map) {
+      map.removeLayer(routeLayer)
+      routeLayer = null
     }
-  })
+    if (routeMarkersLayer && map) {
+      map.removeLayer(routeMarkersLayer)
+      routeMarkersLayer = null
+    }
+    console.log('✅ 路线图层已清除')
+  } catch (error) {
+    console.error('❌ 清除路线图层失败:', error)
+  }
+}
+
+// 在地图上绘制路线
+const drawRouteOnMap = (paths, from, to) => {
+  if (!map || !paths || paths.length === 0) {
+    console.warn('⚠️ 无法绘制路线：地图或路径数据无效')
+    return
+  }
+  
+  try {
+    // 清除旧路线
+    clearRouteLayers()
+    
+    console.log('🎨 开始绘制路线，路径点数量:', paths.length)
+    
+    // 将路径点转换为 OpenLayers 坐标
+    const coordinates = paths.map(p => fromLonLat([p.lng, p.lat]))
+    
+    // 创建路线几何
+    const routeGeometry = new LineString(coordinates)
+    
+    // 创建路线要素
+    const routeFeature = new Feature({
+      geometry: routeGeometry,
+      name: '导航路线'
+    })
+    
+    // 创建路线样式
+    const routeStyle = new Style({
+      stroke: new Stroke({
+        color: '#007AFF',
+        width: 6,
+        lineCap: 'round',
+        lineJoin: 'round'
+      })
+    })
+    
+    routeFeature.setStyle(routeStyle)
+    
+    // 创建路线图层
+    const routeSource = new VectorSource({
+      features: [routeFeature]
+    })
+    
+    routeLayer = new VectorLayer({
+      source: routeSource,
+      zIndex: 1002 // 确保路线在其他图层之上
+    })
+    
+    map.addLayer(routeLayer)
+    console.log('✅ 路线图层已添加')
+    
+    // 创建起终点标记
+    if (from && to) {
+      const startPoint = new Feature({
+        geometry: new Point(fromLonLat([from.lng, from.lat])),
+        name: '起点'
+      })
+      
+      const endPoint = new Feature({
+        geometry: new Point(fromLonLat([to.lng, to.lat])),
+        name: '终点'
+      })
+      
+      // 起点样式（绿色）
+      const startStyle = new Style({
+        image: new Circle({
+          radius: 8,
+          fill: new Fill({ color: '#28a745' }),
+          stroke: new Stroke({ color: '#ffffff', width: 3 })
+        }),
+        text: new Text({
+          text: '起',
+          font: 'bold 12px sans-serif',
+          fill: new Fill({ color: '#ffffff' }),
+          offsetY: 0
+        })
+      })
+      
+      // 终点样式（红色）
+      const endStyle = new Style({
+        image: new Circle({
+          radius: 8,
+          fill: new Fill({ color: '#dc3545' }),
+          stroke: new Stroke({ color: '#ffffff', width: 3 })
+        }),
+        text: new Text({
+          text: '终',
+          font: 'bold 12px sans-serif',
+          fill: new Fill({ color: '#ffffff' }),
+          offsetY: 0
+        })
+      })
+      
+      startPoint.setStyle(startStyle)
+      endPoint.setStyle(endStyle)
+      
+      const markersSource = new VectorSource({
+        features: [startPoint, endPoint]
+      })
+      
+      routeMarkersLayer = new VectorLayer({
+        source: markersSource,
+        zIndex: 1003 // 确保标记在路线之上
+      })
+      
+      map.addLayer(routeMarkersLayer)
+      console.log('✅ 起终点标记已添加')
+    }
+    
+    // 调整视图以包含整条路线
+    const extent = routeGeometry.getExtent()
+    map.getView().fit(extent, {
+      padding: [80, 80, 80, 80],
+      duration: 1000,
+      maxZoom: 16
+    })
+    
+    console.log('✅ 路线绘制完成')
+  } catch (error) {
+    console.error('❌ 绘制路线失败:', error)
+    uni.showToast({
+      title: '路线绘制失败',
+      icon: 'none'
+    })
+  }
+}
+
+// 规划路线
+const planRouteTo = async (item) => {
+  console.log('🗺️ 开始路线规划，目标:', item)
+  
+  if (!item || !item.location) {
+    console.error('❌ 目标地点无效或缺少位置信息')
+    uni.showToast({
+      title: '目标位置信息缺失',
+      icon: 'none'
+    })
+    return
+  }
+  
+  const to = { lat: item.location.lat, lng: item.location.lng }
+  console.log('📍 终点坐标:', to)
+  
+  // 获取起点位置
+  let from = null
+  if (currentLocation.value && currentLocation.value.lat && currentLocation.value.lng) {
+    from = { lat: currentLocation.value.lat, lng: currentLocation.value.lng }
+    console.log('📍 起点坐标(当前位置):', from)
+  } else if (map && map.getView()) {
+    // 使用地图中心作为起点
+    const center = map.getView().getCenter()
+    const lonlat = toLonLat(center)
+    from = { lat: lonlat[1], lng: lonlat[0] }
+    console.log('📍 起点坐标(地图中心):', from)
+  }
+  
+  if (!from) {
+    console.error('❌ 缺少起点位置')
+    uni.showToast({ 
+      title: '请先定位获取当前位置', 
+      icon: 'none' 
+    })
+    return
+  }
+  
+  try {
+    routing.value = true
+    console.log('🚗 请求路线规划，模式:', routeMode.value)
+    
+    const { paths, distance, duration } = await getRoute({ 
+      from, 
+      to, 
+      mode: routeMode.value 
+    })
+    
+    console.log('✅ 路线规划成功:', { pathsCount: paths.length, distance, duration })
+    routeInfo.value = { distance, duration }
+    
+    // 绘制路线
+    console.log('🎨 开始绘制路线')
+    drawRouteOnMap(paths, from, to)
+    
+    uni.showToast({ 
+      title: `路线已规划 ${formatDistance(distance)}`, 
+      icon: 'success',
+      duration: 2000
+    })
+    
+    console.log('✅ 路线规划完成')
+  } catch (error) {
+    console.error('❌ 路线规划失败:', error)
+    uni.showToast({ 
+      title: error.message || '路线规划失败', 
+      icon: 'none' 
+    })
+  } finally {
+    routing.value = false
+  }
+}
+
+// 设置路线模式并重新规划
+const setRouteMode = async (mode) => {
+  if (mode !== 'driving' && mode !== 'walking') return
+  if (routeMode.value === mode) return
+  
+  routeMode.value = mode
+  console.log('🚗 切换路线模式:', mode)
+  
+  // 如果已有目标地点，重新规划路线
+  if (selectedDestination.value) {
+    await planRouteTo(selectedDestination.value)
+  }
+}
+
+// 清空路线
+const handleResetRoute = () => {
+  clearRouteLayers()
+  selectedDestination.value = null
+  routeInfo.value = { distance: 0, duration: 0 }
+  uni.showToast({ title: '路线已清空', icon: 'none' })
 }
 
 const showUploadModal = () => {
@@ -4352,6 +5212,481 @@ const toggleAutoLocation = () => {
   console.log('⚙️ 自动定位设置已更改:', autoLocationEnabled.value)
 }
 
+/**
+ * 添加 lifeline:user_drawings WMS 图层（性能优化版）
+ */
+const addUserDrawingsWMSLayer = () => {
+  try {
+    // 创建 WMS 数据源 - 添加性能优化参数
+    const wmsSource = new TileWMS({
+      url: 'http://localhost:8081/geoserver/wms',
+      params: {
+        'LAYERS': 'lifeline:user_drawings',
+        'TILED': true,
+        'VERSION': '1.3.0',
+        'FORMAT': 'image/png8', // 使用PNG8减小图片大小
+        'TRANSPARENT': true
+      },
+      serverType: 'geoserver',
+      crossOrigin: 'anonymous',
+      // 性能优化配置
+      transition: 0, // 禁用过渡动画，减少重绘
+      cacheSize: 512, // 增加缓存大小（默认2048瓦片）
+      tileLoadFunction: undefined, // 使用默认加载函数
+      // 添加瓦片网格配置以优化加载
+      tileGrid: undefined // 使用默认瓦片网格
+    })
+
+    // 预加载事件 - 减少加载时的卡顿
+    wmsSource.on('tileloadstart', function() {
+      // 可选：添加加载指示器
+    })
+    
+    wmsSource.on('tileloadend', function() {
+      // 可选：移除加载指示器
+    })
+    
+    wmsSource.on('tileloaderror', function(event) {
+      console.warn('⚠️ WMS瓦片加载失败:', event)
+    })
+
+    // 创建 WMS 图层 - 添加渲染优化
+    userDrawingsWMSLayer.value = new TileLayer({
+      name: 'user_drawings_wms',
+      source: wmsSource,
+      opacity: 0.7,
+      visible: wmsLayerVisible.value,
+      zIndex: 500, // 在底图之上，矢量图层之下
+      // 性能优化配置
+      preload: 0, // 不预加载额外层级（减少请求）
+      useInterimTilesOnError: false, // 出错时不使用临时瓦片
+      // 启用GPU加速渲染
+      className: 'ol-layer-wms-optimized'
+    })
+
+    // 添加到地图
+    map.addLayer(userDrawingsWMSLayer.value)
+    
+    console.log('✅ 已添加 lifeline:user_drawings WMS 图层（性能优化）')
+    
+    uni.showToast({
+      title: '已连接GeoServer图层',
+      icon: 'success',
+      duration: 2000
+    })
+  } catch (error) {
+    console.error('❌ 添加 WMS 图层失败:', error)
+    uni.showToast({
+      title: 'WMS图层加载失败',
+      icon: 'none'
+    })
+  }
+}
+
+/**
+ * 切换 WMS 图层可见性
+ */
+const toggleWMSLayerVisibility = () => {
+  if (userDrawingsWMSLayer.value) {
+    wmsLayerVisible.value = !wmsLayerVisible.value
+    userDrawingsWMSLayer.value.setVisible(wmsLayerVisible.value)
+    
+    uni.showToast({
+      title: `WMS图层已${wmsLayerVisible.value ? '显示' : '隐藏'}`,
+      icon: 'success'
+    })
+    
+    console.log(`🔄 WMS图层可见性: ${wmsLayerVisible.value}`)
+  }
+}
+
+/**
+ * 刷新 WMS 图层
+ */
+const refreshWMSLayer = () => {
+  if (userDrawingsWMSLayer.value) {
+    const source = userDrawingsWMSLayer.value.getSource()
+    source.refresh()
+    
+    uni.showToast({
+      title: 'WMS图层已刷新',
+      icon: 'success'
+    })
+    
+    console.log('🔄 WMS图层已刷新')
+  }
+}
+
+/**
+ * 从 GeoServer 加载用户绘制数据
+ */
+const loadDataFromGeoServer = async () => {
+  try {
+    loading.value = true
+    loadingText.value = '加载服务器数据...'
+
+    const geojson = await geoServerService.getFeatures('user_drawings', {
+      maxFeatures: 5000
+    })
+
+    console.log('📥 从GeoServer加载的数据:', geojson)
+
+    // 解析为 OpenLayers Features
+    const format = new GeoJSON()
+    const features = format.readFeatures(geojson, {
+      featureProjection: 'EPSG:3857'
+    })
+
+    console.log(`✅ 解析了 ${features.length} 个要素`)
+
+    // 添加到地图
+    vectorSource.clear()
+    featureFiles.splice(0) // 清空现有文件列表
+    deletedFeatures.splice(0) // 清空删除列表
+    
+    // 同时处理GeoJSON原始数据和OpenLayers Features
+    const geojsonFeatures = geojson.features || []
+    
+    features.forEach((feature, index) => {
+      vectorSource.addFeature(feature)
+      
+      // 尝试从多个来源获取ID
+      let featureId = feature.getId()
+      
+      // 如果OpenLayers没有解析到ID，尝试从原始GeoJSON中获取
+      if (!featureId && geojsonFeatures[index]) {
+        featureId = geojsonFeatures[index].id
+        if (featureId) {
+          feature.setId(featureId) // 设置到OpenLayers feature中
+          console.log(`📝 从GeoJSON提取ID: ${featureId}`)
+        }
+      }
+      
+      console.log(`要素 ${index}: ID=${featureId}, 名称=${feature.get('feature_name')}`)
+      
+      // 恢复自定义样式
+      let customStyle = null
+      const customStyleStr = feature.get('custom_style')
+      if (customStyleStr) {
+        try {
+          customStyle = JSON.parse(customStyleStr)
+          // 应用自定义样式到要素
+          const geometryType = feature.getGeometry().getType()
+          const style = createStyleFromConfig(geometryType, customStyle)
+          feature.setStyle(style)
+          console.log(`🎨 已恢复要素样式: ${feature.get('feature_name')}`)
+        } catch (error) {
+          console.warn(`⚠️ 解析样式数据失败:`, error)
+        }
+      }
+      
+      // 添加到文件管理列表
+      featureFiles.push({
+        id: featureId || `feature_${Date.now()}_${Math.random()}`,
+        name: feature.get('feature_name') || feature.get('name') || '未命名要素',
+        type: feature.getGeometry().getType(),
+        coordinates: getFeatureCoordinateCount(feature),
+        feature: feature,
+        saved: true, // 从服务器加载的数据标记为已保存
+        visible: true, // 添加可见性属性，默认为显示状态
+        serverFeatureId: featureId, // 保存服务器要素ID，用于删除/更新操作
+        customStyle: customStyle // 保存自定义样式配置
+      })
+    })
+
+    loading.value = false
+    
+    uni.showToast({
+      title: `已加载 ${features.length} 个要素`,
+      icon: 'success'
+    })
+
+    console.log(`✅ 从 GeoServer 加载 ${features.length} 个要素`)
+  } catch (error) {
+    loading.value = false
+    console.error('❌ 加载 GeoServer 数据失败:', error)
+    
+    // 降级到本地模式
+    syncMode.value = 'local'
+    
+    uni.showToast({
+      title: '服务器数据加载失败，使用本地模式',
+      icon: 'none'
+    })
+  }
+}
+
+/**
+ * 同步到 GeoServer（增量同步）
+ */
+const saveToGeoServer = async (features = null) => {
+  const format = new GeoJSON()
+  let insertCount = 0
+  let updateCount = 0
+  let deleteCount = 0
+  let errorCount = 0
+
+  try {
+    // 1. 同步删除操作
+    if (deletedFeatures.length > 0) {
+      console.log(`🗑️ 同步删除 ${deletedFeatures.length} 个要素...`)
+      
+      // 过滤掉没有有效ID的要素
+      const validDeletes = deletedFeatures.filter(d => {
+        if (!d.id || d.id === 'undefined' || d.id.startsWith('feature_')) {
+          console.warn(`⚠️ 跳过无效ID的删除: ${d.name} (ID: ${d.id})`)
+          return false
+        }
+        return true
+      })
+      
+      console.log(`🔍 有效删除请求: ${validDeletes.length}/${deletedFeatures.length}`)
+      
+      for (const deleted of validDeletes) {
+        try {
+          console.log(`🗑️ 删除要素: ${deleted.name} (ID: ${deleted.id})`)
+          await geoServerService.deleteFeature('user_drawings', deleted.id)
+          deleteCount++
+          console.log(`✅ 删除成功: ${deleted.name}`)
+        } catch (error) {
+          console.error(`❌ 删除要素失败 ${deleted.name}:`, error)
+          errorCount++
+        }
+      }
+      // 清空删除列表
+      deletedFeatures.splice(0)
+    }
+
+    // 2. 同步新增/修改操作（区分 INSERT 和 UPDATE）
+    const unsavedFiles = featureFiles.filter(f => !f.saved)
+    
+    if (unsavedFiles.length > 0) {
+      console.log(`💾 处理 ${unsavedFiles.length} 个未保存的要素...`)
+      
+      for (const fileItem of unsavedFiles) {
+        try {
+          const feature = fileItem.feature
+          
+          // 转换为 GeoJSON
+          const geojson = JSON.parse(format.writeFeature(feature, {
+            featureProjection: 'EPSG:3857',
+            dataProjection: 'EPSG:4326'
+          }))
+
+          // 准备数据
+          const featureData = {
+            type: 'Feature',
+            geometry: geojson.geometry,
+            properties: {
+              user_id: 'current_user', // 替换为实际用户ID
+              feature_name: fileItem.name || '未命名',
+              feature_type: fileItem.type || feature.getGeometry().getType(),
+              properties: JSON.stringify(feature.getProperties()),
+              custom_style: fileItem.customStyle ? JSON.stringify(fileItem.customStyle) : null
+            }
+          }
+
+          // 判断是更新还是插入
+          if (fileItem.serverFeatureId) {
+            // 已有服务器ID，执行更新操作
+            console.log(`🔄 更新要素: ${fileItem.name} (ID: ${fileItem.serverFeatureId})`)
+            
+            const updateProperties = {
+              feature_name: fileItem.name || '未命名',
+              feature_type: fileItem.type || feature.getGeometry().getType(),
+              properties: JSON.stringify(feature.getProperties()),
+              custom_style: fileItem.customStyle ? JSON.stringify(fileItem.customStyle) : null
+            }
+            
+            await geoServerService.updateFeature('user_drawings', fileItem.serverFeatureId, updateProperties)
+            console.log(`✅ 更新要素成功: ${fileItem.name}`)
+            
+            updateCount++
+          } else {
+            // 没有服务器ID，执行插入操作
+            console.log(`➕ 插入新要素: ${fileItem.name}`)
+            
+            const result = await geoServerService.insertFeature('user_drawings', featureData)
+            
+            // 保存服务器返回的要素ID
+            if (result.featureId) {
+              fileItem.serverFeatureId = result.featureId
+              fileItem.id = result.featureId
+              feature.setId(result.featureId)
+              console.log(`💾 插入要素成功，获得ID: ${result.featureId}`)
+            } else {
+              console.warn(`⚠️ 插入成功但未获得服务器ID: ${fileItem.name}`)
+            }
+            
+            insertCount++
+          }
+          
+          // 标记为已保存
+          fileItem.saved = true
+          
+        } catch (error) {
+          console.error(`❌ 保存要素失败 ${fileItem.name}:`, error)
+          errorCount++
+        }
+      }
+    }
+
+    // 3. 显示同步结果
+    const messages = []
+    if (insertCount > 0) messages.push(`新增 ${insertCount} 个`)
+    if (updateCount > 0) messages.push(`更新 ${updateCount} 个`)
+    if (deleteCount > 0) messages.push(`删除 ${deleteCount} 个`)
+    if (errorCount > 0) messages.push(`失败 ${errorCount} 个`)
+    
+    const resultMessage = messages.length > 0 
+      ? `同步完成：${messages.join('，')}` 
+      : '没有需要同步的数据'
+
+    uni.showToast({
+      title: resultMessage,
+      icon: errorCount > 0 ? 'none' : 'success',
+      duration: 2000
+    })
+
+    console.log(`✅ GeoServer 同步完成: 新增 ${insertCount}, 更新 ${updateCount}, 删除 ${deleteCount}, 失败 ${errorCount}`)
+    
+    // 刷新 WMS 图层以显示更新后的数据
+    if (insertCount > 0 || updateCount > 0 || deleteCount > 0) {
+      setTimeout(refreshWMSLayer, 1000)
+    }
+    
+    return {
+      success: errorCount === 0,
+      insertCount,
+      updateCount,
+      deleteCount,
+      errorCount
+    }
+  } catch (error) {
+    console.error('❌ GeoServer 同步失败:', error)
+    uni.showToast({
+      title: '同步失败',
+      icon: 'error'
+    })
+    throw error
+  }
+}
+
+/**
+ * 计算未同步的数据数量
+ */
+const unsyncedCount = computed(() => {
+  const unsavedCount = featureFiles.filter(f => !f.saved).length
+  const deletedCount = deletedFeatures.length
+  return unsavedCount + deletedCount
+})
+
+/**
+ * 同步状态提示
+ */
+const syncStatusText = computed(() => {
+  if (syncMode.value !== 'server') return ''
+  
+  const count = unsyncedCount.value
+  if (count === 0) return '已全部同步'
+  
+  const unsaved = featureFiles.filter(f => !f.saved).length
+  const deleted = deletedFeatures.length
+  const parts = []
+  if (unsaved > 0) parts.push(`${unsaved}个未保存`)
+  if (deleted > 0) parts.push(`${deleted}个待删除`)
+  
+  return parts.join('，')
+})
+
+/**
+ * 同步模式标题
+ */
+const syncModeTitle = computed(() => {
+  if (!geoServerAvailable.value) {
+    return 'GeoServer 离线 - 仅本地模式'
+  }
+  return syncMode.value === 'server' 
+    ? '当前：服务器模式 - 数据保存到 GeoServer' 
+    : '当前：本地模式 - 数据保存到浏览器'
+})
+
+/**
+ * 切换同步模式
+ */
+const toggleSyncMode = async () => {
+  if (!geoServerAvailable.value) {
+    uni.showModal({
+      title: '服务器不可用',
+      content: 'GeoServer 服务器当前不可用，无法切换到服务器模式。',
+      showCancel: false
+    })
+    return
+  }
+
+  uni.showModal({
+    title: '切换同步模式',
+    content: `确定要切换到${syncMode.value === 'local' ? '服务器' : '本地'}模式吗？`,
+    success: async (res) => {
+      if (res.confirm) {
+        const newMode = syncMode.value === 'local' ? 'server' : 'local'
+        
+        if (newMode === 'server') {
+          // 切换到服务器模式，加载服务器数据
+          await loadDataFromGeoServer()
+        }
+        
+        syncMode.value = newMode
+        
+        uni.showToast({
+          title: `已切换到${newMode === 'server' ? '服务器' : '本地'}模式`,
+          icon: 'success'
+        })
+      }
+    }
+  })
+}
+
+/**
+ * 用户手势触发的定位
+ */
+const manualLocation = async () => {
+  try {
+    console.log('🎯 手动定位请求...')
+    loading.value = true
+    loadingText.value = '正在定位...'
+    
+    const location = await locateWithFallback()
+    
+    if (location) {
+      showUserLocation(location)
+      
+      // 获取附近避险点数据
+      if (map && map.getView()) {
+        setTimeout(() => fetchRealShelterData(), 500)
+      }
+      
+      uni.showToast({
+        title: '定位成功',
+        icon: 'success'
+      })
+    } else {
+      uni.showToast({
+        title: '定位失败',
+        icon: 'none'
+      })
+    }
+  } catch (error) {
+    console.error('❌ 手动定位失败:', error)
+    uni.showToast({
+      title: '定位失败',
+      icon: 'none'
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
 // 页面生命周期
 onMounted(() => {
   // 恢复自动定位设置
@@ -4363,10 +5698,10 @@ onMounted(() => {
   setTimeout(() => {
     try {
       initMap()
-      refreshAlertsData() // 初始化预警数据
+      refreshAlertsData({ force: true }) // 初始化预警数据
       
-      // 地图初始化完成后，进行自动定位
-      setTimeout(performInitialLocation, 1000)
+      // 注意：不再自动触发定位，改为手动触发
+      console.log('🎯 地图初始化完成，如需定位请手动触发')
     } catch (error) {
       console.error('❌ 初始化失败:', error)
       loading.value = false
@@ -4377,6 +5712,9 @@ onMounted(() => {
 onUnmounted(() => {
   // 清理定位标记
   clearLocationMarker()
+  
+  // 清理路线图层
+  clearRouteLayers()
   
   // 清理全局事件监听器
   try {
@@ -4426,12 +5764,19 @@ onUnmounted(() => {
   flex-shrink: 0;
 }
 
-/* 地图容器 */
+/* 地图容器 - 性能优化版 */
 .map-container {
   flex: 1;
   position: relative;
   overscroll-behavior: contain;
   background: #f0f0f0;
+  /* 启用硬件加速 */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+  /* 优化渲染性能 */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* 右侧边栏 */
@@ -4453,6 +5798,37 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   overscroll-behavior: contain;
+  /* 启用硬件加速 */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+/* OpenLayers 地图容器优化 */
+#openlayers-gis-map {
+  width: 100%;
+  height: 100%;
+  /* 启用GPU加速 */
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  will-change: transform;
+  /* 优化渲染 */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* OpenLayers 图层优化 */
+.ol-layer {
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+}
+
+/* WMS图层优化 */
+.ol-layer-wms-optimized canvas {
+  /* 启用图像平滑优化 */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
 }
 
 /* ===== 左侧边栏样式 ===== */
@@ -4506,6 +5882,132 @@ onUnmounted(() => {
   font-size: 12px;
   color: #666;
   font-weight: 500;
+}
+
+/* GeoServer 同步模式指示器样式 */
+.sync-mode-indicator {
+  padding: 8px 14px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.sync-mode-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(102, 126, 234, 0.05);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.sync-mode-item:hover {
+  background: rgba(102, 126, 234, 0.1);
+}
+
+.sync-icon {
+  font-size: 16px;
+}
+
+.sync-text {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.1);
+}
+
+.status-indicator.online {
+  background: #4caf50;
+  animation: pulse 2s infinite;
+}
+
+.status-indicator.offline {
+  background: #f44336;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* GeoServer 图层控制样式 */
+.geoserver-controls {
+  padding: 8px 14px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.control-header {
+  margin-bottom: 8px;
+}
+
+.control-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.layer-controls {
+  background: rgba(102, 126, 234, 0.03);
+  border-radius: 4px;
+  padding: 6px;
+}
+
+.layer-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+}
+
+.layer-name {
+  font-size: 12px;
+  color: #555;
+  flex: 1;
+}
+
+.layer-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.layer-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid #e0e0e0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.layer-btn:hover {
+  background: rgba(102, 126, 234, 0.1);
+  border-color: #667eea;
+}
+
+.layer-btn.active {
+  background: rgba(102, 126, 234, 0.15);
+  border-color: #667eea;
+}
+
+.layer-btn .btn-icon {
+  font-size: 12px;
 }
 
 /* 项目工具栏 - 单行布局 */
@@ -5062,58 +6564,73 @@ onUnmounted(() => {
 }
 
 /* 数据图层按钮组优化（两个按钮均匀分割） */
-.unified-layer-group:nth-child(2) {
-  /* 继承第一组的完整样式 */
-  display: flex;
-  background: rgba(255,255,255,0.95);
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-  backdrop-filter: blur(10px);
-  /* 但保持与第一组相同的实际宽度 */
+.unified-layer-group:nth-last-child(1) {
+  /* 最后一个按钮组（数据图层组）的样式 */
   width: 180px; /* 与3个按钮组相同的总宽度 */
 }
 
-.unified-layer-group:nth-child(2) .unified-layer-btn {
-  /* 继承第一组按钮的完整样式 */
-  padding: 10px 16px;
-  background: rgba(255,255,255,0.95);
-  border-right: 1px solid #e0e0e0;
-  transition: all 0.2s ease;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: auto;
+.unified-layer-group:nth-last-child(1) .unified-layer-btn {
   /* 2个按钮均匀分割总宽度 */
   flex: 1;
   min-width: 0; /* 允许flex收缩 */
 }
 
-.unified-layer-group:nth-child(2) .unified-layer-btn:last-child {
-  border-right: none; /* 最后一个按钮无右边框 */
+/* 路线信息卡片 - 地图底部居中 */
+.route-info-card {
+  position: absolute;
+  bottom: 32px;
+  z-index: 1000;
+  background: rgba(255,255,255,0.95);
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
 }
 
-.unified-layer-group:nth-child(2) .unified-btn-text {
-  font-size: 14px; /* 与第一组保持相同字体大小 */
+.route-info-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.route-info-text {
+  font-size: 14px;
   color: #333;
-  font-weight: 500;
-  white-space: nowrap; /* 确保文字不换行 */
-}
-
-/* 数据图层按钮激活状态 - 蓝色底色 */
-.unified-layer-group:nth-child(2) .unified-layer-btn.active {
-  background: #007AFF;
-  color: white;
-}
-
-.unified-layer-group:nth-child(2) .unified-layer-btn.active:hover {
-  background: #0056CC;
-}
-
-.unified-layer-group:nth-child(2) .unified-layer-btn.active .unified-btn-text {
-  color: white;
   font-weight: 600;
+}
+
+/* 居中辅助：底部居中显示 */
+.route-info-centered {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 清除路线按钮 */
+.route-clear-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(220, 53, 69, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.route-clear-btn:hover {
+  background: rgba(220, 53, 69, 0.2);
+  transform: scale(1.1);
+}
+
+.clear-btn-text {
+  font-size: 16px;
+  color: #dc3545;
+  font-weight: bold;
 }
 
 /* ===== GPS定位功能样式 ===== */
@@ -6035,16 +7552,55 @@ onUnmounted(() => {
   background: #d32f2f;
 }
 
+/* 同步徽章 */
+.sync-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  background: #ff6b6b;
+  color: white;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* 同步状态提示 */
+.sync-status-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin-top: 8px;
+  background: rgba(102, 126, 234, 0.1);
+  border-left: 3px solid #667eea;
+  border-radius: 4px;
+}
+
+.sync-status-tip .status-icon {
+  font-size: 14px;
+}
+
+.sync-status-tip .status-text {
+  font-size: 12px;
+  color: #667eea;
+  font-weight: 500;
+}
+
 /* 要素文件列表 */
 .feature-file-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
   background: #f8f9fa;
-  border-radius: 8px;
+  border-radius: 6px;
   border: 1px solid #e9ecef;
   transition: all 0.2s ease;
 }
@@ -6054,35 +7610,24 @@ onUnmounted(() => {
   border-color: #667eea;
 }
 
-.file-info {
-  padding: 12px;
-}
-
-.file-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
 .file-icon {
-  font-size: 20px;
-  margin-top: 2px;
+  font-size: 18px;
+  flex-shrink: 0;
 }
 
 .file-details {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .file-name {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #333;
-  line-height: 1.2;
-  max-width: 160px;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6090,69 +7635,42 @@ onUnmounted(() => {
 
 .file-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 
 .file-type {
-  font-size: 11px;
+  font-size: 10px;
   color: #667eea;
   background: rgba(102, 126, 234, 0.1);
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
   font-weight: 500;
 }
 
 .file-coords {
-  font-size: 11px;
+  font-size: 10px;
   color: #6c757d;
 }
 
 .file-status {
-  font-size: 11px;
-  color: #dc3545;
-  font-weight: 500;
-}
-
-.file-status.saved {
+  font-size: 10px;
   color: #28a745;
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-right: 4px;
 }
 
 .file-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.file-toggle {
-  padding: 4px 8px;
-  background: white;
-  border: 1px solid #dee2e6;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.file-toggle:hover {
-  background: #e9ecef;
-  border-color: #adb5bd;
-}
-
-.file-toggle.active {
-  background: #28a745;
-  border-color: #28a745;
-}
-
-.toggle-icon {
-  font-size: 12px;
+  gap: 3px;
+  flex-shrink: 0;
 }
 
 .file-control {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6168,13 +7686,22 @@ onUnmounted(() => {
   border-color: #667eea;
 }
 
+.file-control.active {
+  background: #28a745;
+  border-color: #28a745;
+}
+
+.file-control.active .control-icon {
+  filter: brightness(0) invert(1);
+}
+
 .file-control.delete-control:hover {
   background: #f8d7da;
   border-color: #dc3545;
 }
 
 .control-icon {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* 空状态 */
@@ -6387,6 +7914,37 @@ onUnmounted(() => {
 
 .modal-content.large {
   max-width: 650px;
+}
+
+/* 样式编辑器模态框 - 优化尺寸避免滚动 */
+.modal-content.style-editor-modal {
+  max-width: 900px;
+  width: 92%;
+  max-height: 90vh;
+  height: 650px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.modal-content.style-editor-modal > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* 响应式调整 */
+@media (max-width: 1024px) {
+  .modal-content.style-editor-modal {
+    max-width: 95%;
+    height: 85vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-content.style-editor-modal {
+    width: 98%;
+    max-width: 100%;
+    height: 90vh;
+  }
 }
 
 /* 侧边栏模式样式 */
@@ -7349,3 +8907,4 @@ onUnmounted(() => {
 
 
 </style>
+

@@ -252,13 +252,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import WebNavBar from '@/components/WebNavBar.vue'
 import WebSidebar from '@/components/WebSidebar.vue'
-import { shelters, alerts, replaceShelters, refreshAlerts, loading, alertStats, getLastUpdateTimeText, setSelectedShelter, addAlert, formatAlertForDisplay } from '@/services/sharedData.js'
-import { locateWithFallback, queryNearbyShelters } from '@/services/location.js'
-import alertService from '@/services/alertService.js'
+import { shelters, alerts, replaceShelters, refreshAlerts, refreshNearbyAlertsShared, loading, alertStats, getLastUpdateTimeText, setSelectedShelter, addAlert, formatAlertForDisplay } from '@/services/sharedData.js'
 
 // 响应式数据
 const status = ref({
@@ -272,6 +270,9 @@ const showFilterModal = ref(false)
 const currentRadius = ref(50000)
 const currentLevel = ref('')
 const isLoadingAlerts = ref(false)
+const lastRefreshAt = ref(0)
+const minRefreshInterval = 30 * 1000
+let statusTimer = null
 
 // 距离范围选项
 const radiusOptions = [
@@ -385,22 +386,30 @@ const expandSearchRadius = async () => {
 }
 
 // 刷新预警信息数据
-const refreshAlertsData = async () => {
+const refreshAlertsData = async (options = {}) => {
+  const { force = false } = options
+
+  if (isLoadingAlerts.value) return
+
+  const now = Date.now()
+  if (!force && now - lastRefreshAt.value < minRefreshInterval) {
+    return
+  }
+
   try {
     isLoadingAlerts.value = true
-    const result = await alertService.getNearbyAlerts({
+    const result = await refreshNearbyAlertsShared({
       radius: currentRadius.value,
       level: currentLevel.value,
+      force,
       useCache: true
     })
-    
+
     if (result && result.list) {
-      alerts.value = result.list
-      
       if (result.total > 0) {
         const hasHigh = result.list.some(a => a.level === 'high' || a.level === 'critical')
         const hasMedium = result.list.some(a => a.level === 'medium')
-        
+
         if (hasHigh) {
           status.value.riskLevel = '高'
           status.value.current = '注意'
@@ -416,8 +425,9 @@ const refreshAlertsData = async () => {
         status.value.current = '安全'
       }
     }
-    
+
     status.value.updateTime = getLastUpdateTimeText()
+    lastRefreshAt.value = Date.now()
   } catch (error) {
     console.error('获取附近预警信息失败:', error)
     try {
@@ -431,8 +441,8 @@ const refreshAlertsData = async () => {
 }
 
 onMounted(async () => {
-	await refreshAlertsData()
-	setInterval(() => {
+	await refreshAlertsData({ force: true })
+	statusTimer = setInterval(() => {
 		status.value.updateTime = new Date().toLocaleTimeString('zh-CN', {
 			hour: '2-digit',
 			minute: '2-digit'
@@ -442,6 +452,13 @@ onMounted(async () => {
 
 onShow(async () => {
 	await refreshAlertsData()
+})
+
+onUnmounted(() => {
+	if (statusTimer) {
+		clearInterval(statusTimer)
+		statusTimer = null
+	}
 })
 
 // 页面跳转方法
@@ -538,17 +555,20 @@ const oneClickHelp = (type) => {
 
 
 const handleRefreshAlerts = async () => {
+	if (isLoadingAlerts.value) return
+
 	try {
 		isLoadingAlerts.value = true
 		uni.showLoading({ title: '刷新中...' })
 		
-		const result = await alertService.forceRefreshNearbyAlerts({
+		const result = await refreshNearbyAlertsShared({
 			radius: currentRadius.value,
-			level: currentLevel.value
+			level: currentLevel.value,
+			force: true,
+			useCache: false
 		})
 		
 		if (result && result.list) {
-			alerts.value = result.list
 			
 			if (result.total > 0) {
 				const hasHigh = result.list.some(a => a.level === 'high' || a.level === 'critical')
@@ -570,6 +590,7 @@ const handleRefreshAlerts = async () => {
 		}
 		
 		status.value.updateTime = getLastUpdateTimeText()
+		lastRefreshAt.value = Date.now()
 	} catch (error) {
 		console.error('刷新预警失败:', error)
 	} finally {
@@ -582,7 +603,7 @@ const handleRefreshAlerts = async () => {
 <style scoped>
 .web-container {
 	min-height: 100vh;
-	background: #f5f7fa;
+	background: #f2f6fb;
 }
 
 /* 主内容包装器 */
@@ -605,11 +626,11 @@ const handleRefreshAlerts = async () => {
 }
 
 .hero-card {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	color: white;
 	border-radius: 16px;
 	padding: 20px;
-	box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+	box-shadow: 0 10px 30px rgba(74, 144, 226, 0.3);
 }
 
 .hero-content {
@@ -701,9 +722,9 @@ const handleRefreshAlerts = async () => {
 	justify-content: center;
 	gap: 4px;
 	padding: 12px 10px;
-	background: rgba(255, 255, 255, 0.15);
+	background: #6ea9ea;
 	border-radius: 12px;
-	backdrop-filter: blur(10px);
+	border: 1px solid rgba(255, 255, 255, 0.35);
 	transition: all 0.3s ease;
 }
 
@@ -721,12 +742,12 @@ const handleRefreshAlerts = async () => {
 	font-weight: 700;
 }
 
-.status-value-compact.status-safe { color: #43e97b; }
-.status-value-compact.status-warning { color: #fa709a; }
-.status-value-compact.status-danger { color: #ff6b6b; }
-.status-value-compact.risk-low { color: #43e97b; }
-.status-value-compact.risk-medium { color: #fa709a; }
-.status-value-compact.risk-high { color: #ff6b6b; }
+.status-value-compact.status-safe { color: #ffffff; }
+.status-value-compact.status-warning { color: #b45309; }
+.status-value-compact.status-danger { color: #b91c1c; }
+.status-value-compact.risk-low { color: #1e3a8a; }
+.status-value-compact.risk-medium { color: #b45309; }
+.status-value-compact.risk-high { color: #b91c1c; }
 
 .status-label-compact {
 	font-size: 12px;
@@ -822,7 +843,7 @@ const handleRefreshAlerts = async () => {
 }
 
 .count-badge-inline {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	color: white;
 	font-size: 12px;
 	padding: 2px 10px;
@@ -867,8 +888,8 @@ const handleRefreshAlerts = async () => {
 }
 
 .action-btn.gis-report {
-	background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-	color: white;
+	background: #2f80ed;
+	color: #ffffff;
 }
 
 .action-btn.gis-report:hover {
@@ -893,8 +914,8 @@ const handleRefreshAlerts = async () => {
 }
 
 .filter-tag {
-	background: rgba(102, 126, 234, 0.1);
-	color: #667eea;
+	background: rgba(74, 144, 226, 0.1);
+	color: #4a90e2;
 	padding: 6px 14px;
 	border-radius: 20px;
 	font-size: 13px;
@@ -906,7 +927,7 @@ const handleRefreshAlerts = async () => {
 }
 
 .filter-tag:hover {
-	background: rgba(102, 126, 234, 0.15);
+	background: rgba(74, 144, 226, 0.15);
 }
 
 .filter-tag.reset-all {
@@ -936,8 +957,8 @@ const handleRefreshAlerts = async () => {
 .loading-spinner {
 	width: 50px;
 	height: 50px;
-	border: 4px solid rgba(102, 126, 234, 0.2);
-	border-top-color: #667eea;
+	border: 4px solid rgba(74, 144, 226, 0.2);
+	border-top-color: #4a90e2;
 	border-radius: 50%;
 	animation: spin 1s linear infinite;
 }
@@ -986,7 +1007,7 @@ const handleRefreshAlerts = async () => {
 }
 
 .empty-btn {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	color: white;
 	padding: 10px 24px;
 	border-radius: 20px;
@@ -997,16 +1018,16 @@ const handleRefreshAlerts = async () => {
 
 .empty-btn:hover {
 	transform: translateY(-2px);
-	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+	box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
 }
 
 .empty-btn.secondary {
-	background: rgba(102, 126, 234, 0.1);
-	color: #667eea;
+	background: rgba(74, 144, 226, 0.1);
+	color: #4a90e2;
 }
 
 .empty-btn.secondary:hover {
-	background: rgba(102, 126, 234, 0.15);
+	background: rgba(74, 144, 226, 0.15);
 }
 
 /* 内容列表 */
@@ -1039,36 +1060,36 @@ const handleRefreshAlerts = async () => {
 
 /* 预警项特定样式 */
 .alert-item.critical {
-	background: rgba(211, 47, 47, 0.08);
-	border-left: 4px solid #d32f2f;
+	background: #ffe8e8;
+	border-left: 4px solid #b91c1c;
 }
 
 .alert-item.high {
-	background: rgba(244, 67, 54, 0.08);
-	border-left: 4px solid #f44336;
+	background: #ffe8e8;
+	border-left: 4px solid #b91c1c;
 }
 
 .alert-item.medium {
-	background: rgba(255, 152, 0, 0.08);
-	border-left: 4px solid #ff9800;
+	background: #fff4df;
+	border-left: 4px solid #b45309;
 }
 
 .alert-item.low {
-	background: rgba(76, 175, 80, 0.08);
-	border-left: 4px solid #4caf50;
+	background: #eaf3ff;
+	border-left: 4px solid #1e3a8a;
 }
 
 .alert-item:hover {
-	background: rgba(102, 126, 234, 0.1);
+	background: rgba(74, 144, 226, 0.1);
 }
 
 /* 避险点项特定样式 */
 .shelter-item {
-	border-left: 4px solid #667eea;
+	border-left: 4px solid #4a90e2;
 }
 
 .shelter-item:hover {
-	background: rgba(102, 126, 234, 0.1);
+	background: rgba(74, 144, 226, 0.1);
 }
 
 /* 列表项图标 */
@@ -1126,8 +1147,8 @@ const handleRefreshAlerts = async () => {
 
 .meta-distance {
 	font-size: 12px;
-	color: #667eea;
-	background: rgba(102, 126, 234, 0.1);
+	color: #4a90e2;
+	background: rgba(74, 144, 226, 0.1);
 	padding: 3px 8px;
 	border-radius: 10px;
 	font-weight: 500;
@@ -1146,20 +1167,20 @@ const handleRefreshAlerts = async () => {
 }
 
 .meta-status.open {
-	color: #4caf50;
-	background: rgba(76, 175, 80, 0.1);
+	color: #1e3a8a;
+	background: #eaf3ff;
 }
 
 .meta-status.full {
-	color: #f44336;
-	background: rgba(244, 67, 54, 0.1);
+	color: #b91c1c;
+	background: #ffe8e8;
 }
 
 /* 列表项状态 */
 .item-status {
 	font-size: 12px;
-	color: #667eea;
-	background: rgba(102, 126, 234, 0.1);
+	color: #4a90e2;
+	background: rgba(74, 144, 226, 0.1);
 	padding: 6px 12px;
 	border-radius: 12px;
 	flex-shrink: 0;
@@ -1174,7 +1195,7 @@ const handleRefreshAlerts = async () => {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	background: rgba(0, 0, 0, 0.5);
+	background: rgba(15, 23, 42, 0.28);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -1275,13 +1296,13 @@ const handleRefreshAlerts = async () => {
 }
 
 .filter-option.active {
-	background: rgba(102, 126, 234, 0.1);
-	border-color: #667eea;
+	background: rgba(74, 144, 226, 0.1);
+	border-color: #4a90e2;
 }
 
 .option-icon {
 	font-size: 16px;
-	color: #667eea;
+	color: #4a90e2;
 	font-weight: bold;
 }
 
@@ -1315,13 +1336,13 @@ const handleRefreshAlerts = async () => {
 }
 
 .modal-btn.confirm {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	color: white;
 }
 
 .modal-btn.confirm:hover {
 	transform: translateY(-2px);
-	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+	box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
 }
 
 .modal-btn.loading {

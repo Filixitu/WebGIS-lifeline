@@ -42,8 +42,8 @@
 
 <script setup>
 import { ref } from 'vue'
-import { shelters, replaceShelters } from '@/services/sharedData.js'
-import { locateWithFallback, queryNearbyShelters } from '@/services/location.js'
+import { shelters, refreshNearbySheltersShared } from '@/services/sharedData.js'
+import { locateWithFallback } from '@/services/location.js'
 
 // Props
 const props = defineProps({
@@ -64,15 +64,6 @@ const emit = defineEmits(['shelter-click'])
 const refreshing = ref(false)
 const showCacheTip = ref(false) // 是否显示缓存提示
 
-// 距离格式化（与页面保持一致）
-const formatDistance = (distance) => {
-    if (!distance || typeof distance !== 'number' || distance <= 0) return '—'
-    if (distance < 1000) return `${Math.round(distance)}米`
-    const km = distance / 1000
-    const value = km >= 100 ? Math.round(km) : Math.round(km * 10) / 10
-    return `${value}公里`
-}
-
 // 处理避险点点击
 const handleShelterClick = (shelter) => {
     emit('shelter-click', shelter)
@@ -91,32 +82,18 @@ const handleRefresh = async () => {
         
         if (position && typeof position.lat === 'number' && typeof position.lng === 'number') {
             try {
-                // 查询附近避险点（支持缓存）
+                // 查询附近避险点（共享去重 + 缓存）
                 const startTime = Date.now()
-                const nearby = await queryNearbyShelters({ 
+                const result = await refreshNearbySheltersShared({ 
                     lat: position.lat, 
                     lng: position.lng,
-                    forceRefresh: false // 允许使用缓存
+                    force: false
                 })
                 const queryTime = Date.now() - startTime
-                
-                // 如果查询时间很短（<100ms），很可能使用了缓存
-                showCacheTip.value = queryTime < 100
-                
-                // 转换为卡片需要的格式
-                const listForCard = (nearby || []).map((item, idx) => ({
-                    id: item.id || `${Date.now()}-${idx}`,
-                    name: item.title,
-                    address: item.address || '',
-                    distance: formatDistance(item.distanceMeters),
-                    distanceMeters: item.distanceMeters,
-                    location: item.location,
-                    status: 'open',
-                    statusText: '可用',
-                    source: 'qqmap'
-                }))
-                
-                replaceShelters(listForCard)
+                const listForCard = Array.isArray(result?.list) ? result.list : []
+
+                // 如果返回来自共享缓存或查询耗时很短，提示缓存命中
+                showCacheTip.value = !!result?.fromCache || queryTime < 100
                 
                 // 更友好的提示信息
                 if (listForCard.length > 0) {

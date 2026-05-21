@@ -528,7 +528,7 @@ const callRescue = (contact) => {
 <style scoped>
 .web-container {
 	min-height: 100vh;
-	background: #f5f7fa;
+	background: #f2f6fb;
 }
 
 .main-wrapper {
@@ -546,7 +546,7 @@ const callRescue = (contact) => {
 
 /* 页面头部 */
 .page-header {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	border-radius: 16px;
 	padding: 28px;
 	margin-bottom: 30px;
@@ -622,7 +622,7 @@ const callRescue = (contact) => {
 }
 
 .guide-card {
-	background: #f8f9fa;
+	background: #edf5ff;
 	border-radius: 12px;
 	padding: 20px;
 	display: flex;
@@ -637,7 +637,7 @@ const callRescue = (contact) => {
 
 .guide-card:hover {
 	background: white;
-	border-color: #667eea;
+	border-color: #4a90e2;
 	transform: translateY(-4px);
 	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
@@ -645,7 +645,7 @@ const callRescue = (contact) => {
 .guide-icon-wrapper {
 	width: 70px;
 	height: 70px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
@@ -676,18 +676,18 @@ const callRescue = (contact) => {
 }
 
 .guide-level.high {
-	background: rgba(255, 107, 107, 0.1);
-	color: #ff6b6b;
+	background: #ffe8e8;
+	color: #b91c1c;
 }
 
 .guide-level.medium {
-	background: rgba(255, 152, 0, 0.1);
-	color: #ff9800;
+	background: #fff4df;
+	color: #b45309;
 }
 
 .guide-level.low {
-	background: rgba(76, 175, 80, 0.1);
-	color: #4caf50;
+	background: #eaf3ff;
+	color: #1e3a8a;
 }
 
 /* 应急步骤 */
@@ -701,13 +701,13 @@ const callRescue = (contact) => {
 	display: flex;
 	gap: 20px;
 	padding: 20px;
-	background: #f8f9fa;
+	background: #edf5ff;
 	border-radius: 12px;
 	transition: all 0.3s ease;
 }
 
 .step-card:hover {
-	background: rgba(102, 126, 234, 0.05);
+	background: rgba(74, 144, 226, 0.05);
 	transform: translateX(4px);
 }
 
@@ -715,7 +715,7 @@ const callRescue = (contact) => {
 	flex-shrink: 0;
 	width: 50px;
 	height: 50px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
@@ -753,7 +753,7 @@ const callRescue = (contact) => {
 	gap: 8px;
 	margin-top: 8px;
 	padding: 10px 14px;
-	background: rgba(102, 126, 234, 0.1);
+	background: rgba(74, 144, 226, 0.1);
 	border-radius: 8px;
 }
 
@@ -763,7 +763,7 @@ const callRescue = (contact) => {
 
 .tip-text {
 	font-size: 13px;
-	color: #667eea;
+	color: #4a90e2;
 	line-height: 1.5;
 }
 
@@ -794,20 +794,20 @@ const callRescue = (contact) => {
 	align-items: center;
 	gap: 14px;
 	padding: 14px;
-	background: #f8f9fa;
+	background: #edf5ff;
 	border-radius: 10px;
 	transition: all 0.3s ease;
 }
 
 .supply-card:hover {
-	background: #e9ecef;
+	background: #dbe9fb;
 	transform: translateX(4px);
 }
 
 .supply-icon {
 	width: 44px;
 	height: 44px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	border-radius: 10px;
 	display: flex;
 	align-items: center;
@@ -843,18 +843,18 @@ const callRescue = (contact) => {
 }
 
 .supply-priority.high {
-	background: rgba(255, 107, 107, 0.1);
-	color: #ff6b6b;
+	background: #ffe8e8;
+	color: #b91c1c;
 }
 
 .supply-priority.medium {
-	background: rgba(255, 152, 0, 0.1);
-	color: #ff9800;
+	background: #fff4df;
+	color: #b45309;
 }
 
 .supply-priority.low {
-	background: rgba(76, 175, 80, 0.1);
-	color: #4caf50;
+	background: #eaf3ff;
+	color: #1e3a8a;
 }
 
 /* 救援联系 */
@@ -869,21 +869,21 @@ const callRescue = (contact) => {
 	align-items: center;
 	gap: 14px;
 	padding: 16px;
-	background: #f8f9fa;
+	background: #edf5ff;
 	border-radius: 10px;
 	cursor: pointer;
 	transition: all 0.3s ease;
 }
 
 .contact-card:hover {
-	background: rgba(102, 126, 234, 0.1);
+	background: rgba(74, 144, 226, 0.1);
 	transform: translateX(4px);
 }
 
 .contact-icon {
 	width: 48px;
 	height: 48px;
-	background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+	background: #2f80ed;
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
@@ -908,7 +908,7 @@ const callRescue = (contact) => {
 .contact-number {
 	font-size: 18px;
 	font-weight: 700;
-	color: #667eea;
+	color: #4a90e2;
 }
 
 .contact-action {
@@ -926,7 +926,7 @@ const callRescue = (contact) => {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	background: rgba(0, 0, 0, 0.5);
+	background: rgba(15, 23, 42, 0.28);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -1011,7 +1011,7 @@ const callRescue = (contact) => {
 	background: rgba(255, 107, 107, 0.05);
 	padding: 16px;
 	border-radius: 12px;
-	border-left: 4px solid #ff6b6b;
+	border-left: 4px solid #b91c1c;
 }
 
 .detail-section-header {
@@ -1044,7 +1044,7 @@ const callRescue = (contact) => {
 }
 
 .item-dot {
-	color: #667eea;
+	color: #4a90e2;
 	font-size: 16px;
 	line-height: 1.6;
 	flex-shrink: 0;
@@ -1075,13 +1075,13 @@ const callRescue = (contact) => {
 }
 
 .modal-btn.confirm {
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+	background: #4a90e2;
 	color: white;
 }
 
 .modal-btn.confirm:hover {
 	transform: translateY(-2px);
-	box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+	box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
 }
 
 /* 响应式设计 */

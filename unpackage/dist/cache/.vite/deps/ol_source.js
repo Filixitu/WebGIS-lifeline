@@ -16,29 +16,6 @@ import {
   require_https,
   require_url
 } from "./chunk-JDPMKZW6.js";
-import "./chunk-2L2V4IIN.js";
-import {
-  Image_default as Image_default2
-} from "./chunk-LR4LJHTX.js";
-import {
-  Versions
-} from "./chunk-T5ADC4WY.js";
-import {
-  DECIMALS,
-  ImageStatic_default,
-  Image_default,
-  createLoader,
-  defaultImageLoadFunction,
-  getRequestExtent
-} from "./chunk-4VE5PMZD.js";
-import {
-  ImageCanvas_default,
-  VectorRenderTile_default,
-  VectorTile_default
-} from "./chunk-R5GUXWNY.js";
-import {
-  TileQueue_default
-} from "./chunk-PIWKNES7.js";
 import {
   DataTile_default,
   LRUCache_default,
@@ -52,87 +29,83 @@ import {
   hashZXY,
   toArray,
   withinExtentAndZ
-} from "./chunk-EUFMSRHA.js";
+} from "./chunk-KS4RA4SJ.js";
+import "./chunk-2L2V4IIN.js";
+import {
+  Versions
+} from "./chunk-T5ADC4WY.js";
+import {
+  Image_default as Image_default2
+} from "./chunk-K2MG6AJT.js";
+import {
+  DECIMALS,
+  ImageStatic_default,
+  Image_default,
+  createLoader,
+  defaultImageLoadFunction,
+  getRequestExtent
+} from "./chunk-SEZIWALE.js";
 import {
   ERROR_THRESHOLD,
   Triangulation_default,
   calculateSourceExtentResolution,
   calculateSourceResolution
-} from "./chunk-DHQQAOMI.js";
+} from "./chunk-GQ773P22.js";
+import {
+  ImageCanvas_default,
+  VectorRenderTile_default,
+  VectorTile_default
+} from "./chunk-SSXQV6OM.js";
 import {
   ImageTile_default,
   TileRange_default,
   Tile_default,
   createOrUpdate as createOrUpdate2
-} from "./chunk-LOKM2GTI.js";
+} from "./chunk-P2SBFCYH.js";
+import {
+  TileQueue_default
+} from "./chunk-B3W53XD4.js";
 import {
   TileState_default
 } from "./chunk-MX2U7MUH.js";
-import "./chunk-RI4CIA6Y.js";
+import "./chunk-EFPBALNS.js";
 import {
   DEFAULT_MAX_ZOOM,
   DEFAULT_TILE_SIZE,
   ViewHint_default
-} from "./chunk-7METL37M.js";
-import {
-  scale as scale2,
-  toSize
-} from "./chunk-WN2HSHO6.js";
-import "./chunk-WX7ILFO4.js";
-import {
-  decode
-} from "./chunk-LS7DDTBW.js";
-import "./chunk-NJRGUWAK.js";
-import {
-  WORKER_OFFSCREEN_CANVAS,
-  createCanvasContext2D
-} from "./chunk-S2LFMCUN.js";
+} from "./chunk-LT35ROXA.js";
 import {
   Vector_default,
   loadFeaturesXhr
-} from "./chunk-WHPSB5M4.js";
-import "./chunk-WEX3DMXO.js";
+} from "./chunk-VZULBBKW.js";
+import "./chunk-Z64U3JE3.js";
 import {
   Feature_default
-} from "./chunk-BGWXJLIO.js";
-import "./chunk-VYSCNFLY.js";
-import "./chunk-NYRSICKT.js";
+} from "./chunk-NPVSC2HB.js";
+import "./chunk-K55HVMQ7.js";
 import {
   Source_default
-} from "./chunk-6W5TFJH3.js";
-import "./chunk-6QPKAHYC.js";
-import "./chunk-ANDYV54B.js";
+} from "./chunk-HA2DPYOA.js";
+import "./chunk-57TESBAR.js";
+import "./chunk-5ECCOVHV.js";
+import "./chunk-SOCNME4P.js";
 import "./chunk-E5P42WMA.js";
-import {
-  intersectsLinearRing
-} from "./chunk-RGIBNG7D.js";
+import "./chunk-OXGNU73N.js";
 import {
   Point_default
-} from "./chunk-O2YEPLBE.js";
-import "./chunk-JXIH5Z3Z.js";
+} from "./chunk-XLJYYK4M.js";
+import "./chunk-ANDYV54B.js";
+import {
+  intersectsLinearRing
+} from "./chunk-7FGBCL3F.js";
+import "./chunk-5DFE4PTQ.js";
+import "./chunk-4BBB6KSH.js";
 import {
   apply,
   create,
   makeInverse,
   multiply
 } from "./chunk-QMTCGUC5.js";
-import {
-  assert
-} from "./chunk-BY273GGZ.js";
-import "./chunk-5Y6BIRSH.js";
-import {
-  Disposable_default,
-  EventType_default,
-  Event_default,
-  abstract,
-  getUid,
-  isSorted,
-  linearFindNearest,
-  listen,
-  listenOnce,
-  toPromise,
-  unlistenByKey
-} from "./chunk-H2ZXU6LP.js";
 import {
   METERS_PER_UNIT,
   Projection_default,
@@ -149,17 +122,7 @@ import {
   toUserCoordinate,
   toUserExtent,
   transform
-} from "./chunk-PMOITZ3T.js";
-import {
-  ceil,
-  clamp,
-  floor,
-  modulo,
-  round
-} from "./chunk-DHL7P5N3.js";
-import {
-  isEmpty
-} from "./chunk-H7AHZUA2.js";
+} from "./chunk-22D7BK7I.js";
 import {
   applyTransform,
   buffer,
@@ -184,6 +147,45 @@ import {
   scaleFromCenter,
   wrapAndSliceX
 } from "./chunk-G2TQJXBQ.js";
+import {
+  scale as scale2,
+  toSize
+} from "./chunk-WN2HSHO6.js";
+import "./chunk-WX7ILFO4.js";
+import {
+  decode
+} from "./chunk-A46DRXQB.js";
+import "./chunk-NJRGUWAK.js";
+import {
+  WORKER_OFFSCREEN_CANVAS,
+  createCanvasContext2D
+} from "./chunk-S2LFMCUN.js";
+import {
+  assert
+} from "./chunk-BY273GGZ.js";
+import {
+  Disposable_default,
+  EventType_default,
+  Event_default,
+  abstract,
+  getUid,
+  isSorted,
+  linearFindNearest,
+  listen,
+  listenOnce,
+  toPromise,
+  unlistenByKey
+} from "./chunk-V5ZNJXTQ.js";
+import {
+  ceil,
+  clamp,
+  floor,
+  modulo,
+  round
+} from "./chunk-DHL7P5N3.js";
+import {
+  isEmpty
+} from "./chunk-H7AHZUA2.js";
 import {
   __commonJS,
   __toESM

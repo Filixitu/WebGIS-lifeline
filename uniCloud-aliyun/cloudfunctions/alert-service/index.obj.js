@@ -501,6 +501,10 @@ module.exports = {
 				useCache = true // 是否使用缓存
 			} = params
 
+			const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 50)
+			const safePage = Math.max(Number(page) || 1, 1)
+			const safeRadius = Math.min(Math.max(Number(radius) || 50000, 1000), 100000)
+
 			// 验证用户位置参数
 			if (!userLocation || typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number') {
 				return {
@@ -512,18 +516,18 @@ module.exports = {
 			const userLat = userLocation.lat
 			const userLng = userLocation.lng
 
-			console.log(`查询用户位置 (${userLat}, ${userLng}) 附近 ${radius}米 范围内的预警`)
+			console.log(`查询用户位置 (${userLat}, ${userLng}) 附近 ${safeRadius}米 范围内的预警`)
 
 			// 检查缓存
 			if (useCache) {
-				const cacheKey = cache.generateKey(userLat, userLng, radius, level, type, status)
+				const cacheKey = cache.generateKey(userLat, userLng, safeRadius, level, type, status)
 				const cachedResult = cache.get(cacheKey)
 				
 				if (cachedResult) {
 					// 从缓存中分页返回
 					const total = cachedResult.length
-					const startIndex = (page - 1) * limit
-					const endIndex = startIndex + limit
+					const startIndex = (safePage - 1) * safeLimit
+					const endIndex = startIndex + safeLimit
 					const paginatedList = cachedResult.slice(startIndex, endIndex)
 					
 					return {
@@ -532,13 +536,13 @@ module.exports = {
 						data: {
 							list: paginatedList,
 							total: total,
-							page: page,
-							limit: limit,
+							page: safePage,
+							limit: safeLimit,
 							userLocation: {
 								lat: userLat,
 								lng: userLng
 							},
-							radius: radius,
+							radius: safeRadius,
 							fromCache: true
 						}
 					}
@@ -547,8 +551,8 @@ module.exports = {
 
 			// 粗筛选：计算矩形范围（优化查询性能）
 			// 1度纬度约等于111km，所以radius米对应的度数
-			const latRange = radius / 111000
-			const lngRange = radius / (111000 * Math.cos(userLat * Math.PI / 180))
+			const latRange = safeRadius / 111000
+			const lngRange = safeRadius / (111000 * Math.cos(userLat * Math.PI / 180))
 
 			console.log(`粗筛选范围 - 纬度: ±${latRange.toFixed(4)}度, 经度: ±${lngRange.toFixed(4)}度`)
 
@@ -625,7 +629,7 @@ module.exports = {
 					)
 
 					// 只保留在范围内的预警
-					if (distance <= radius) {
+					if (distance <= safeRadius) {
 						return {
 							...alert,
 							distance: distance,
@@ -655,17 +659,17 @@ module.exports = {
 
 			// 缓存完整结果（用于后续分页）
 			if (useCache) {
-				const cacheKey = cache.generateKey(userLat, userLng, radius, level, type, status)
+				const cacheKey = cache.generateKey(userLat, userLng, safeRadius, level, type, status)
 				cache.set(cacheKey, alertsWithDistance)
 			}
 
 			// 分页
 			const total = alertsWithDistance.length
-			const startIndex = (page - 1) * limit
-			const endIndex = startIndex + limit
+			const startIndex = (safePage - 1) * safeLimit
+			const endIndex = startIndex + safeLimit
 			const paginatedList = alertsWithDistance.slice(startIndex, endIndex)
 
-			console.log(`返回第 ${page} 页，共 ${paginatedList.length} 条预警`)
+			console.log(`返回第 ${safePage} 页，共 ${paginatedList.length} 条预警`)
 
 			return {
 				code: 0,
@@ -673,13 +677,13 @@ module.exports = {
 				data: {
 					list: paginatedList,
 					total: total,
-					page: page,
-					limit: limit,
+					page: safePage,
+					limit: safeLimit,
 					userLocation: {
 						lat: userLat,
 						lng: userLng
 					},
-					radius: radius,
+					radius: safeRadius,
 					fromCache: false
 				}
 			}

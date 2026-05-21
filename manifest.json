@@ -236,6 +236,11 @@
                     "pathRewrite" : {
                         "^/api/qq-map/" : ""
                     }
+                },
+                "/geoserver" : {
+                    "target" : "http://localhost:8081",
+                    "changeOrigin" : true,
+                    "secure" : false
                 }
             }
         },
