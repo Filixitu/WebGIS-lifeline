@@ -1,189 +1,161 @@
 <template>
   <view class="web-container">
     <!-- 顶部导航栏 -->
-    <WebNavBar />
-    
+    <WebNavBar ref="webNavBarRef" />
+
     <!-- 主内容区 -->
     <view class="main-wrapper">
       <view class="gis-layout">
           <!-- 左侧边栏 - 项目文件管理 -->
           <view class="left-sidebar">
             <!-- 项目管理板块 -->
-            <view class="info-card">
-              <view class="card-header">
-                <text class="card-title">项目管理</text>
-                <view class="project-status">
-                  <text class="status-dot" :class="{ saved: allFilesSaved }"></text>
-                  <text class="status-text">{{ allFilesSaved ? '已保存' : '未保存' }}</text>
+            <view class="info-card compact">
+              <view class="card-header" @click="sidebarCollapsed.project = !sidebarCollapsed.project">
+                <view class="header-left">
+                  <text class="card-title">项目管理</text>
+                  <view class="project-status">
+                    <text class="status-dot" :class="{ saved: allFilesSaved }"></text>
+                    <text class="status-text">{{ allFilesSaved ? '已保存' : '未保存' }}</text>
+                  </view>
                 </view>
+                <text class="collapse-icon">{{ sidebarCollapsed.project ? '▼' : '▲' }}</text>
               </view>
-              
-              <!-- GeoServer 同步模式指示器 -->
-              <view class="sync-mode-indicator">
-                <view class="sync-mode-item" @click="toggleSyncMode" :title="syncModeTitle">
-                  <text class="sync-icon">{{ syncMode === 'server' ? '☁️' : '💾' }}</text>
-                  <text class="sync-text">{{ syncMode === 'server' ? '服务器模式' : '本地模式' }}</text>
-                  <view class="status-indicator" :class="{ online: geoServerAvailable, offline: !geoServerAvailable }"></view>
+
+              <view class="card-content" v-show="!sidebarCollapsed.project">
+                <!-- 项目信息 -->
+                <view class="project-info compact">
+                  <input
+                    v-model="currentProjectName"
+                    class="project-name-input"
+                    @blur="updateProjectName"
+                    placeholder="项目名称"
+                  />
+                  <text class="project-time">{{ formatProjectTime() }}</text>
                 </view>
-              </view>
-              
-              <!-- GeoServer 图层控制 -->
-              <view v-if="geoServerAvailable && syncMode === 'server'" class="geoserver-controls">
-                <view class="control-header">
-                  <text class="control-title">GeoServer图层</text>
+
+                <!-- 项目操作按钮 -->
+                <view class="project-toolbar compact">
+                  <view class="toolbar-btn" @click="newProject" :title="'新建项目'">
+                    <text class="btn-icon">📝</text>
+                  </view>
+                  <view class="toolbar-btn" @click="openProject" :title="'打开项目'">
+                    <text class="btn-icon">📂</text>
+                  </view>
+                  <view class="toolbar-btn" @click="exportAllFeatures" :title="'保存项目'">
+                    <text class="btn-icon">💾</text>
+                  </view>
+                  <view class="toolbar-btn" @click="saveAsProject" :title="'下载项目'">
+                    <text class="btn-icon">📥</text>
+                  </view>
+                  <view class="toolbar-btn" @click="clearAllFeatures" :title="'清空要素'">
+                    <text class="btn-icon">🗑️</text>
+                  </view>
                 </view>
-                <view class="layer-controls">
-                  <view class="layer-item">
+
+                <!-- GeoServer 同步模式 -->
+                <view class="sync-mode-indicator compact">
+                  <view class="sync-mode-item" @click="toggleSyncMode" :title="syncModeTitle">
+                    <text class="sync-icon">{{ syncMode === 'server' ? '☁️' : '💾' }}</text>
+                    <text class="sync-text">{{ syncMode === 'server' ? '服务器' : '本地' }}</text>
+                    <view class="status-indicator" :class="{ online: geoServerAvailable, offline: !geoServerAvailable }"></view>
+                  </view>
+                  <text class="collapse-icon small" @click.stop="sidebarCollapsed.geoserver = !sidebarCollapsed.geoserver" v-if="geoServerAvailable && syncMode === 'server'">
+                    {{ sidebarCollapsed.geoserver ? '▼' : '▲' }}
+                  </text>
+                </view>
+
+                <!-- GeoServer 图层控制 -->
+                <view v-if="geoServerAvailable && syncMode === 'server'" v-show="!sidebarCollapsed.geoserver" class="geoserver-controls compact">
+                  <view class="layer-item compact">
                     <text class="layer-name">lifeline:user_drawings</text>
                     <view class="layer-buttons">
-                      <view 
-                        class="layer-btn" 
-                        :class="{ active: wmsLayerVisible }"
-                        @click="toggleWMSLayerVisibility"
-                        :title="wmsLayerVisible ? '隐藏图层' : '显示图层'"
-                      >
+                      <view class="layer-btn" :class="{ active: wmsLayerVisible }" @click="toggleWMSLayerVisibility" :title="wmsLayerVisible ? '隐藏图层' : '显示图层'">
                         <text class="btn-icon">{{ wmsLayerVisible ? '👁️' : '👁️‍🗨️' }}</text>
                       </view>
-                      <view 
-                        class="layer-btn"
-                        @click="refreshWMSLayer"
-                        title="刷新图层"
-                      >
+                      <view class="layer-btn" @click="refreshWMSLayer" title="刷新图层">
                         <text class="btn-icon">🔄</text>
                       </view>
                     </view>
                   </view>
                 </view>
               </view>
-              
-              <view class="card-content">
-                <!-- 项目信息 -->
-                <view class="project-info">
-                  <input 
-                    v-model="currentProjectName" 
-                    class="project-name-input" 
-                    @blur="updateProjectName"
-                    placeholder="项目名称"
-                  />
-                  <text class="project-time">创建时间：{{ formatProjectTime() }}</text>
             </view>
-            
-                <!-- 项目操作按钮 - 单行布局 -->
-                <view class="project-toolbar">
-                  <view 
-                    class="toolbar-btn" 
-                    @click="newProject"
-                    :title="'新建项目'"
-                    data-tooltip="新建项目"
+
+            <!-- 绘制工具板块 -->
+            <view class="info-card compact">
+              <view class="card-header" @click="sidebarCollapsed.draw = !sidebarCollapsed.draw">
+                <view class="header-left">
+                  <text class="card-title">绘制工具</text>
+                  <text class="card-count">{{ getCurrentToolName() }}</text>
+                </view>
+                <text class="collapse-icon">{{ sidebarCollapsed.draw ? '▼' : '▲' }}</text>
+              </view>
+
+              <view class="card-content" v-show="!sidebarCollapsed.draw">
+                <view class="draw-tools-toolbar compact">
+                  <view
+                    v-for="tool in drawTools"
+                    :key="tool.type"
+                    :class="['draw-tool-btn', { active: currentTool === tool.type }]"
+                    @click="setDrawTool(tool.type)"
+                    :title="tool.tooltip"
                   >
-                    <text class="btn-icon">📝</text>
+                    <text class="tool-icon">{{ tool.icon }}</text>
                   </view>
-                  <view 
-                    class="toolbar-btn" 
-                    @click="openProject"
-                    :title="'打开项目'"
-                    data-tooltip="打开项目"
-                  >
-                    <text class="btn-icon">📂</text>
+                </view>
+
+                <!-- 绘制选项 -->
+                <view class="draw-options compact" v-if="currentTool !== 'select'">
+                  <view class="draw-option">
+                    <text class="option-label">完成</text>
+                    <view class="option-btn" @click="finishDrawing">
+                      <text class="option-icon">✓</text>
+                    </view>
                   </view>
-                  <view 
-                    class="toolbar-btn" 
-                    @click="exportAllFeatures"
-                    :title="'保存项目'"
-                    data-tooltip="保存项目"
-                  >
-                    <text class="btn-icon">💾</text>
-                  </view>
-                  <view 
-                    class="toolbar-btn" 
-                    @click="saveAsProject"
-                    :title="'另存为'"
-                    data-tooltip="另存为"
-                  >
-                    <text class="btn-icon">📥</text>
-                  </view>
-                  <view 
-                    class="toolbar-btn" 
-                    @click="clearAllFeatures"
-                    :title="'清空要素'"
-                    data-tooltip="清空要素"
-                  >
-                    <text class="btn-icon">🗑️</text>
+                  <view class="draw-option">
+                    <text class="option-label">取消</text>
+                    <view class="option-btn" @click="cancelDrawing">
+                      <text class="option-icon">✕</text>
+                    </view>
                   </view>
                 </view>
               </view>
             </view>
 
-            <!-- 绘制工具板块 -->
-            <view class="info-card">
-              <view class="card-header">
-                <text class="card-title">绘制工具</text>
-                <text class="card-count">{{ getCurrentToolName() }}</text>
-              </view>
-              
-              <view class="card-content">
-                <view class="draw-tools-toolbar">
-                <view 
-                  v-for="tool in drawTools" 
-                  :key="tool.type"
-                    :class="['draw-tool-btn', { active: currentTool === tool.type }]"
-                  @click="setDrawTool(tool.type)"
-                  :title="tool.tooltip"
-                    :data-tooltip="tool.name"
-                >
-                  <text class="tool-icon">{{ tool.icon }}</text>
-                </view>
-              </view>
-                
-                <!-- 绘制选项 -->
-                <view class="draw-options" v-if="currentTool !== 'select'">
-                  <view class="draw-option">
-                    <text class="option-label">完成绘制</text>
-                    <view class="option-btn" @click="finishDrawing">
-                      <text class="option-icon">✓</text>
-            </view>
-          </view>
-                  <view class="draw-option">
-                    <text class="option-label">取消绘制</text>
-                    <view class="option-btn" @click="cancelDrawing">
-                      <text class="option-icon">✕</text>
-            </view>
-                  </view>
-                </view>
-            </view>
-          </view>
-          
             <!-- 文件管理板块 -->
-            <view class="info-card" v-if="loadedFiles.length > 0">
-              <view class="card-header">
-                <text class="card-title">文件管理</text>
+            <view class="info-card compact" v-if="loadedFiles.length > 0">
+              <view class="card-header" @click="sidebarCollapsed.files = !sidebarCollapsed.files">
+                <view class="header-left">
+                  <text class="card-title">文件管理</text>
+                  <text class="card-count">{{ loadedFiles.length }}</text>
+                </view>
                 <view class="header-right">
-                  <text class="card-count">{{ loadedFiles.length }} 个文件</text>
                   <view class="file-actions">
-                    <view class="file-action-btn" @click="exportAllFiles" data-tooltip="批量导出">
+                    <view class="file-action-btn" @click.stop="exportAllFiles" title="批量导出">
                       <text class="action-icon">📤</text>
                     </view>
-                    <view class="file-action-btn" @click="clearAllFiles" data-tooltip="清空全部">
+                    <view class="file-action-btn" @click.stop="clearAllFiles" title="清空全部">
                       <text class="action-icon">🗑️</text>
                     </view>
                   </view>
-            </view>
-          </view>
-          
-              <view class="card-content">
-                <view class="loaded-files-list">
-                  <view class="loaded-file-item" v-for="file in loadedFiles" :key="file.id">
+                  <text class="collapse-icon">{{ sidebarCollapsed.files ? '▼' : '▲' }}</text>
+                </view>
+              </view>
+
+              <view class="card-content" v-show="!sidebarCollapsed.files">
+                <view class="loaded-files-list compact">
+                  <view class="loaded-file-item compact" v-for="file in loadedFiles" :key="file.id">
                     <view class="file-info">
                       <text class="file-icon">{{ getFileIcon(file.type) }}</text>
                       <view class="file-details">
                         <text class="file-name">{{ file.name }}</text>
                         <text class="file-meta">{{ file.size }} | {{ file.type }}</text>
-              </view>
-              </view>
+                      </view>
+                    </view>
                     <view class="file-controls">
                       <view class="file-control" @click="toggleFileVisibility(file.id)" :title="file.visible ? '隐藏' : '显示'">
                         <text class="control-icon">{{ file.visible ? '👁️' : '🙈' }}</text>
-              </view>
+                      </view>
                       <view class="file-control" @click="zoomToFile(file.id)" title="缩放至文件">
                         <text class="control-icon">🎯</text>
                       </view>
@@ -192,91 +164,90 @@
                       </view>
                     </view>
                   </view>
-            </view>
-          </view>
-        </view>
-        
-          <!-- 要素文件管理 -->
-          <view class="info-card">
-            <view class="card-header">
-              <text class="card-title">要素管理</text>
-              <text class="card-count">{{ featureFiles.length }} 个文件</text>
-            </view>
-            
-            <view class="card-content">
-              <!-- 批量操作 -->
-              <view class="batch-actions" v-if="featureFiles.length > 0">
-                <view class="action-btn batch-export-btn" @click="exportAllFeatures">
-                  <text class="btn-icon">{{ syncMode === 'server' ? '☁️' : '📤' }}</text>
-                  <text class="btn-text">
-                    {{ syncMode === 'server' ? '同步服务器' : '批量导出' }}
-                    <text v-if="syncMode === 'server' && unsyncedCount > 0" class="sync-badge">{{ unsyncedCount }}</text>
-                  </text>
-                </view>
-                <view class="action-btn clear-all-btn" @click="clearAllFeatureFiles">
-                  <text class="btn-icon">🗑️</text>
-                  <text class="btn-text">清空全部</text>
                 </view>
               </view>
-              
-              <!-- 同步状态提示 -->
-              <view v-if="syncMode === 'server' && syncStatusText" class="sync-status-tip">
-                <text class="status-icon">ℹ️</text>
-                <text class="status-text">{{ syncStatusText }}</text>
-              </view>
-              
-              <!-- 要素文件列表 -->
-              <view class="feature-file-list" v-if="featureFiles.length > 0">
-                <view class="file-item" v-for="file in featureFiles" :key="file.id">
-                  <text class="file-icon">{{ getFeatureTypeIcon(file.type) }}</text>
-                  <view class="file-details">
-                    <text class="file-name">{{ file.name }}</text>
-                    <view class="file-meta">
-                      <text class="file-type">{{ getFeatureTypeName(file.type) }}</text>
-                      <text class="file-coords">{{ file.coordinates }} 坐标</text>
-                    </view>
-                  </view>
-                  <text class="file-status" :class="{ saved: file.saved }">{{ file.saved ? '已保存' : '' }}</text>
-                  <view class="file-actions">
-                    <view 
-                      class="file-control" 
-                      :class="{ active: file.visible }" 
-                      @click="toggleFeatureFileVisibility(file.id)"
-                      title="显示/隐藏"
-                    >
-                      <text class="control-icon">{{ file.visible ? '👁️' : '🙈' }}</text>
-                    </view>
-                    <view class="file-control" @click="zoomToFeatureFile(file.id)" title="缩放到要素">
-                      <text class="control-icon">🎯</text>
-                    </view>
-                    <view class="file-control" @click="openStyleEditor(file.id)" title="样式编辑">
-                      <text class="control-icon">🎨</text>
-                    </view>
-                    <view class="file-control delete-control" @click="deleteFeatureFile(file.id)" title="删除文件">
-                      <text class="control-icon">❌</text>
-                    </view>
-                  </view>
-                </view>
-              </view>
-              
-              <!-- 空状态 -->
-              <view class="empty-state" v-if="featureFiles.length === 0">
-                <text class="empty-icon">📝</text>
-                <text class="empty-title">暂无要素文件</text>
-                <text class="empty-desc">使用绘制工具创建点、线、面要素</text>
-              </view>
             </view>
-          </view>
 
-          <!-- 数据导入 -->
-          <view class="info-card">
-            <view class="card-header">
-              <text class="card-title">数据导入</text>
+            <!-- 要素文件管理 -->
+            <view class="info-card compact">
+              <view class="card-header" @click="sidebarCollapsed.features = !sidebarCollapsed.features">
+                <view class="header-left">
+                  <text class="card-title">要素管理</text>
+                  <text class="card-count">{{ featureFiles.length }}</text>
+                </view>
+                <text class="collapse-icon">{{ sidebarCollapsed.features ? '▼' : '▲' }}</text>
+              </view>
+
+              <view class="card-content" v-show="!sidebarCollapsed.features">
+                <!-- 批量操作 -->
+                <view class="batch-actions compact" v-if="featureFiles.length > 0">
+                  <view class="action-btn batch-export-btn compact" @click="exportAllFeatures">
+                    <text class="btn-icon">{{ syncMode === 'server' ? '☁️' : '📤' }}</text>
+                    <text class="btn-text">
+                      {{ syncMode === 'server' ? '同步' : '导出' }}
+                      <text v-if="syncMode === 'server' && unsyncedCount > 0" class="sync-badge">{{ unsyncedCount }}</text>
+                    </text>
+                  </view>
+                  <view class="action-btn clear-all-btn compact" @click="clearAllFeatureFiles">
+                    <text class="btn-icon">🗑️</text>
+                    <text class="btn-text">清空</text>
+                  </view>
+                </view>
+
+                <!-- 同步状态提示 -->
+                <view v-if="syncMode === 'server' && syncStatusText" class="sync-status-tip compact">
+                  <text class="status-icon">ℹ️</text>
+                  <text class="status-text">{{ syncStatusText }}</text>
+                </view>
+
+                <!-- 要素文件列表 -->
+                <view class="feature-file-list compact" v-if="featureFiles.length > 0">
+                  <view class="file-item compact" v-for="file in featureFiles" :key="file.id">
+                    <text class="file-icon">{{ getFeatureTypeIcon(file.type) }}</text>
+                    <view class="file-details">
+                      <text class="file-name">{{ file.name }}</text>
+                      <view class="file-meta">
+                        <text class="file-type">{{ getFeatureTypeName(file.type) }}</text>
+                        <text class="file-coords">{{ file.coordinates }}点</text>
+                      </view>
+                    </view>
+                    <text class="file-status" :class="{ saved: file.saved }">{{ file.saved ? '✓' : '' }}</text>
+                    <view class="file-actions">
+                      <view class="file-control" :class="{ active: file.visible }" @click="toggleFeatureFileVisibility(file.id)" title="显示/隐藏">
+                        <text class="control-icon">{{ file.visible ? '👁️' : '🙈' }}</text>
+                      </view>
+                      <view class="file-control" @click="zoomToFeatureFile(file.id)" title="缩放到要素">
+                        <text class="control-icon">🎯</text>
+                      </view>
+                      <view class="file-control" @click="openStyleEditor(file.id)" title="样式编辑">
+                        <text class="control-icon">🎨</text>
+                      </view>
+                      <view class="file-control delete-control" @click="deleteFeatureFile(file.id)" title="删除文件">
+                        <text class="control-icon">❌</text>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+
+                <!-- 空状态 -->
+                <view class="empty-state compact" v-if="featureFiles.length === 0">
+                  <text class="empty-icon">📝</text>
+                  <text class="empty-desc">使用绘制工具创建要素</text>
+                </view>
+              </view>
             </view>
-            
-            <view class="card-content">
-              <view class="import-options">
-                <view class="import-btn" @click="handleLoadClick">
+
+            <!-- 数据导入 -->
+            <view class="info-card compact">
+              <view class="card-header" @click="sidebarCollapsed.import = !sidebarCollapsed.import">
+                <view class="header-left">
+                  <text class="card-title">数据导入</text>
+                </view>
+                <text class="collapse-icon">{{ sidebarCollapsed.import ? '▼' : '▲' }}</text>
+              </view>
+
+              <view class="card-content" v-show="!sidebarCollapsed.import">
+                <view class="import-btn compact" @click="handleLoadClick">
                   <text class="import-icon">📁</text>
                   <text class="import-text">本地文件</text>
                   <text class="import-desc">GeoJSON, KML, GPX, TIFF</text>
@@ -284,7 +255,6 @@
               </view>
             </view>
           </view>
-        </view>
 
         <!-- 地图容器 -->
         <view class="map-container">
@@ -520,12 +490,13 @@
 
               <!-- 预警列表 -->
               <view class="content-list" v-if="!isLoadingAlerts && filteredAlerts.length > 0">
-                    <view 
+                    <view
                   class="list-item alert-item"
                   v-for="(alert, index) in filteredAlerts"
                   :key="index"
                   :class="alert.level"
                   @click="viewAlert(alert)"
+                  v-memo="[alert.level, alert.title, alert.status]"
                 >
                   <view class="item-icon">
                     <text class="icon-emoji" v-if="alert.level === 'high' || alert.level === 'critical'">🚨</text>
@@ -568,11 +539,12 @@
               </view>
 
               <view class="content-list" v-else>
-                <view 
-                  class="list-item shelter-item" 
-                  v-for="(shelter, index) in shelters" 
+                <view
+                  class="list-item shelter-item"
+                  v-for="(shelter, index) in shelters"
                   :key="index"
                   @click="selectShelter(shelter)"
+                  v-memo="[shelter.name, shelter.distance, shelter.status]"
                 >
                   <view class="item-icon">
                     <text class="icon-emoji">🏢</text>
@@ -658,26 +630,28 @@
             </view>
           </view>
 
-    <!-- 加载遮罩 -->
-    <view v-if="loading" class="loading-overlay">
-      <view class="loading-spinner"></view>
-      <text class="loading-text">{{ loadingText }}</text>
-            </view>
-            
+    <!-- 左下角加载提示 -->
+    <view v-if="loading" class="toast-loading">
+      <view class="toast-loading-content">
+        <view class="toast-loading-spinner"></view>
+        <text class="toast-loading-text">{{ loadingText }}</text>
+      </view>
+    </view>
+
     <!-- 筛选弹窗 -->
     <view v-if="showFilterModal" class="modal-overlay" @click="showFilterModal = false">
       <view class="modal-content" @click.stop>
         <view class="modal-header">
           <text class="modal-title">筛选预警</text>
           <text class="modal-close" @click="showFilterModal = false">✕</text>
-              </view>
-        
+        </view>
+
         <view class="modal-body">
           <!-- 距离范围筛选 -->
           <view class="filter-section">
             <text class="filter-label">距离范围</text>
             <view class="filter-options">
-              <view 
+              <view
                 class="filter-option"
                 v-for="option in radiusOptions"
                 :key="option.value"
@@ -687,14 +661,14 @@
                 <text>{{ option.label }}</text>
                 <text class="option-icon">{{ currentRadius === option.value ? '✓' : '' }}</text>
               </view>
-              </view>
             </view>
-          
+          </view>
+
           <!-- 预警等级筛选 -->
           <view class="filter-section">
             <text class="filter-label">预警等级</text>
             <view class="filter-options">
-              <view 
+              <view
                 class="filter-option"
                 v-for="option in levelOptions"
                 :key="option.value"
@@ -703,10 +677,10 @@
               >
                 <text>{{ option.label }}</text>
                 <text class="option-icon">{{ currentLevel === option.value ? '✓' : '' }}</text>
+              </view>
+            </view>
           </view>
         </view>
-      </view>
-    </view>
 
         <view class="modal-footer">
           <view class="modal-btn reset" @click="resetAllFilters">重置</view>
@@ -876,30 +850,20 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
-import { Map, View } from 'ol'
-import TileLayer from 'ol/layer/Tile'
-import VectorLayer from 'ol/layer/Vector'
-import VectorSource from 'ol/source/Vector'
-import { OSM, XYZ, TileWMS, Cluster } from 'ol/source'
-import { fromLonLat, toLonLat } from 'ol/proj'
-import { Draw, Modify, Snap, Select } from 'ol/interaction'
-import { Style, Fill, Stroke, Circle, Text } from 'ol/style'
-import { GeoJSON, KML, GPX } from 'ol/format'
-import { defaults as defaultControls } from 'ol/control'
-import ImageLayer from 'ol/layer/Image'
-import Static from 'ol/source/ImageStatic'
-import { getCenter } from 'ol/extent'
-import GeometryCollection from 'ol/geom/GeometryCollection'
-import Point from 'ol/geom/Point'
-import { Circle as GeomCircle } from 'ol/geom'
-import Feature from 'ol/Feature'
-import Overlay from 'ol/Overlay'
-import { fromArrayBuffer } from 'geotiff'
+import { ref, reactive, computed, onMounted, onUnmounted, watch, defineAsyncComponent } from 'vue'
 
-// 导入组件
+// 性能优化：延迟导入OpenLayers模块，不阻塞首屏渲染
+// 这些模块会在地图初始化时动态加载
+let Map, View, TileLayer, VectorLayer, VectorSource, OSM, XYZ, TileWMS, Cluster
+let fromLonLat, toLonLat, Draw, Modify, Snap, Select
+let Style, Fill, Stroke, Circle, Text, Icon, GeoJSON, KML, GPX
+let defaultControls, ImageLayer, Static, getCenter
+let GeometryCollection, Point, GeomCircle, Feature, Overlay, fromArrayBuffer
+
+// 性能优化：同步加载关键组件
 import WebNavBar from '../../components/WebNavBar.vue'
-import FeatureStyleEditor from '../../components/FeatureStyleEditor.vue'
+// 异步加载非关键组件
+const FeatureStyleEditor = defineAsyncComponent(() => import('../../components/FeatureStyleEditor.vue'))
 
 // 引入首页的数据和服务
 import { shelters, alerts, refreshAlerts, refreshNearbyAlertsShared, refreshNearbySheltersShared, loading as sharedLoading, alertStats, getLastUpdateTimeText, setSelectedShelter, addAlert, formatAlertForDisplay } from '@/services/sharedData.js'
@@ -910,6 +874,9 @@ import geoServerService from '@/services/geoServerService.js'
 // 引入路线规划服务
 import { getRoute } from '@/services/qqmapDirections.js'
 import LineString from 'ol/geom/LineString'
+import { fromCircle } from 'ol/geom/Polygon'
+// 引入通知服务
+import notificationService from '@/services/notificationService.js'
 
 // 开发模式开关（生产环境可设为false以禁用console.log）
 const DEV_MODE = true
@@ -977,6 +944,11 @@ const locationError = ref('')
 const locationUpdateTime = ref('')
 let locationMarker = null
 
+// 通知相关数据
+const webNavBarRef = ref(null)
+const lastSafetyNotifyMap = reactive({}) // 通知冷却记录 { alertId_level_distRange: timestamp }
+const SAFETY_NOTIFY_COOLDOWN = 5 * 60 * 1000 // 5分钟冷却时间
+
 // 首页筛选相关数据
 const showFilterModal = ref(false)
 const showUpload = ref(false)
@@ -1002,6 +974,16 @@ const mapSelectMarker = ref(null) // 地图选点标记
 // 自动定位相关数据
 const autoLocationEnabled = ref(true) // 是否启用自动定位
 const isInitialLocationLoading = ref(false) // 是否正在进行初始定位
+
+// 左侧边栏折叠状态
+const sidebarCollapsed = reactive({
+  project: false,      // 项目管理
+  geoserver: true,     // GeoServer控制（默认折叠）
+  draw: false,         // 绘制工具
+  files: true,         // 文件管理（默认折叠）
+  features: false,     // 要素管理
+  import: true         // 数据导入（默认折叠）
+})
 
 // 路线规划相关数据
 const routeMode = ref('driving') // 'driving' | 'walking'
@@ -1130,13 +1112,85 @@ const drawTools = [
 
 // 初始化地图
 const initMap = async () => {
-  loading.value = true
-  loadingText.value = '初始化地图...'
+  // 初始化时不显示加载提示，避免阻塞界面
+  // loading.value = true
+  // loadingText.value = '加载地图库...'
 
   try {
+    // 性能优化：动态导入OpenLayers模块，避免阻塞首屏
+    if (!Map) {
+      const [
+        olModule,
+        olLayerModule,
+        olSourceModule,
+        olProjModule,
+        olInteractionModule,
+        olStyleModule,
+        olFormatModule,
+        olControlModule,
+        olGeomModule,
+        olFeatureModule,
+        olOverlayModule,
+        geotiffModule
+      ] = await Promise.all([
+        import('ol'),
+        import('ol/layer'),
+        import('ol/source'),
+        import('ol/proj'),
+        import('ol/interaction'),
+        import('ol/style'),
+        import('ol/format'),
+        import('ol/control'),
+        import('ol/geom'),
+        import('ol/Feature'),
+        import('ol/Overlay'),
+        import('geotiff')
+      ])
+
+      // 赋值导入的模块
+      Map = olModule.Map
+      View = olModule.View
+      TileLayer = olLayerModule.Tile
+      VectorLayer = olLayerModule.Vector
+      VectorSource = olSourceModule.Vector
+      OSM = olSourceModule.OSM
+      XYZ = olSourceModule.XYZ
+      TileWMS = olSourceModule.TileWMS
+      Cluster = olSourceModule.Cluster
+      fromLonLat = olProjModule.fromLonLat
+      toLonLat = olProjModule.toLonLat
+      Draw = olInteractionModule.Draw
+      Modify = olInteractionModule.Modify
+      Snap = olInteractionModule.Snap
+      Select = olInteractionModule.Select
+      Style = olStyleModule.Style
+      Fill = olStyleModule.Fill
+      Stroke = olStyleModule.Stroke
+      Circle = olStyleModule.Circle
+      Text = olStyleModule.Text
+      Icon = olStyleModule.Icon
+      GeoJSON = olFormatModule.GeoJSON
+      KML = olFormatModule.KML
+      GPX = olFormatModule.GPX
+      defaultControls = olControlModule.defaults
+      ImageLayer = olLayerModule.Image
+      Static = olSourceModule.ImageStatic
+      getCenter = olModule.getCenter
+      GeometryCollection = olGeomModule.GeometryCollection
+      Point = olGeomModule.Point
+      GeomCircle = olGeomModule.Circle
+      Feature = olFeatureModule.default
+      Overlay = olOverlayModule.default
+      fromArrayBuffer = geotiffModule.fromArrayBuffer
+
+      console.log('✅ OpenLayers模块加载完成')
+    }
+
+    // loadingText.value = '初始化地图...'  // 注释掉，避免显示加载提示
+
     // 创建矢量数据源
     vectorSource = new VectorSource()
-    
+
     // 创建矢量图层
     vectorLayer = new VectorLayer({
       source: vectorSource,
@@ -1306,10 +1360,13 @@ const initMap = async () => {
     setTimeout(() => {
       map.updateSize()
       console.log('✅ GIS地图初始化完成，当前图层:', currentBaseLayer.value)
-      
+
+      // 地图初始化完成，关闭加载提示
+      loading.value = false
+
       // 加载预警和避险点数据
       loadAlertMarkers()
-      
+
       // 尝试获取真实避险点数据，如果失败则使用现有数据
       setTimeout(async () => {
         try {
@@ -1319,10 +1376,12 @@ const initMap = async () => {
           console.warn('初始化时获取避险点数据失败:', error)
         }
       }, 500)
-      
+
       // 从GeoServer加载数据（如果可用）
       if (geoServerAvailable.value && syncMode.value === 'server') {
-        setTimeout(loadDataFromGeoServer, 1000)
+        setTimeout(() => {
+          loadDataFromGeoServer()
+        }, 1000)
       }
     }, 100)
 
@@ -1567,36 +1626,13 @@ const createSelectedStyle = (feature) => {
 
 // 创建预警点样式
 const createAlertStyle = (feature) => {
-  const level = feature.get('level') || 'low'
-  
-  const colorMap = {
-    'critical': '#d32f2f',
-    'high': '#f44336',
-    'medium': '#ff9800',
-    'low': '#4caf50'
-  }
-  
-  const iconMap = {
-    'critical': '🚨',
-    'high': '🚨',
-    'medium': '⚠️',
-    'low': '📢'
-  }
-  
-  const color = colorMap[level] || '#4caf50'
-  const icon = iconMap[level] || '📢'
-  
   return new Style({
-    image: new Circle({
-      radius: 12,
-      fill: new Fill({ color }),
-      stroke: new Stroke({ color: '#ffffff', width: 3 })
-    }),
-    text: new Text({
-      text: icon,
-      font: '16px sans-serif',
-      fill: new Fill({ color: '#ffffff' }),
-      offsetY: 0
+    image: new Icon({
+      src: '/static/灾害点.png',
+      scale: 0.12,
+      anchor: [0.5, 0.5],
+      anchorXUnits: 'fraction',
+      anchorYUnits: 'fraction'
     }),
     zIndex: 1000
   })
@@ -1604,20 +1640,13 @@ const createAlertStyle = (feature) => {
 
 // 创建避险点样式
 const createShelterStyle = (feature) => {
-  const status = feature.get('status') || 'available'
-  const color = status === 'available' ? '#2196F3' : '#9e9e9e'
-  
   return new Style({
-    image: new Circle({
-      radius: 10,
-      fill: new Fill({ color }),
-      stroke: new Stroke({ color: '#ffffff', width: 2 })
-    }),
-    text: new Text({
-      text: '🏢',
-      font: '14px sans-serif',
-      fill: new Fill({ color: '#ffffff' }),
-      offsetY: 0
+    image: new Icon({
+      src: '/static/避险点.png',
+      scale: 0.12,
+      anchor: [0.5, 0.5],
+      anchorXUnits: 'fraction',
+      anchorYUnits: 'fraction'
     }),
     zIndex: 900
   })
@@ -1627,57 +1656,43 @@ const createShelterStyle = (feature) => {
 const createClusteredAlertStyle = (feature) => {
   const features = feature.get('features')
   const size = features.length
-  
+
   // 如果只有一个点，使用原始样式
   if (size === 1) {
     return createAlertStyle(features[0])
   }
-  
-  // 聚合样式 - 根据数量确定颜色和大小
-  let radius = 15
+
+  // 聚合样式 - 使用图标加数字
+  let scale = 0.15
   let fontSize = '12px'
-  let color = '#ff9800' // 默认橙色
-  
+
   if (size >= 10) {
-    radius = 25
+    scale = 0.20
     fontSize = '14px'
-    color = '#d32f2f' // 红色 - 大量聚合
   } else if (size >= 5) {
-    radius = 20
+    scale = 0.18
     fontSize = '13px'
-    color = '#f44336' // 深橙色 - 中量聚合
   }
-  
-  // 检查是否有高危预警
-  const hasCritical = features.some(f => f.get('level') === 'critical')
-  const hasHigh = features.some(f => f.get('level') === 'high')
-  
-  if (hasCritical) {
-    color = '#b71c1c' // 深红色
-  } else if (hasHigh) {
-    color = '#d32f2f' // 红色
-  }
-  
+
   return new Style({
-    image: new Circle({
-      radius: radius,
-      fill: new Fill({ 
-        color: color + 'dd' // 添加透明度
-      }),
-      stroke: new Stroke({ 
-        color: '#ffffff', 
-        width: 3 
-      })
+    image: new Icon({
+      src: '/static/灾害点.png',
+      scale: scale,
+      anchor: [0.5, 0.5],
+      anchorXUnits: 'fraction',
+      anchorYUnits: 'fraction'
     }),
     text: new Text({
       text: size.toString(),
       font: `bold ${fontSize} sans-serif`,
       fill: new Fill({ color: '#ffffff' }),
       stroke: new Stroke({
-        color: 'rgba(0, 0, 0, 0.3)',
-        width: 2
+        color: '#d32f2f',
+        width: 3
       }),
-      offsetY: 0
+      offsetY: -25,
+      backgroundFill: new Fill({ color: '#d32f2f' }),
+      padding: [2, 4, 2, 4]
     }),
     zIndex: 1000
   })
@@ -1687,48 +1702,43 @@ const createClusteredAlertStyle = (feature) => {
 const createClusteredShelterStyle = (feature) => {
   const features = feature.get('features')
   const size = features.length
-  
+
   // 如果只有一个点，使用原始样式
   if (size === 1) {
     return createShelterStyle(features[0])
   }
-  
-  // 聚合样式 - 根据数量确定大小
-  let radius = 15
+
+  // 聚合样式 - 使用图标加数字
+  let scale = 0.15
   let fontSize = '12px'
-  
+
   if (size >= 10) {
-    radius = 25
+    scale = 0.20
     fontSize = '14px'
   } else if (size >= 5) {
-    radius = 20
+    scale = 0.18
     fontSize = '13px'
   }
-  
-  // 检查是否都可用
-  const allAvailable = features.every(f => f.get('status') === 'available')
-  const color = allAvailable ? '#2196F3' : '#757575'
-  
+
   return new Style({
-    image: new Circle({
-      radius: radius,
-      fill: new Fill({ 
-        color: color + 'dd' // 添加透明度
-      }),
-      stroke: new Stroke({ 
-        color: '#ffffff', 
-        width: 3 
-      })
+    image: new Icon({
+      src: '/static/避险点.png',
+      scale: scale,
+      anchor: [0.5, 0.5],
+      anchorXUnits: 'fraction',
+      anchorYUnits: 'fraction'
     }),
     text: new Text({
       text: size.toString(),
       font: `bold ${fontSize} sans-serif`,
       fill: new Fill({ color: '#ffffff' }),
       stroke: new Stroke({
-        color: 'rgba(0, 0, 0, 0.3)',
-        width: 2
+        color: '#2196F3',
+        width: 3
       }),
-      offsetY: 0
+      offsetY: -25,
+      backgroundFill: new Fill({ color: '#2196F3' }),
+      padding: [2, 4, 2, 4]
     }),
     zIndex: 900
   })
@@ -2718,19 +2728,67 @@ const loadGeoTIFFFile = async (arrayBuffer, fileName) => {
     console.log('✅ Canvas渲染完成，转换为DataURL')
     
     // 计算地理范围（GeoTIFF的bbox格式: [minX, minY, maxX, maxY]）
-    const extent = [
-      bbox[0], bbox[1], bbox[2], bbox[3]
-    ]
-    
-    // 需要转换坐标系（如果bbox是经纬度）
+    console.log('原始GeoTIFF边界框 (WGS84):', bbox)
+
+    // WGS84 转 GCJ-02 (火星坐标系) - 腾讯地图使用的坐标系
+    const wgs84ToGcj02 = (lng, lat) => {
+      const a = 6378245.0 // 长半轴
+      const ee = 0.00669342162296594323 // 偏心率平方
+
+      // 判断是否在中国境外
+      if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) {
+        return [lng, lat]
+      }
+
+      let dLat = transformLat(lng - 105.0, lat - 35.0)
+      let dLng = transformLng(lng - 105.0, lat - 35.0)
+      const radLat = lat / 180.0 * Math.PI
+      let magic = Math.sin(radLat)
+      magic = 1 - ee * magic * magic
+      const sqrtMagic = Math.sqrt(magic)
+      dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI)
+      dLng = (dLng * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI)
+      const mgLat = lat + dLat
+      const mgLng = lng + dLng
+      return [mgLng, mgLat]
+    }
+
+    const transformLat = (lng, lat) => {
+      let ret = -100.0 + 2.0 * lng + 3.0 * lat + 0.2 * lat * lat + 0.1 * lng * lat + 0.2 * Math.sqrt(Math.abs(lng))
+      ret += (20.0 * Math.sin(6.0 * lng * Math.PI) + 20.0 * Math.sin(2.0 * lng * Math.PI)) * 2.0 / 3.0
+      ret += (20.0 * Math.sin(lat * Math.PI) + 40.0 * Math.sin(lat / 3.0 * Math.PI)) * 2.0 / 3.0
+      ret += (160.0 * Math.sin(lat / 12.0 * Math.PI) + 320 * Math.sin(lat * Math.PI / 30.0)) * 2.0 / 3.0
+      return ret
+    }
+
+    const transformLng = (lng, lat) => {
+      let ret = 300.0 + lng + 2.0 * lat + 0.1 * lng * lng + 0.1 * lng * lat + 0.1 * Math.sqrt(Math.abs(lng))
+      ret += (20.0 * Math.sin(6.0 * lng * Math.PI) + 20.0 * Math.sin(2.0 * lng * Math.PI)) * 2.0 / 3.0
+      ret += (20.0 * Math.sin(lng * Math.PI) + 40.0 * Math.sin(lng / 3.0 * Math.PI)) * 2.0 / 3.0
+      ret += (150.0 * Math.sin(lng / 12.0 * Math.PI) + 300.0 * Math.sin(lng / 30.0 * Math.PI)) * 2.0 / 3.0
+      return ret
+    }
+
+    // 转换四个角点的坐标：WGS84 -> GCJ-02 -> Web Mercator
+    const [gcjMinLng, gcjMinLat] = wgs84ToGcj02(bbox[0], bbox[1])
+    const [gcjMaxLng, gcjMaxLat] = wgs84ToGcj02(bbox[2], bbox[3])
+
+    console.log('转换后的GCJ-02坐标:')
+    console.log('  左下角 (WGS84):', [bbox[0], bbox[1]], '-> (GCJ-02):', [gcjMinLng, gcjMinLat])
+    console.log('  右上角 (WGS84):', [bbox[2], bbox[3]], '-> (GCJ-02):', [gcjMaxLng, gcjMaxLat])
+
+    // 转换到Web Mercator投影 (EPSG:3857)
+    const bottomLeft = fromLonLat([gcjMinLng, gcjMinLat])
+    const topRight = fromLonLat([gcjMaxLng, gcjMaxLat])
+
     const projectedExtent = [
-      fromLonLat([bbox[0], bbox[1]])[0],
-      fromLonLat([bbox[0], bbox[1]])[1],
-      fromLonLat([bbox[2], bbox[3]])[0],
-      fromLonLat([bbox[2], bbox[3]])[1]
+      bottomLeft[0],  // minX
+      bottomLeft[1],  // minY
+      topRight[0],    // maxX
+      topRight[1]     // maxY
     ]
-    
-    console.log('影像地理范围:', projectedExtent)
+
+    console.log('最终Web Mercator范围:', projectedExtent)
     
     // 创建静态影像图层
     const imageLayer = new ImageLayer({
@@ -3403,8 +3461,8 @@ const exportAllFeatures = async () => {
     // 保存到 GeoServer
     await saveDataToServer()
   } else {
-    // 保存到本地文件
-    saveDataToLocal()
+    // 下载项目文件
+    saveAsProject()
   }
 }
 
@@ -3438,10 +3496,10 @@ const saveDataToServer = async () => {
     
     uni.showModal({
       title: '服务器同步失败',
-      content: '是否改为保存到本地文件？',
+      content: '是否改为下载到本地文件？',
       success: (res) => {
         if (res.confirm) {
-          saveDataToLocal()
+          saveAsProject()
         }
       }
     })
@@ -3449,57 +3507,49 @@ const saveDataToServer = async () => {
 }
 
 /**
- * 保存数据到本地文件
+ * 下载项目文件（核心下载逻辑）
  */
-const saveDataToLocal = () => {
-  uni.showModal({
-    title: '保存项目',
-    editable: true,
-    placeholderText: currentProjectName.value,
-    success: (res) => {
-      if (res.confirm) {
-        const projectName = res.content.trim() || currentProjectName.value
-        currentProjectName.value = projectName
-        
-        try {
-          const allFeatures = featureFiles.map(f => f.feature)
-          // 将要素转换为标准的经纬度坐标（EPSG:4326）保存
-          const geojson = new GeoJSON().writeFeatures(allFeatures, {
-            dataProjection: 'EPSG:4326',
-            featureProjection: 'EPSG:3857'
-          })
-          const dataStr = JSON.stringify(JSON.parse(geojson), null, 2)
-          
-          // 创建下载链接
-          const blob = new Blob([dataStr], { type: 'application/json' })
-          const url = URL.createObjectURL(blob)
-          
-          const a = document.createElement('a')
-          a.href = url
-          a.download = `${projectName}.geojson`
-          document.body.appendChild(a)
-          a.click()
-          document.body.removeChild(a)
-          URL.revokeObjectURL(url)
-          
-          // 标记所有文件为已保存
-          featureFiles.forEach(f => f.saved = true)
-          
-          uni.showToast({
-            title: `项目 "${projectName}" 已保存到本地`,
-            icon: 'success',
-            duration: 2000
-          })
-        } catch (error) {
-          console.error('导出项目失败:', error)
-          uni.showToast({
-            title: '保存失败',
-            icon: 'none'
-          })
-        }
-      }
-    }
-  })
+const downloadProjectFile = (projectName) => {
+  console.log('📦 开始执行下载逻辑，项目名称:', projectName)
+  console.log('要素文件数量:', featureFiles.length)
+
+  try {
+    const allFeatures = featureFiles.map(f => f.feature)
+    console.log('提取的要素数量:', allFeatures.length)
+
+    // 将要素转换为标准的经纬度坐标（EPSG:4326）保存
+    const geojson = new GeoJSON().writeFeatures(allFeatures, {
+      dataProjection: 'EPSG:4326',
+      featureProjection: 'EPSG:3857'
+    })
+    console.log('GeoJSON 转换成功，长度:', geojson.length)
+
+    const dataStr = JSON.stringify(JSON.parse(geojson), null, 2)
+    console.log('格式化 JSON 成功，长度:', dataStr.length)
+
+    // 创建下载链接
+    const blob = new Blob([dataStr], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    console.log('Blob URL 创建成功:', url)
+
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${projectName}.geojson`
+    document.body.appendChild(a)
+    console.log('下载链接元素已添加，准备触发点击')
+
+    a.click()
+    console.log('点击事件已触发')
+
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+    console.log('✅ 下载完成，清理资源成功')
+
+    return true
+  } catch (error) {
+    console.error('❌ 下载项目文件失败:', error)
+    return false
+  }
 }
 
 // 清空所有要素文件
@@ -3958,18 +4008,43 @@ const loadProjectData = (projectData, fileName) => {
   }
 }
 
-// 另存为项目
+// 下载项目（入口函数）
 const saveAsProject = () => {
+  console.log('📥 开始下载项目，当前要素数量:', featureFiles.length)
+
+  if (featureFiles.length === 0) {
+    uni.showToast({
+      title: '没有要素可下载',
+      icon: 'none'
+    })
+    return
+  }
+
   uni.showModal({
-    title: '另存为项目',
+    title: '下载项目',
     editable: true,
-    placeholderText: currentProjectName.value + '_副本',
+    placeholderText: currentProjectName.value,
     success: (res) => {
-      if (res.confirm && res.content.trim()) {
-        const originalName = currentProjectName.value
-        currentProjectName.value = res.content.trim()
-        exportAllFeatures()
-        currentProjectName.value = originalName
+      console.log('对话框结果:', res)
+
+      if (res.confirm) {
+        const projectName = (res.content && res.content.trim()) || currentProjectName.value
+        console.log('项目名称:', projectName)
+
+        if (downloadProjectFile(projectName)) {
+          uni.showToast({
+            title: `项目 "${projectName}" 已下载`,
+            icon: 'success',
+            duration: 2000
+          })
+        } else {
+          uni.showToast({
+            title: '下载失败',
+            icon: 'none'
+          })
+        }
+      } else {
+        console.log('用户取消下载')
       }
     }
   })
@@ -4012,7 +4087,9 @@ const resetAllFilters = async () => {
 
 const applyFilters = async () => {
   showFilterModal.value = false
+  console.log('🔍 应用筛选条件 - 距离:', currentRadius.value, '等级:', currentLevel.value)
   await refreshAlertsData({ force: true })
+  console.log('✅ 筛选数据已刷新')
 }
 
 const expandSearchRadius = async () => {
@@ -4033,7 +4110,7 @@ const refreshAlertsData = async (options = {}) => {
       radius: currentRadius.value,
       level: currentLevel.value,
       force,
-      useCache: true
+      useCache: !force // 当force为true时不使用缓存
     })
   } catch (error) {
     console.error('获取附近预警信息失败:', error)
@@ -4652,6 +4729,108 @@ const calculatePriority = (level) => {
 
 // ===== GPS定位功能 =====
 
+/**
+ * 安全状态检测 - 定位刷新后检查附近灾害
+ */
+const checkUserSafetyAfterLocationRefresh = async () => {
+  if (!currentLocation.value) return
+
+  try {
+    console.log('🛡️ 开始安全状态监测...')
+
+    // 强制刷新10km内预警数据（仅用于安全检测）
+    const alertResult = await refreshNearbyAlertsShared({
+      radius: 10000,
+      force: true,
+      useCache: false,
+      minInterval: 0
+    })
+    const latestAlerts = Array.isArray(alertResult?.list) ? alertResult.list : (alerts.value || [])
+
+    // 确保避险点数据已刷新（使用当前位置）
+    const shelterResult = await refreshNearbySheltersShared({
+      lat: currentLocation.value.lat,
+      lng: currentLocation.value.lng,
+      radius: 10000,
+      force: true,
+      minInterval: 0
+    })
+    const latestShelters = Array.isArray(shelterResult?.list) ? shelterResult.list : (shelters.value || [])
+
+    // 调用通知服务检查安全状态
+    const dangerList = notificationService.checkSafetyStatus(
+      currentLocation.value,
+      latestAlerts,
+      latestShelters
+    )
+
+    if (!dangerList.length) {
+      console.log('✅ 附近无危险，安全')
+
+      // 恢复用户设置的筛选范围，避免10km检测数据覆盖显示
+      await refreshAlertsData({ force: true })
+
+      // 刷新地图标记
+      await loadShelterMarkers()
+      loadAlertMarkers()
+
+      return
+    }
+
+    console.log(`⚠️ 检测到 ${dangerList.length} 个危险预警`)
+
+    const now = Date.now()
+    const popupList = []
+
+    // 遍历危险预警，添加通知并过滤冷却中的
+    dangerList.forEach(item => {
+      const alertId = item.alert._id || item.alert.id || item.alert.title
+      const key = `${alertId}_${item.dangerLevel}_${Math.round(item.distance / 100)}`
+
+      // 检查冷却时间
+      if (lastSafetyNotifyMap[key] && now - lastSafetyNotifyMap[key] < SAFETY_NOTIFY_COOLDOWN) {
+        console.log(`⏱️ 通知冷却中: ${item.alert.title}`)
+        return
+      }
+
+      // 记录通知时间
+      lastSafetyNotifyMap[key] = now
+
+      // 添加到通知历史
+      const cfg = notificationService.LEVEL_CONFIG[item.dangerLevel]
+      notificationService.addNotification({
+        type: 'safety_alert',
+        dangerLevel: item.dangerLevel,
+        title: `${cfg?.icon || '⚠️'} ${item.alert.title || '附近灾害预警'}`,
+        desc: item.alert.description || '附近存在有效灾害点，请注意避险',
+        levelText: cfg?.text || '预警',
+        distText: item.distText,
+        alert: item.alert,
+        nearestShelter: item.nearestShelter,
+        distance: item.distance
+      })
+
+      // 加入弹窗队列
+      popupList.push(item)
+    })
+
+    // 恢复用户设置的筛选范围，避免10km检测数据覆盖显示
+    await refreshAlertsData({ force: true })
+
+    // 刷新地图标记
+    await loadShelterMarkers()
+    loadAlertMarkers()
+
+    // 触发危险弹窗
+    if (popupList.length && webNavBarRef.value?.showDangerAlerts) {
+      console.log(`🚨 触发 ${popupList.length} 个危险弹窗`)
+      webNavBarRef.value.showDangerAlerts(popupList)
+    }
+  } catch (error) {
+    console.warn('⚠️ 安全状态监测失败:', error)
+  }
+}
+
 // 处理定位按钮点击
 const handleLocationClick = async () => {
   if (isLocating.value) return
@@ -4677,18 +4856,17 @@ const handleLocationClick = async () => {
       
       // 在地图上显示定位点
       showLocationOnMap()
-      
-      // 定位成功后自动获取真实的避险点数据
+
+      // 定位成功后执行安全状态监测和数据刷新
       setTimeout(async () => {
         try {
-          console.log('🔄 定位成功，自动获取附近避险点数据...')
-          await fetchRealShelterData()
-          await loadShelterMarkers()
+          console.log('🔄 定位成功，开始安全状态监测与数据刷新...')
+          await checkUserSafetyAfterLocationRefresh()
         } catch (error) {
-          console.warn('自动获取避险点数据失败:', error)
+          console.warn('安全状态监测失败:', error)
         }
       }, 1000) // 延迟1秒执行，确保地图视图已更新
-      
+
       uni.showToast({
         title: '定位成功',
         icon: 'success',
@@ -5219,7 +5397,7 @@ const addUserDrawingsWMSLayer = () => {
   try {
     // 创建 WMS 数据源 - 添加性能优化参数
     const wmsSource = new TileWMS({
-      url: 'http://localhost:8081/geoserver/wms',
+      url: '/geoserver/wms',
       params: {
         'LAYERS': 'lifeline:user_drawings',
         'TILED': true,
@@ -5325,8 +5503,9 @@ const loadDataFromGeoServer = async () => {
     loading.value = true
     loadingText.value = '加载服务器数据...'
 
+    // 优化：减少初始加载数量，避免超时
     const geojson = await geoServerService.getFeatures('user_drawings', {
-      maxFeatures: 5000
+      maxFeatures: 1000  // 从5000减少到1000，避免超时
     })
 
     console.log('📥 从GeoServer加载的数据:', geojson)
@@ -5405,13 +5584,22 @@ const loadDataFromGeoServer = async () => {
   } catch (error) {
     loading.value = false
     console.error('❌ 加载 GeoServer 数据失败:', error)
-    
+
     // 降级到本地模式
     syncMode.value = 'local'
-    
+
+    // 提供更详细的错误信息
+    let errorMsg = '加载失败，已切换到本地模式'
+    if (error.message.includes('超时')) {
+      errorMsg = 'GeoServer响应超时，已切换到本地模式'
+    } else if (error.message.includes('网络')) {
+      errorMsg = '网络连接失败，已切换到本地模式'
+    }
+
     uni.showToast({
-      title: '服务器数据加载失败，使用本地模式',
-      icon: 'none'
+      title: errorMsg,
+      icon: 'none',
+      duration: 3000
     })
   }
 }
@@ -5425,12 +5613,13 @@ const saveToGeoServer = async (features = null) => {
   let updateCount = 0
   let deleteCount = 0
   let errorCount = 0
+  let readOnlyError = false
 
   try {
     // 1. 同步删除操作
     if (deletedFeatures.length > 0) {
       console.log(`🗑️ 同步删除 ${deletedFeatures.length} 个要素...`)
-      
+
       // 过滤掉没有有效ID的要素
       const validDeletes = deletedFeatures.filter(d => {
         if (!d.id || d.id === 'undefined' || d.id.startsWith('feature_')) {
@@ -5439,9 +5628,9 @@ const saveToGeoServer = async (features = null) => {
         }
         return true
       })
-      
+
       console.log(`🔍 有效删除请求: ${validDeletes.length}/${deletedFeatures.length}`)
-      
+
       for (const deleted of validDeletes) {
         try {
           console.log(`🗑️ 删除要素: ${deleted.name} (ID: ${deleted.id})`)
@@ -5450,6 +5639,13 @@ const saveToGeoServer = async (features = null) => {
           console.log(`✅ 删除成功: ${deleted.name}`)
         } catch (error) {
           console.error(`❌ 删除要素失败 ${deleted.name}:`, error)
+
+          // 检查是否是只读错误
+          if (error.message && error.message.includes('READ_ONLY')) {
+            readOnlyError = true
+            console.error('⚠️ GeoServer 图层为只读状态，无法执行删除操作')
+          }
+
           errorCount++
         }
       }
@@ -5466,7 +5662,16 @@ const saveToGeoServer = async (features = null) => {
       for (const fileItem of unsavedFiles) {
         try {
           const feature = fileItem.feature
-          
+          let geometry = feature.getGeometry()
+
+          // 如果是Circle类型，先转换为Polygon
+          if (geometry.getType() === 'Circle') {
+            console.log('🔄 将Circle转换为Polygon')
+            const polygon = fromCircle(geometry)
+            geometry = polygon
+            feature.setGeometry(polygon)
+          }
+
           // 转换为 GeoJSON
           const geojson = JSON.parse(format.writeFeature(feature, {
             featureProjection: 'EPSG:3857',
@@ -5520,12 +5725,19 @@ const saveToGeoServer = async (features = null) => {
             
             insertCount++
           }
-          
+
           // 标记为已保存
           fileItem.saved = true
-          
+
         } catch (error) {
           console.error(`❌ 保存要素失败 ${fileItem.name}:`, error)
+
+          // 检查是否是只读错误
+          if (error.message && error.message.includes('READ_ONLY')) {
+            readOnlyError = true
+            console.error('⚠️ GeoServer 图层为只读状态，无法执行新增/更新操作')
+          }
+
           errorCount++
         }
       }
@@ -5537,10 +5749,32 @@ const saveToGeoServer = async (features = null) => {
     if (updateCount > 0) messages.push(`更新 ${updateCount} 个`)
     if (deleteCount > 0) messages.push(`删除 ${deleteCount} 个`)
     if (errorCount > 0) messages.push(`失败 ${errorCount} 个`)
-    
-    const resultMessage = messages.length > 0 
-      ? `同步完成：${messages.join('，')}` 
+
+    const resultMessage = messages.length > 0
+      ? `同步完成：${messages.join('，')}`
       : '没有需要同步的数据'
+
+    // 如果有只读错误，给出特殊提示
+    if (readOnlyError) {
+      uni.showModal({
+        title: '图层只读提示',
+        content: 'GeoServer 图层 "user_drawings" 为只读状态，无法修改。\n\n解决方法：\n1. 在 GeoServer 管理界面中，找到该图层设置\n2. 确保数据存储（Data Store）不是只读的\n3. 检查图层的事务（Transaction）功能是否启用\n4. 或切换到本地模式进行保存',
+        showCancel: true,
+        cancelText: '切换到本地',
+        confirmText: '知道了',
+        success: (res) => {
+          if (res.cancel) {
+            // 切换到本地模式
+            syncMode.value = 'local'
+            uni.showToast({
+              title: '已切换到本地模式',
+              icon: 'success'
+            })
+          }
+        }
+      })
+      return
+    }
 
     uni.showToast({
       title: resultMessage,
@@ -5691,17 +5925,22 @@ const manualLocation = async () => {
 onMounted(() => {
   // 恢复自动定位设置
   loadAutoLocationSetting()
-  
+
   // 设置错误处理
   setupErrorHandlers()
-  
+
   setTimeout(() => {
     try {
       initMap()
       refreshAlertsData({ force: true }) // 初始化预警数据
-      
-      // 注意：不再自动触发定位，改为手动触发
-      console.log('🎯 地图初始化完成，如需定位请手动触发')
+
+      // 如果启用了自动定位，则触发初始定位
+      if (autoLocationEnabled.value) {
+        console.log('🎯 自动定位已启用，开始初始定位...')
+        setTimeout(performInitialLocation, 800)
+      } else {
+        console.log('🎯 地图初始化完成，自动定位未启用')
+      }
     } catch (error) {
       console.error('❌ 初始化失败:', error)
       loading.value = false
@@ -5833,13 +6072,59 @@ onUnmounted(() => {
 
 /* ===== 左侧边栏样式 ===== */
 
+/* 信息卡片 - 紧凑模式 */
+.info-card.compact {
+  margin-bottom: 0;
+  border-bottom: 1px solid #f0f0f0;
+  border-radius: 0;
+}
+
+.info-card.compact .card-header {
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+.info-card.compact .card-header:hover {
+  background: rgba(102, 126, 234, 0.05);
+}
+
+.info-card.compact .card-content {
+  padding: 0 14px 12px 14px;
+}
+
+/* 折叠图标 */
+.collapse-icon {
+  font-size: 12px;
+  color: #999;
+  transition: transform 0.2s ease;
+  margin-left: auto;
+}
+
+.collapse-icon.small {
+  font-size: 10px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.collapse-icon.small:hover {
+  color: #667eea;
+}
+
 /* 项目管理样式 */
 .project-info {
   margin-bottom: 16px;
 }
 
+.project-info.compact {
+  margin-bottom: 10px;
+}
+
 .project-name-input {
   width: 100%;
+  height: 44px;
+  line-height: 22px;
   padding: 10px 12px;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
@@ -5848,6 +6133,7 @@ onUnmounted(() => {
   background: white;
   transition: all 0.2s ease;
   margin-bottom: 8px;
+  box-sizing: border-box;
 }
 
 .project-name-input:focus {
@@ -5886,20 +6172,29 @@ onUnmounted(() => {
 
 /* GeoServer 同步模式指示器样式 */
 .sync-mode-indicator {
-  padding: 8px 14px;
-  border-bottom: 1px solid #f0f0f0;
+  padding: 8px 0;
+  margin-top: 8px;
+}
+
+.sync-mode-indicator.compact {
+  padding: 6px 0;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .sync-mode-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 6px 10px;
   border-radius: 6px;
   background: rgba(102, 126, 234, 0.05);
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
+  flex: 1;
 }
 
 .sync-mode-item:hover {
@@ -5907,12 +6202,12 @@ onUnmounted(() => {
 }
 
 .sync-icon {
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .sync-text {
   flex: 1;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: #333;
 }
@@ -5945,8 +6240,14 @@ onUnmounted(() => {
 
 /* GeoServer 图层控制样式 */
 .geoserver-controls {
-  padding: 8px 14px;
-  border-bottom: 1px solid #f0f0f0;
+  padding: 8px 0;
+  border-top: 1px solid #f5f5f5;
+  margin-top: 6px;
+}
+
+.geoserver-controls.compact {
+  padding: 6px 0;
+  margin-top: 4px;
 }
 
 .control-header {
@@ -5969,13 +6270,20 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 8px;
+  padding: 4px 6px;
+}
+
+.layer-item.compact {
+  padding: 3px 4px;
 }
 
 .layer-name {
-  font-size: 12px;
+  font-size: 11px;
   color: #555;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .layer-buttons {
@@ -5984,8 +6292,8 @@ onUnmounted(() => {
 }
 
 .layer-btn {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6007,28 +6315,33 @@ onUnmounted(() => {
 }
 
 .layer-btn .btn-icon {
-  font-size: 12px;
+  font-size: 11px;
 }
 
 /* 项目工具栏 - 单行布局 */
 .project-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 0;
+  gap: 6px;
+  padding: 8px 0;
   flex-wrap: wrap;
+}
+
+.project-toolbar.compact {
+  padding: 6px 0;
+  gap: 4px;
 }
 
 .toolbar-btn {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: white;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
@@ -6037,7 +6350,7 @@ onUnmounted(() => {
 .toolbar-btn:hover {
   background: rgba(102, 126, 234, 0.1);
   border-color: #667eea;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .toolbar-btn.active {
@@ -6051,13 +6364,13 @@ onUnmounted(() => {
 }
 
 .toolbar-btn .btn-icon {
-  font-size: 18px;
+  font-size: 16px;
   transition: color 0.2s ease;
 }
 
 /* Tooltip样式 */
 .toolbar-btn::after {
-  content: attr(data-tooltip);
+  content: attr(title);
   position: absolute;
   bottom: -32px;
   left: 50%;
@@ -6072,6 +6385,7 @@ onUnmounted(() => {
   visibility: hidden;
   transition: all 0.2s ease;
   z-index: 1000;
+  pointer-events: none;
 }
 
 .toolbar-btn:hover::after {
@@ -6092,21 +6406,28 @@ onUnmounted(() => {
 .draw-tools-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 0;
-  margin-bottom: 16px;
+  gap: 6px;
+  padding: 8px 0;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.draw-tools-toolbar.compact {
+  padding: 6px 0;
+  gap: 4px;
+  margin-bottom: 8px;
 }
 
 .draw-tool-btn {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: white;
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
@@ -6115,7 +6436,7 @@ onUnmounted(() => {
 .draw-tool-btn:hover {
   background: rgba(0, 122, 255, 0.1);
   border-color: #007AFF;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .draw-tool-btn.active {
@@ -6129,13 +6450,18 @@ onUnmounted(() => {
 }
 
 .draw-tool-btn .tool-icon {
-  font-size: 18px;
+  font-size: 16px;
+  transition: color 0.2s ease;
+}
+
+.draw-tool-btn .tool-icon {
+  font-size: 16px;
   transition: color 0.2s ease;
 }
 
 /* 绘制工具Tooltip样式 */
 .draw-tool-btn::after {
-  content: attr(data-tooltip);
+  content: attr(title);
   position: absolute;
   bottom: -32px;
   left: 50%;
@@ -6146,14 +6472,15 @@ onUnmounted(() => {
   border-radius: 4px;
   font-size: 11px;
   white-space: nowrap;
-    opacity: 0;
+  opacity: 0;
   visibility: hidden;
   transition: all 0.2s ease;
   z-index: 1000;
-  }
+  pointer-events: none;
+}
 
 .draw-tool-btn:hover::after {
-    opacity: 1;
+  opacity: 1;
   visibility: visible;
   bottom: -28px;
 }
@@ -6161,29 +6488,34 @@ onUnmounted(() => {
 /* 绘制选项 */
 .draw-options {
   border-top: 1px solid #f0f0f0;
-  padding-top: 12px;
+  padding-top: 8px;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+}
+
+.draw-options.compact {
+  padding-top: 6px;
+  gap: 4px;
 }
 
 .draw-option {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 12px;
+  padding: 6px 10px;
   background: #f8f9fa;
   border-radius: 6px;
+  flex: 1;
 }
 
 .option-label {
-  font-size: 12px;
+  font-size: 11px;
   color: #666;
 }
 
 .option-btn {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6216,14 +6548,14 @@ onUnmounted(() => {
 
 .file-action-btn {
   position: relative;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8f9fa;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -6234,7 +6566,7 @@ onUnmounted(() => {
 }
 
 .file-action-btn::after {
-  content: attr(data-tooltip);
+  content: attr(title);
   position: absolute;
   bottom: -28px;
   left: 50%;
@@ -6249,6 +6581,7 @@ onUnmounted(() => {
   visibility: hidden;
   transition: all 0.2s ease;
   z-index: 1000;
+  pointer-events: none;
 }
 
 .file-action-btn:hover::after {
@@ -6257,12 +6590,16 @@ onUnmounted(() => {
 }
 
 .action-icon {
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .loaded-files-list {
   max-height: 200px;
   overflow-y: auto;
+}
+
+.loaded-files-list.compact {
+  max-height: 180px;
 }
 
 .loaded-file-item {
@@ -6276,6 +6613,11 @@ onUnmounted(() => {
   transition: all 0.2s ease;
 }
 
+.loaded-file-item.compact {
+  padding: 6px 8px;
+  margin-bottom: 4px;
+}
+
 .loaded-file-item:hover {
   background: rgba(102, 126, 234, 0.05);
 }
@@ -6285,10 +6627,12 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 
 .file-icon {
   font-size: 16px;
+  flex-shrink: 0;
 }
 
 .file-details {
@@ -6346,17 +6690,249 @@ onUnmounted(() => {
 /* 批量操作 */
 .batch-actions {
   display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.batch-actions.compact {
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 12px;
+  border: 1px solid transparent;
+}
+
+.action-btn.compact {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+.action-btn .btn-icon {
+  font-size: 14px;
+}
+
+.action-btn.compact .btn-icon {
+  font-size: 12px;
+}
+
+.action-btn .btn-text {
+  font-weight: 500;
 }
 
 .batch-export-btn {
   background: #17a2b8;
+  color: white;
   flex: 1;
 }
 
 .batch-export-btn:hover {
   background: #138496;
+}
+
+.clear-all-btn {
+  background: #dc3545;
+  color: white;
+  flex: 1;
+}
+
+.clear-all-btn.compact {
+  flex: 0 0 auto;
+}
+
+.clear-all-btn:hover {
+  background: #c82333;
+}
+
+.sync-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.3);
+  padding: 1px 5px;
+  border-radius: 10px;
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+/* 同步状态提示 */
+.sync-status-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(23, 162, 184, 0.1);
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.sync-status-tip.compact {
+  padding: 4px 8px;
+  margin-bottom: 6px;
+}
+
+.sync-status-tip .status-icon {
+  font-size: 12px;
+}
+
+.sync-status-tip .status-text {
+  font-size: 11px;
+  color: #17a2b8;
+  flex: 1;
+}
+
+/* 要素文件列表 */
+.feature-file-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.feature-file-list.compact {
+  max-height: 250px;
+}
+
+.feature-file-list .file-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  transition: all 0.2s ease;
+}
+
+.feature-file-list .file-item.compact {
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  gap: 6px;
+}
+
+.feature-file-list .file-item:hover {
+  background: rgba(102, 126, 234, 0.05);
+}
+
+.feature-file-list .file-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.feature-file-list .file-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.feature-file-list .file-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 2px;
+}
+
+.feature-file-list .file-meta {
+  display: flex;
+  gap: 6px;
+  font-size: 10px;
+  color: #666;
+}
+
+.feature-file-list .file-type {
+  color: #007AFF;
+}
+
+.feature-file-list .file-coords {
+  color: #666;
+}
+
+.feature-file-list .file-status {
+  font-size: 10px;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.feature-file-list .file-status.saved {
+  color: #28a745;
+  font-weight: 600;
+}
+
+.feature-file-list .file-actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.feature-file-list .file-control {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.feature-file-list .file-control:hover {
+  background: #667eea;
+  border-color: #667eea;
+}
+
+.feature-file-list .file-control:hover .control-icon {
+  color: white;
+}
+
+.feature-file-list .file-control.delete-control:hover {
+  background: #dc3545;
+  border-color: #dc3545;
+}
+
+.feature-file-list .control-icon {
+  font-size: 10px;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.empty-state.compact {
+  padding: 16px 12px;
+}
+
+.empty-state .empty-icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
+
+.empty-state .empty-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.empty-state .empty-desc {
+  font-size: 11px;
+  color: #999;
+  line-height: 1.5;
 }
 
 /* 数据导入样式 */
@@ -6378,26 +6954,30 @@ onUnmounted(() => {
   transition: all 0.2s ease;
 }
 
+.import-btn.compact {
+  padding: 12px;
+}
+
 .import-btn:hover {
   background: rgba(102, 126, 234, 0.1);
   border-color: #667eea;
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .import-icon {
-  font-size: 24px;
-  margin-bottom: 8px;
+  font-size: 20px;
+  margin-bottom: 6px;
 }
 
 .import-text {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #333;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .import-desc {
-  font-size: 11px;
+  font-size: 10px;
   color: #666;
   text-align: center;
 }
@@ -6737,23 +7317,23 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
+  padding: 8px 0;
   border-bottom: 1px solid #f5f5f5;
 }
 
 .location-item:last-child {
   border-bottom: none;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .location-label {
-  font-size: 13px;
+  font-size: 12px;
   color: #666;
   font-weight: 500;
 }
 
 .location-value {
-  font-size: 13px;
+  font-size: 12px;
   color: #333;
   font-weight: 600;
   font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
@@ -6814,7 +7394,7 @@ onUnmounted(() => {
 .location-actions {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .location-btn {
@@ -6823,7 +7403,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -7184,6 +7764,7 @@ onUnmounted(() => {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   flex-shrink: 0;
   overflow: hidden;
+  margin-bottom: 12px;
 }
 
 .card-header {
@@ -7194,24 +7775,33 @@ onUnmounted(() => {
   border-bottom: 1px solid #f0f0f0;
 }
 
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
 .card-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: #333;
 }
 
 .card-count {
-  font-size: 12px;
+  font-size: 11px;
   color: #666;
   background: rgba(102, 126, 234, 0.1);
-  padding: 4px 10px;
-  border-radius: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .clear-loaded-btn {
@@ -7759,30 +8349,47 @@ onUnmounted(() => {
   word-break: break-all;
 }
 
-/* 加载遮罩 */
-.loading-overlay {
+/* 左下角 Toast 加载提示 */
+.toast-loading {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(4px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  bottom: 20px;
+  left: 20px;
   z-index: 9999;
+  pointer-events: none;
 }
 
-.loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 4px solid #e0e0e0;
-  border-top: 4px solid #667eea;
+.toast-loading-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 50px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  animation: slideInLeft 0.3s ease-out;
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.toast-loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid white;
   border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 16px;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
 }
 
 @keyframes spin {
@@ -7790,10 +8397,24 @@ onUnmounted(() => {
   100% { transform: rotate(360deg); }
 }
 
-.loading-text {
-  color: #666;
-  font-size: 16px;
+.toast-loading-text {
+  color: white;
+  font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 移除旧的全屏加载遮罩样式（已废弃） */
+.loading-overlay {
+  display: none;
+}
+
+.loading-spinner {
+  display: none;
+}
+
+.loading-text {
+  display: none;
 }
 
 /* ===== 首页预警系统样式 ===== */
@@ -8074,12 +8695,15 @@ onUnmounted(() => {
 
 .form-input {
   width: 100%;
+  height: 46px;
+  line-height: 20px;
   padding: 12px 16px;
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   font-size: 14px;
   background: #f8f9fa;
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .form-input:focus {
@@ -8094,10 +8718,12 @@ onUnmounted(() => {
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   font-size: 14px;
+  line-height: 20px;
   background: #f8f9fa;
   min-height: 100px;
   resize: vertical;
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .form-textarea:focus {

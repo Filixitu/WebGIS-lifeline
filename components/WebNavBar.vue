@@ -3,7 +3,13 @@
 		<view class="navbar-container">
 			<!-- Logo和品牌 -->
 			<view class="navbar-brand" @click="navigateToHome">
-				<image src="../static/生命线logo.png" class="brand-logo" mode="aspectFit"></image>
+				<image
+					src="../static/生命线logo.png"
+					class="brand-logo"
+					mode="aspectFit"
+					lazy-load="true"
+					@load="onLogoLoad"
+				></image>
 				<view class="brand-text">
 					<text class="brand-title">生命线</text>
 					<text class="brand-subtitle">应急避险服务平台</text>
@@ -12,12 +18,13 @@
 
 			<!-- 主导航菜单 -->
 			<view class="navbar-menu">
-				<view 
-					class="menu-item" 
-					v-for="(item, index) in menuList" 
-					:key="index"
+				<view
+					class="menu-item"
+					v-for="item in menuList"
+					:key="item.path"
 					:class="{ active: currentPath === item.path }"
 					@click="navigateTo(item.path, item.type)"
+					v-memo="[currentPath, item.path]"
 				>
 					<text class="menu-icon">{{ item.icon }}</text>
 					<text class="menu-text">{{ item.text }}</text>
@@ -26,6 +33,11 @@
 
 			<!-- 右侧操作区 -->
 			<view class="navbar-actions">
+				<!-- 消息通知铃铛 -->
+				<NotificationBell
+					ref="notificationBellRef"
+					@navigate-to-shelter="handleNavToShelter"
+				/>
 				<!-- 用户信息 -->
 				<view class="user-info" @click="navigateToProfile">
 					<text class="user-icon">👤</text>
@@ -37,8 +49,40 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, defineAsyncComponent } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+
+// 异步加载NotificationBell，不阻塞首屏渲染
+const NotificationBell = defineAsyncComponent(() =>
+	import('./NotificationBell.vue')
+)
+
+const notificationBellRef = ref(null)
+
+// 暴露给外部（gis.vue 等页面）触发通知弹窗
+const showDangerAlerts = (alertList) => {
+	if (notificationBellRef.value) {
+		notificationBellRef.value.showDangerAlerts(alertList)
+	}
+}
+
+// 处理导航至避险点（通知组件发出的事件）
+const handleNavToShelter = (shelter) => {
+	if (!shelter) return
+	// 存储选中避险点，智能地图页面会读取
+	try {
+		uni.setStorageSync('nav_target_shelter', shelter)
+	} catch (e) {}
+	// 跳转到智能地图页面（该页面已有路线规划功能）
+	uni.switchTab({
+		url: '/pages/map/map',
+		fail: () => {
+			uni.navigateTo({ url: '/pages/map/map' })
+		}
+	})
+}
+
+defineExpose({ showDangerAlerts, notificationBellRef })
 
 const menuList = ref([
 	{
@@ -76,27 +120,35 @@ const menuList = ref([
 const currentPath = ref('/pages/index/index')
 const userName = ref('')
 
+// 防抖处理，避免频繁导航
+let navigateTimer = null
 const navigateTo = (path, type) => {
 	if (currentPath.value === path) return
-	
-	if (type === 'switchTab') {
-		uni.switchTab({
-			url: path,
-			success: () => {
-				currentPath.value = path
-			},
-			fail: () => {
-				uni.showToast({ title: '页面切换失败', icon: 'none' })
-			}
-		})
-	} else {
-		uni.navigateTo({
-			url: path,
-			fail: () => {
-				uni.showToast({ title: '页面跳转失败', icon: 'none' })
-			}
-		})
-	}
+
+	// 清除之前的定时器
+	if (navigateTimer) clearTimeout(navigateTimer)
+
+	// 防抖延迟300ms
+	navigateTimer = setTimeout(() => {
+		if (type === 'switchTab') {
+			uni.switchTab({
+				url: path,
+				success: () => {
+					currentPath.value = path
+				},
+				fail: () => {
+					uni.showToast({ title: '页面切换失败', icon: 'none' })
+				}
+			})
+		} else {
+			uni.navigateTo({
+				url: path,
+				fail: () => {
+					uni.showToast({ title: '页面跳转失败', icon: 'none' })
+				}
+			})
+		}
+	}, 300)
 }
 
 const navigateToHome = () => {
@@ -108,10 +160,15 @@ const navigateToProfile = () => {
 }
 
 const getCurrentPage = () => {
-	const pages = getCurrentPages()
-	if (pages.length > 0) {
-		const currentPage = pages[pages.length - 1]
-		return '/' + currentPage.route
+	// getCurrentPages 是 uni-app 全局函数
+	try {
+		const pages = globalThis.getCurrentPages?.() || []
+		if (pages.length > 0) {
+			const currentPage = pages[pages.length - 1]
+			return '/' + currentPage.route
+		}
+	} catch (e) {
+		console.log('获取当前页面失败', e)
 	}
 	return '/pages/index/index'
 }
@@ -194,6 +251,11 @@ onShow(() => {
 	font-weight: 700;
 	color: #1f2d3d;
 	line-height: 1.2;
+	font-display: swap;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	will-change: transform;
 }
 
 .brand-subtitle {
@@ -222,6 +284,7 @@ onShow(() => {
 	cursor: pointer;
 	transition: all 0.3s ease;
 	background: transparent;
+	will-change: transform, background-color;
 }
 
 .menu-item:hover {
@@ -260,6 +323,7 @@ onShow(() => {
 	border-radius: 25px;
 	cursor: pointer;
 	transition: all 0.3s ease;
+	will-change: transform, background-color;
 }
 
 .user-info:hover {

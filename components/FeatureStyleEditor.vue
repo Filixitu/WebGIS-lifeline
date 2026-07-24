@@ -546,22 +546,30 @@
     letter-spacing: 0.3px;
   }
   
-  /* 名称输入 - 紧凑设计 */
+  /* 名称输入 - 规范设计 */
   .name-input {
     width: 100%;
-    padding: 9px 12px;
+    height: 40px;
+    padding: 10px 12px;
     border: 1px solid #dadce0;
     border-radius: 4px;
     font-size: 13px;
+    line-height: 1.5;
     transition: all 0.2s;
     background: #ffffff;
     color: #202124;
+    box-sizing: border-box;
+    display: block;
   }
-  
+
   .name-input:focus {
     border-color: #1a73e8;
     outline: none;
     box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+  }
+
+  .name-input::placeholder {
+    color: #9aa0a6;
   }
   
   /* 控制项 - 紧凑布局 */

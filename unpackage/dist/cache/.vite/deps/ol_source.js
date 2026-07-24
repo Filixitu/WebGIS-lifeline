@@ -9,103 +9,77 @@ import {
   photometricInterpretations
 } from "./chunk-OCL2BDPO.js";
 import {
-  QuickLRU,
-  getFloat16,
-  require_fs,
-  require_http,
-  require_https,
-  require_url
-} from "./chunk-JDPMKZW6.js";
+  Versions
+} from "./chunk-T5ADC4WY.js";
+import "./chunk-2L2V4IIN.js";
 import {
   DataTile_default,
+  ERROR_THRESHOLD,
+  Image_default as Image_default2,
   LRUCache_default,
   Tile_default as Tile_default2,
   Tile_default2 as Tile_default3,
+  Triangulation_default,
   asArrayLike,
   asImageLike,
+  calculateSourceExtentResolution,
+  calculateSourceResolution,
   createOrUpdate as createOrUpdate3,
+  fromResolutionLike,
   getKeyZXY,
   hash,
   hashZXY,
+  orthographic,
+  render,
+  scale as scale3,
   toArray,
+  translate,
+  translation,
   withinExtentAndZ
-} from "./chunk-KS4RA4SJ.js";
-import "./chunk-2L2V4IIN.js";
+} from "./chunk-3MC3GNQA.js";
 import {
-  Versions
-} from "./chunk-T5ADC4WY.js";
-import {
-  Image_default as Image_default2
-} from "./chunk-K2MG6AJT.js";
-import {
-  DECIMALS,
-  ImageStatic_default,
-  Image_default,
-  createLoader,
-  defaultImageLoadFunction,
-  getRequestExtent
-} from "./chunk-SEZIWALE.js";
-import {
-  ERROR_THRESHOLD,
-  Triangulation_default,
-  calculateSourceExtentResolution,
-  calculateSourceResolution
-} from "./chunk-GQ773P22.js";
-import {
-  ImageCanvas_default,
   VectorRenderTile_default,
   VectorTile_default
-} from "./chunk-SSXQV6OM.js";
+} from "./chunk-UEWOWPPF.js";
 import {
+  TileQueue_default
+} from "./chunk-MDV3FJYG.js";
+import {
+  ImageCanvas_default,
   ImageTile_default,
   TileRange_default,
   Tile_default,
   createOrUpdate as createOrUpdate2
-} from "./chunk-P2SBFCYH.js";
-import {
-  TileQueue_default
-} from "./chunk-B3W53XD4.js";
+} from "./chunk-DXMD4PX4.js";
 import {
   TileState_default
 } from "./chunk-MX2U7MUH.js";
-import "./chunk-EFPBALNS.js";
+import {
+  Source_default,
+  Vector_default,
+  loadFeaturesXhr
+} from "./chunk-3T6MMKGG.js";
+import "./chunk-F42OYVFW.js";
 import {
   DEFAULT_MAX_ZOOM,
   DEFAULT_TILE_SIZE,
   ViewHint_default
-} from "./chunk-LT35ROXA.js";
-import {
-  Vector_default,
-  loadFeaturesXhr
-} from "./chunk-VZULBBKW.js";
-import "./chunk-Z64U3JE3.js";
+} from "./chunk-KLSBMM3I.js";
+import "./chunk-ULFVTWDS.js";
 import {
   Feature_default
-} from "./chunk-NPVSC2HB.js";
-import "./chunk-K55HVMQ7.js";
-import {
-  Source_default
-} from "./chunk-HA2DPYOA.js";
-import "./chunk-57TESBAR.js";
-import "./chunk-5ECCOVHV.js";
-import "./chunk-SOCNME4P.js";
-import "./chunk-E5P42WMA.js";
-import "./chunk-OXGNU73N.js";
+} from "./chunk-BUJSA5J6.js";
 import {
   Point_default
-} from "./chunk-XLJYYK4M.js";
-import "./chunk-ANDYV54B.js";
-import {
-  intersectsLinearRing
-} from "./chunk-7FGBCL3F.js";
-import "./chunk-5DFE4PTQ.js";
-import "./chunk-4BBB6KSH.js";
+} from "./chunk-ZDC7JTS4.js";
+import "./chunk-UK32O4UA.js";
 import {
   apply,
   create,
+  intersectsLinearRing,
   makeInverse,
   multiply
-} from "./chunk-QMTCGUC5.js";
+} from "./chunk-HIGQWTPU.js";
 import {
   METERS_PER_UNIT,
   Projection_default,
@@ -122,7 +96,7 @@ import {
   toUserCoordinate,
   toUserExtent,
   transform
-} from "./chunk-22D7BK7I.js";
+} from "./chunk-YCV3G3Q2.js";
 import {
   applyTransform,
   buffer,
@@ -144,22 +118,36 @@ import {
   getTopRight,
   getWidth,
   intersects,
+  isEmpty,
   scaleFromCenter,
   wrapAndSliceX
-} from "./chunk-G2TQJXBQ.js";
+} from "./chunk-57P76P6V.js";
 import {
+  QuickLRU,
+  getFloat16,
+  require_fs,
+  require_http,
+  require_https,
+  require_url
+} from "./chunk-JDPMKZW6.js";
+import {
+  ImageState_default,
+  Image_default,
+  decode,
   scale as scale2,
   toSize
-} from "./chunk-WN2HSHO6.js";
-import "./chunk-WX7ILFO4.js";
-import {
-  decode
-} from "./chunk-A46DRXQB.js";
-import "./chunk-NJRGUWAK.js";
+} from "./chunk-WNOKL37F.js";
 import {
   WORKER_OFFSCREEN_CANVAS,
   createCanvasContext2D
-} from "./chunk-S2LFMCUN.js";
+} from "./chunk-JIATQ7KL.js";
+import {
+  ceil,
+  clamp,
+  floor,
+  modulo,
+  round
+} from "./chunk-DHL7P5N3.js";
 import {
   assert
 } from "./chunk-BY273GGZ.js";
@@ -175,16 +163,9 @@ import {
   listenOnce,
   toPromise,
   unlistenByKey
-} from "./chunk-V5ZNJXTQ.js";
+} from "./chunk-HB4TZGKU.js";
 import {
-  ceil,
-  clamp,
-  floor,
-  modulo,
-  round
-} from "./chunk-DHL7P5N3.js";
-import {
-  isEmpty
+  isEmpty as isEmpty2
 } from "./chunk-H7AHZUA2.js";
 import {
   __commonJS,
@@ -352,7 +333,7 @@ var require_find_tags_by_name = __commonJS({
 
 // E:/Code/WebGIScode/Web-lifeline/node_modules/ol/tilegrid/TileGrid.js
 var tmpTileCoord = [0, 0, 0];
-var DECIMALS2 = 5;
+var DECIMALS = 5;
 var TileGrid = class {
   /**
    * @param {Options} options Tile grid options.
@@ -703,11 +684,11 @@ var TileGrid = class {
     let tileCoordX = scale4 * (x - origin[0]) / resolution / tileSize[0];
     let tileCoordY = scale4 * (origin[1] - y) / resolution / tileSize[1];
     if (reverseIntersectionPolicy) {
-      tileCoordX = ceil(tileCoordX, DECIMALS2) - 1;
-      tileCoordY = ceil(tileCoordY, DECIMALS2) - 1;
+      tileCoordX = ceil(tileCoordX, DECIMALS) - 1;
+      tileCoordY = ceil(tileCoordY, DECIMALS) - 1;
     } else {
-      tileCoordX = floor(tileCoordX, DECIMALS2);
-      tileCoordY = floor(tileCoordY, DECIMALS2);
+      tileCoordX = floor(tileCoordX, DECIMALS);
+      tileCoordY = floor(tileCoordY, DECIMALS);
     }
     return createOrUpdate3(z, tileCoordX, tileCoordY, opt_tileCoord);
   }
@@ -733,11 +714,11 @@ var TileGrid = class {
     let tileCoordX = (x - origin[0]) / resolution / tileSize[0];
     let tileCoordY = (origin[1] - y) / resolution / tileSize[1];
     if (reverseIntersectionPolicy) {
-      tileCoordX = ceil(tileCoordX, DECIMALS2) - 1;
-      tileCoordY = ceil(tileCoordY, DECIMALS2) - 1;
+      tileCoordX = ceil(tileCoordX, DECIMALS) - 1;
+      tileCoordY = ceil(tileCoordY, DECIMALS) - 1;
     } else {
-      tileCoordX = floor(tileCoordX, DECIMALS2);
-      tileCoordY = floor(tileCoordY, DECIMALS2);
+      tileCoordX = floor(tileCoordX, DECIMALS);
+      tileCoordY = floor(tileCoordY, DECIMALS);
     }
     return createOrUpdate3(z, tileCoordX, tileCoordY, opt_tileCoord);
   }
@@ -1540,11 +1521,11 @@ var TileImage = class extends UrlTile_default {
    * @param {boolean} render Render the edges.
    * @api
    */
-  setRenderReprojectionEdges(render2) {
-    if (this.renderReprojectionEdges_ == render2) {
+  setRenderReprojectionEdges(render3) {
+    if (this.renderReprojectionEdges_ == render3) {
       return;
     }
-    this.renderReprojectionEdges_ = render2;
+    this.renderReprojectionEdges_ = render3;
     this.changed();
   }
   /**
@@ -2120,112 +2101,6 @@ var Cluster = class extends Vector_default {
 };
 var Cluster_default = Cluster;
 
-// E:/Code/WebGIScode/Web-lifeline/node_modules/ol/vec/mat4.js
-function create2() {
-  return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-}
-function orthographic(left, right, bottom, top, near, far, out) {
-  out = out ?? create2();
-  const lr = 1 / (left - right), bt = 1 / (bottom - top), nf = 1 / (near - far);
-  out[0] = -2 * lr;
-  out[1] = 0;
-  out[2] = 0;
-  out[3] = 0;
-  out[4] = 0;
-  out[5] = -2 * bt;
-  out[6] = 0;
-  out[7] = 0;
-  out[8] = 0;
-  out[9] = 0;
-  out[10] = 2 * nf;
-  out[11] = 0;
-  out[12] = (left + right) * lr;
-  out[13] = (top + bottom) * bt;
-  out[14] = (far + near) * nf;
-  out[15] = 1;
-  return out;
-}
-function scale3(m, x, y, z, out) {
-  out = out ?? create2();
-  out[0] = m[0] * x;
-  out[1] = m[1] * x;
-  out[2] = m[2] * x;
-  out[3] = m[3] * x;
-  out[4] = m[4] * y;
-  out[5] = m[5] * y;
-  out[6] = m[6] * y;
-  out[7] = m[7] * y;
-  out[8] = m[8] * z;
-  out[9] = m[9] * z;
-  out[10] = m[10] * z;
-  out[11] = m[11] * z;
-  out[12] = m[12];
-  out[13] = m[13];
-  out[14] = m[14];
-  out[15] = m[15];
-  return out;
-}
-function translate(m, x, y, z, out) {
-  out = out ?? create2();
-  let a00, a01, a02, a03, a10, a11, a12, a13, a20, a21, a22, a23;
-  if (m === out) {
-    out[12] = m[0] * x + m[4] * y + m[8] * z + m[12];
-    out[13] = m[1] * x + m[5] * y + m[9] * z + m[13];
-    out[14] = m[2] * x + m[6] * y + m[10] * z + m[14];
-    out[15] = m[3] * x + m[7] * y + m[11] * z + m[15];
-  } else {
-    a00 = m[0];
-    a01 = m[1];
-    a02 = m[2];
-    a03 = m[3];
-    a10 = m[4];
-    a11 = m[5];
-    a12 = m[6];
-    a13 = m[7];
-    a20 = m[8];
-    a21 = m[9];
-    a22 = m[10];
-    a23 = m[11];
-    out[0] = a00;
-    out[1] = a01;
-    out[2] = a02;
-    out[3] = a03;
-    out[4] = a10;
-    out[5] = a11;
-    out[6] = a12;
-    out[7] = a13;
-    out[8] = a20;
-    out[9] = a21;
-    out[10] = a22;
-    out[11] = a23;
-    out[12] = a00 * x + a10 * y + a20 * z + m[12];
-    out[13] = a01 * x + a11 * y + a21 * z + m[13];
-    out[14] = a02 * x + a12 * y + a22 * z + m[14];
-    out[15] = a03 * x + a13 * y + a23 * z + m[15];
-  }
-  return out;
-}
-function translation(x, y, z, out) {
-  out = out ?? create2();
-  out[0] = 1;
-  out[1] = 0;
-  out[2] = 0;
-  out[3] = 0;
-  out[4] = 0;
-  out[5] = 1;
-  out[6] = 0;
-  out[7] = 0;
-  out[8] = 0;
-  out[9] = 0;
-  out[10] = 1;
-  out[11] = 0;
-  out[12] = x;
-  out[13] = y;
-  out[14] = z;
-  out[15] = 1;
-  return out;
-}
-
 // E:/Code/WebGIScode/Web-lifeline/node_modules/ol/webgl/Canvas.js
 var VERTEX_SHADER = `
   attribute vec4 a_position;
@@ -2471,7 +2346,7 @@ function releaseGLCanvas(gl) {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
 }
 var canvasGLPool = [];
-function render(gl, width_, height_, pixelRatio, sourceResolution, targetResolution, targetExtent, triangulation, sources, gutter, dataType, renderEdges, interpolate, drawSingle) {
+function render2(gl, width_, height_, pixelRatio, sourceResolution, targetResolution, targetExtent, triangulation, sources, gutter, dataType, renderEdges, interpolate, drawSingle) {
   const width = Math.round(pixelRatio * width_);
   const height = Math.round(pixelRatio * height_);
   gl.canvas.width = width;
@@ -3004,7 +2879,7 @@ var ReprojDataTile = class extends DataTile_default {
           height: height2
         });
       }
-      const { framebuffer, width, height } = render(
+      const { framebuffer, width, height } = render2(
         gl,
         targetWidth,
         targetHeight,
@@ -4692,11 +4567,11 @@ var Pool = class {
           resolve(module.create);
         });
       });
-      this._awaitingDecoder.then((create3) => {
+      this._awaitingDecoder.then((create2) => {
         this._awaitingDecoder = null;
         this.workers = [];
         for (let i = 0; i < size; i++) {
-          this.workers.push({ worker: create3(), idle: true });
+          this.workers.push({ worker: create2(), idle: true });
         }
       });
     }
@@ -7382,13 +7257,367 @@ var IIIF = class extends TileImage_default {
 };
 var IIIF_default = IIIF;
 
+// E:/Code/WebGIScode/Web-lifeline/node_modules/ol/reproj/Image.js
+var ReprojImage = class extends Image_default {
+  /**
+   * @param {import("../proj/Projection.js").default} sourceProj Source projection (of the data).
+   * @param {import("../proj/Projection.js").default} targetProj Target projection.
+   * @param {import("../extent.js").Extent} targetExtent Target extent.
+   * @param {number} targetResolution Target resolution.
+   * @param {number} pixelRatio Pixel ratio.
+   * @param {FunctionType} getImageFunction
+   *     Function returning source images (extent, resolution, pixelRatio).
+   * @param {boolean} interpolate Use linear interpolation when resampling.
+   */
+  constructor(sourceProj, targetProj, targetExtent, targetResolution, pixelRatio, getImageFunction, interpolate) {
+    let maxSourceExtent = sourceProj.getExtent();
+    if (maxSourceExtent && sourceProj.canWrapX()) {
+      maxSourceExtent = maxSourceExtent.slice();
+      maxSourceExtent[0] = -Infinity;
+      maxSourceExtent[2] = Infinity;
+    }
+    let maxTargetExtent = targetProj.getExtent();
+    if (maxTargetExtent && targetProj.canWrapX()) {
+      maxTargetExtent = maxTargetExtent.slice();
+      maxTargetExtent[0] = -Infinity;
+      maxTargetExtent[2] = Infinity;
+    }
+    const limitedTargetExtent = maxTargetExtent ? getIntersection(targetExtent, maxTargetExtent) : targetExtent;
+    const targetCenter = getCenter(limitedTargetExtent);
+    const sourceResolution = calculateSourceResolution(
+      sourceProj,
+      targetProj,
+      targetCenter,
+      targetResolution
+    );
+    const errorThresholdInPixels = ERROR_THRESHOLD;
+    const triangulation = new Triangulation_default(
+      sourceProj,
+      targetProj,
+      limitedTargetExtent,
+      maxSourceExtent,
+      sourceResolution * errorThresholdInPixels,
+      targetResolution
+    );
+    const sourceExtent = triangulation.calculateSourceExtent();
+    const sourceImage = isEmpty(sourceExtent) ? null : getImageFunction(sourceExtent, sourceResolution, pixelRatio);
+    const state = sourceImage ? ImageState_default.IDLE : ImageState_default.EMPTY;
+    const sourcePixelRatio = sourceImage ? sourceImage.getPixelRatio() : 1;
+    super(targetExtent, targetResolution, sourcePixelRatio, state);
+    this.targetProj_ = targetProj;
+    this.maxSourceExtent_ = maxSourceExtent;
+    this.triangulation_ = triangulation;
+    this.targetResolution_ = targetResolution;
+    this.targetExtent_ = targetExtent;
+    this.sourceImage_ = sourceImage;
+    this.sourcePixelRatio_ = sourcePixelRatio;
+    this.interpolate_ = interpolate;
+    this.canvas_ = null;
+    this.sourceListenerKey_ = null;
+  }
+  /**
+   * Clean up.
+   * @override
+   */
+  disposeInternal() {
+    if (this.state == ImageState_default.LOADING) {
+      this.unlistenSource_();
+    }
+    super.disposeInternal();
+  }
+  /**
+   * @return {HTMLCanvasElement} Image.
+   * @override
+   */
+  getImage() {
+    return this.canvas_;
+  }
+  /**
+   * @return {import("../proj/Projection.js").default} Projection.
+   */
+  getProjection() {
+    return this.targetProj_;
+  }
+  /**
+   * @private
+   */
+  reproject_() {
+    const sourceState = this.sourceImage_.getState();
+    if (sourceState == ImageState_default.LOADED) {
+      const width = getWidth(this.targetExtent_) / this.targetResolution_;
+      const height = getHeight(this.targetExtent_) / this.targetResolution_;
+      this.canvas_ = render(
+        width,
+        height,
+        this.sourcePixelRatio_,
+        fromResolutionLike(this.sourceImage_.getResolution()),
+        this.maxSourceExtent_,
+        this.targetResolution_,
+        this.targetExtent_,
+        this.triangulation_,
+        [
+          {
+            extent: this.sourceImage_.getExtent(),
+            image: this.sourceImage_.getImage()
+          }
+        ],
+        0,
+        void 0,
+        this.interpolate_,
+        true
+      );
+    }
+    this.state = sourceState;
+    this.changed();
+  }
+  /**
+   * Load not yet loaded URI.
+   * @override
+   */
+  load() {
+    if (this.state == ImageState_default.IDLE) {
+      this.state = ImageState_default.LOADING;
+      this.changed();
+      const sourceState = this.sourceImage_.getState();
+      if (sourceState == ImageState_default.LOADED || sourceState == ImageState_default.ERROR) {
+        this.reproject_();
+      } else {
+        this.sourceListenerKey_ = listen(
+          this.sourceImage_,
+          EventType_default.CHANGE,
+          (e) => {
+            const sourceState2 = this.sourceImage_.getState();
+            if (sourceState2 == ImageState_default.LOADED || sourceState2 == ImageState_default.ERROR) {
+              this.unlistenSource_();
+              this.reproject_();
+            }
+          }
+        );
+        this.sourceImage_.load();
+      }
+    }
+  }
+  /**
+   * @private
+   */
+  unlistenSource_() {
+    unlistenByKey(
+      /** @type {!import("../events.js").EventsKey} */
+      this.sourceListenerKey_
+    );
+    this.sourceListenerKey_ = null;
+  }
+};
+var Image_default3 = ReprojImage;
+
+// E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/common.js
+var DECIMALS2 = 4;
+
+// E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/Image.js
+var ImageSourceEventType = {
+  /**
+   * Triggered when an image starts loading.
+   * @event module:ol/source/Image.ImageSourceEvent#imageloadstart
+   * @api
+   */
+  IMAGELOADSTART: "imageloadstart",
+  /**
+   * Triggered when an image finishes loading.
+   * @event module:ol/source/Image.ImageSourceEvent#imageloadend
+   * @api
+   */
+  IMAGELOADEND: "imageloadend",
+  /**
+   * Triggered if image loading results in an error.
+   * @event module:ol/source/Image.ImageSourceEvent#imageloaderror
+   * @api
+   */
+  IMAGELOADERROR: "imageloaderror"
+};
+var ImageSourceEvent = class extends Event_default {
+  /**
+   * @param {string} type Type.
+   * @param {import("../Image.js").default} image The image.
+   */
+  constructor(type, image) {
+    super(type);
+    this.image = image;
+  }
+};
+var ImageSource = class extends Source_default {
+  /**
+   * @param {Options} options Single image source options.
+   */
+  constructor(options) {
+    super({
+      attributions: options.attributions,
+      projection: options.projection,
+      state: options.state,
+      interpolate: options.interpolate !== void 0 ? options.interpolate : true
+    });
+    this.on;
+    this.once;
+    this.un;
+    this.loader = options.loader || null;
+    this.resolutions_ = options.resolutions !== void 0 ? options.resolutions : null;
+    this.reprojectedImage_ = null;
+    this.reprojectedRevision_ = 0;
+    this.image = null;
+    this.wantedExtent_;
+    this.wantedResolution_;
+    this.static_ = options.loader ? options.loader.length === 0 : false;
+    this.wantedProjection_ = null;
+  }
+  /**
+   * @return {Array<number>|null} Resolutions.
+   * @override
+   */
+  getResolutions() {
+    return this.resolutions_;
+  }
+  /**
+   * @param {Array<number>|null} resolutions Resolutions.
+   */
+  setResolutions(resolutions) {
+    this.resolutions_ = resolutions;
+  }
+  /**
+   * @protected
+   * @param {number} resolution Resolution.
+   * @return {number} Resolution.
+   */
+  findNearestResolution(resolution) {
+    const resolutions = this.getResolutions();
+    if (resolutions) {
+      const idx = linearFindNearest(resolutions, resolution, 0);
+      resolution = resolutions[idx];
+    }
+    return resolution;
+  }
+  /**
+   * @param {import("../extent.js").Extent} extent Extent.
+   * @param {number} resolution Resolution.
+   * @param {number} pixelRatio Pixel ratio.
+   * @param {import("../proj/Projection.js").default} projection Projection.
+   * @return {import("../Image.js").default} Single image.
+   */
+  getImage(extent, resolution, pixelRatio, projection) {
+    const sourceProjection = this.getProjection();
+    if (!sourceProjection || !projection || equivalent(sourceProjection, projection)) {
+      if (sourceProjection) {
+        projection = sourceProjection;
+      }
+      return this.getImageInternal(extent, resolution, pixelRatio, projection);
+    }
+    if (this.reprojectedImage_) {
+      if (this.reprojectedRevision_ == this.getRevision() && equivalent(this.reprojectedImage_.getProjection(), projection) && this.reprojectedImage_.getResolution() == resolution && equals(this.reprojectedImage_.getExtent(), extent)) {
+        return this.reprojectedImage_;
+      }
+      this.reprojectedImage_.dispose();
+      this.reprojectedImage_ = null;
+    }
+    this.reprojectedImage_ = new Image_default3(
+      sourceProjection,
+      projection,
+      extent,
+      resolution,
+      pixelRatio,
+      (extent2, resolution2, pixelRatio2) => this.getImageInternal(extent2, resolution2, pixelRatio2, sourceProjection),
+      this.getInterpolate()
+    );
+    this.reprojectedRevision_ = this.getRevision();
+    return this.reprojectedImage_;
+  }
+  /**
+   * @abstract
+   * @param {import("../extent.js").Extent} extent Extent.
+   * @param {number} resolution Resolution.
+   * @param {number} pixelRatio Pixel ratio.
+   * @param {import("../proj/Projection.js").default} projection Projection.
+   * @return {import("../Image.js").default} Single image.
+   * @protected
+   */
+  getImageInternal(extent, resolution, pixelRatio, projection) {
+    if (this.loader) {
+      const requestExtent = getRequestExtent(extent, resolution, pixelRatio, 1);
+      const requestResolution = this.findNearestResolution(resolution);
+      if (this.image && (this.static_ || this.wantedProjection_ === projection && (this.wantedExtent_ && containsExtent(this.wantedExtent_, requestExtent) || containsExtent(this.image.getExtent(), requestExtent)) && (this.wantedResolution_ && fromResolutionLike(this.wantedResolution_) === requestResolution || fromResolutionLike(this.image.getResolution()) === requestResolution))) {
+        return this.image;
+      }
+      this.wantedProjection_ = projection;
+      this.wantedExtent_ = requestExtent;
+      this.wantedResolution_ = requestResolution;
+      this.image = new Image_default(
+        requestExtent,
+        requestResolution,
+        pixelRatio,
+        this.loader
+      );
+      this.image.addEventListener(
+        EventType_default.CHANGE,
+        this.handleImageChange.bind(this)
+      );
+    }
+    return this.image;
+  }
+  /**
+   * Handle image change events.
+   * @param {import("../events/Event.js").default} event Event.
+   * @protected
+   */
+  handleImageChange(event) {
+    const image = (
+      /** @type {import("../Image.js").default} */
+      event.target
+    );
+    let type;
+    switch (image.getState()) {
+      case ImageState_default.LOADING:
+        this.loading = true;
+        type = ImageSourceEventType.IMAGELOADSTART;
+        break;
+      case ImageState_default.LOADED:
+        this.loading = false;
+        type = ImageSourceEventType.IMAGELOADEND;
+        break;
+      case ImageState_default.ERROR:
+        this.loading = false;
+        type = ImageSourceEventType.IMAGELOADERROR;
+        break;
+      default:
+        return;
+    }
+    if (this.hasListener(type)) {
+      this.dispatchEvent(new ImageSourceEvent(type, image));
+    }
+  }
+};
+function defaultImageLoadFunction(image, src) {
+  image.getImage().src = src;
+}
+function getRequestExtent(extent, resolution, pixelRatio, ratio) {
+  const imageResolution = resolution / pixelRatio;
+  const center = getCenter(extent);
+  const viewWidth = ceil(getWidth(extent) / imageResolution, DECIMALS2);
+  const viewHeight = ceil(getHeight(extent) / imageResolution, DECIMALS2);
+  const marginWidth = ceil((ratio - 1) * viewWidth / 2, DECIMALS2);
+  const requestWidth = viewWidth + 2 * marginWidth;
+  const marginHeight = ceil((ratio - 1) * viewHeight / 2, DECIMALS2);
+  const requestHeight = viewHeight + 2 * marginHeight;
+  return getForViewAndSize(center, imageResolution, 0, [
+    requestWidth,
+    requestHeight
+  ]);
+}
+var Image_default4 = ImageSource;
+
 // E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/arcgisRest.js
 function getRequestUrl(baseUrl, extent, resolution, pixelRatio, projection, params) {
   const srid = projection.getCode().split(/:(?=\d+$)/).pop();
   const imageResolution = resolution / pixelRatio;
   const imageSize = [
-    round(getWidth(extent) / imageResolution, DECIMALS),
-    round(getHeight(extent) / imageResolution, DECIMALS)
+    round(getWidth(extent) / imageResolution, DECIMALS2),
+    round(getHeight(extent) / imageResolution, DECIMALS2)
   ];
   params["SIZE"] = imageSize[0] + "," + imageSize[1];
   params["BBOX"] = extent.join(",");
@@ -7400,7 +7629,7 @@ function getRequestUrl(baseUrl, extent, resolution, pixelRatio, projection, para
   const modifiedUrl = baseUrl.replace(/MapServer\/?$/, "MapServer/export").replace(/ImageServer\/?$/, "ImageServer/exportImage");
   return appendParams(modifiedUrl, params);
 }
-function createLoader2(options) {
+function createLoader(options) {
   const load = options.load ? options.load : decode;
   const projection = get(options.projection || "EPSG:3857");
   const ratio = options.ratio ?? 1.5;
@@ -7432,7 +7661,7 @@ function createLoader2(options) {
 }
 
 // E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/ImageArcGISRest.js
-var ImageArcGISRest = class extends Image_default {
+var ImageArcGISRest = class extends Image_default4 {
   /**
    * @param {Options} [options] Image ArcGIS Rest Options.
    */
@@ -7477,7 +7706,7 @@ var ImageArcGISRest = class extends Image_default {
     }
     if (!this.loader || this.loaderProjection_ !== projection) {
       this.loaderProjection_ = projection;
-      this.loader = createLoader2({
+      this.loader = createLoader({
         crossOrigin: this.crossOrigin_,
         params: this.params_,
         projection,
@@ -7559,7 +7788,7 @@ var ImageArcGISRest = class extends Image_default {
 var ImageArcGISRest_default = ImageArcGISRest;
 
 // E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/ImageCanvas.js
-var ImageCanvasSource = class extends Image_default {
+var ImageCanvasSource = class extends Image_default4 {
   /**
    * @param {Options} [options] ImageCanvas options.
    */
@@ -7645,7 +7874,7 @@ function getUrl(baseUrl, params, extent, size, useOverlay, metersPerUnit, displa
   Object.assign(baseParams, params);
   return appendParams(baseUrl, baseParams);
 }
-function createLoader3(options) {
+function createLoader2(options) {
   const load = options.load || decode;
   const useOverlay = options.useOverlay ?? false;
   const metersPerUnit = options.metersPerUnit || 1;
@@ -7673,7 +7902,7 @@ function createLoader3(options) {
 }
 
 // E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/ImageMapGuide.js
-var ImageMapGuide = class extends Image_default {
+var ImageMapGuide = class extends Image_default4 {
   /**
    * @param {Options} options ImageMapGuide options.
    */
@@ -7718,7 +7947,7 @@ var ImageMapGuide = class extends Image_default {
     }
     if (!this.loader || this.loaderProjection_ !== projection) {
       this.loaderProjection_ = projection;
-      this.loader = createLoader3({
+      this.loader = createLoader2({
         crossOrigin: this.crossOrigin_,
         params: this.params_,
         hidpi: this.hidpi_,
@@ -7779,6 +8008,92 @@ var ImageMapGuide = class extends Image_default {
   }
 };
 var ImageMapGuide_default = ImageMapGuide;
+
+// E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/static.js
+function createLoader3(options) {
+  const load = options.load || decode;
+  const extent = options.imageExtent;
+  const crossOrigin = options.crossOrigin ?? null;
+  return () => {
+    const image = new Image();
+    image.crossOrigin = crossOrigin;
+    return load(image, options.url).then((image2) => {
+      const resolutionX = getWidth(extent) / image2.width;
+      const resolutionY = getHeight(extent) / image2.height;
+      const resolution = resolutionX !== resolutionY ? [resolutionX, resolutionY] : resolutionY;
+      return { image: image2, extent, resolution, pixelRatio: 1 };
+    });
+  };
+}
+
+// E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/ImageStatic.js
+var Static = class extends Image_default4 {
+  /**
+   * @param {Options} options ImageStatic options.
+   */
+  constructor(options) {
+    const crossOrigin = options.crossOrigin !== void 0 ? options.crossOrigin : null;
+    const imageLoadFunction = options.imageLoadFunction !== void 0 ? options.imageLoadFunction : defaultImageLoadFunction;
+    super({
+      attributions: options.attributions,
+      interpolate: options.interpolate,
+      projection: get(options.projection)
+    });
+    this.url_ = options.url;
+    this.imageExtent_ = options.imageExtent;
+    this.image = null;
+    this.image = new Image_default(
+      this.imageExtent_,
+      void 0,
+      1,
+      createLoader3({
+        url: options.url,
+        imageExtent: options.imageExtent,
+        crossOrigin,
+        load: (image, src) => {
+          this.image.setImage(image);
+          imageLoadFunction(this.image, src);
+          return decode(image);
+        }
+      })
+    );
+    this.image.addEventListener(
+      EventType_default.CHANGE,
+      this.handleImageChange.bind(this)
+    );
+  }
+  /**
+   * Returns the image extent
+   * @return {import("../extent.js").Extent} image extent.
+   * @api
+   */
+  getImageExtent() {
+    return this.imageExtent_;
+  }
+  /**
+   * @param {import("../extent.js").Extent} extent Extent.
+   * @param {number} resolution Resolution.
+   * @param {number} pixelRatio Pixel ratio.
+   * @param {import("../proj/Projection.js").default} projection Projection.
+   * @return {import("../Image.js").default} Single image.
+   * @override
+   */
+  getImageInternal(extent, resolution, pixelRatio, projection) {
+    if (intersects(extent, this.image.getExtent())) {
+      return this.image;
+    }
+    return null;
+  }
+  /**
+   * Return the URL used for this image source.
+   * @return {string} URL.
+   * @api
+   */
+  getUrl() {
+    return this.url_;
+  }
+};
+var ImageStatic_default = Static;
 
 // E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/ImageTile.js
 var loadError = new Error("Image failed to load");
@@ -7896,8 +8211,8 @@ function getImageSrc(extent, resolution, pixelRatio, projection, url, params, se
   params = Object.assign({ REQUEST: "GetMap" }, params);
   const imageResolution = resolution / pixelRatio;
   const imageSize = [
-    round(getWidth(extent) / imageResolution, DECIMALS),
-    round(getHeight(extent) / imageResolution, DECIMALS)
+    round(getWidth(extent) / imageResolution, DECIMALS2),
+    round(getHeight(extent) / imageResolution, DECIMALS2)
   ];
   if (pixelRatio != 1) {
     switch (serverType) {
@@ -7981,8 +8296,8 @@ function getFeatureInfoUrl(options, coordinate, resolution) {
     getRequestParams(options.params, "GetFeatureInfo"),
     options.params
   );
-  const x = floor((coordinate[0] - extent[0]) / resolution, DECIMALS);
-  const y = floor((extent[3] - coordinate[1]) / resolution, DECIMALS);
+  const x = floor((coordinate[0] - extent[0]) / resolution, DECIMALS2);
+  const y = floor((extent[3] - coordinate[1]) / resolution, DECIMALS2);
   const v13 = compareVersions(baseParams["VERSION"], "1.3") >= 0;
   baseParams[v13 ? "I" : "X"] = x;
   baseParams[v13 ? "J" : "Y"] = y;
@@ -8022,7 +8337,7 @@ function getLegendUrl(options, resolution) {
 }
 
 // E:/Code/WebGIScode/Web-lifeline/node_modules/ol/source/ImageWMS.js
-var ImageWMS = class extends Image_default {
+var ImageWMS = class extends Image_default4 {
   /**
    * @param {Options} [options] ImageWMS options.
    */
@@ -8709,7 +9024,7 @@ var VectorTile = class extends UrlTile_default {
               }
               if (tile.loadingSourceTiles === 0) {
                 tile.setState(
-                  isEmpty(tile.errorTileKeys) ? TileState_default.LOADED : TileState_default.ERROR
+                  isEmpty2(tile.errorTileKeys) ? TileState_default.LOADED : TileState_default.ERROR
                 );
               }
             }
@@ -9259,7 +9574,7 @@ var RasterSourceEvent = class extends Event_default {
     this.data = data;
   }
 };
-var RasterSource = class extends Image_default {
+var RasterSource = class extends Image_default4 {
   /**
    * @param {Options} options Options.
    */
@@ -9599,7 +9914,7 @@ function createLayer(layerOrSource) {
   if (layerOrSource instanceof Source_default) {
     if (layerOrSource instanceof Tile_default4) {
       layer = new Tile_default3({ source: layerOrSource });
-    } else if (layerOrSource instanceof Image_default) {
+    } else if (layerOrSource instanceof Image_default4) {
       layer = new Image_default2({ source: layerOrSource });
     }
   } else {
@@ -10934,7 +11249,7 @@ export {
   GeoTIFF_default as GeoTIFF,
   Google_default as Google,
   IIIF_default as IIIF,
-  Image_default as Image,
+  Image_default4 as Image,
   ImageArcGISRest_default as ImageArcGISRest,
   ImageCanvas_default2 as ImageCanvas,
   ImageMapGuide_default as ImageMapGuide,
@@ -10960,9 +11275,9 @@ export {
   WMTS_default2 as WMTS,
   XYZ_default as XYZ,
   Zoomify_default as Zoomify,
-  createLoader2 as createArcGISRestLoader,
-  createLoader3 as createMapGuideLoader,
-  createLoader as createStaticLoader,
+  createLoader as createArcGISRestLoader,
+  createLoader2 as createMapGuideLoader,
+  createLoader3 as createStaticLoader,
   createLoader4 as createWMSLoader,
   sourcesFromTileGrid
 };

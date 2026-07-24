@@ -161,7 +161,7 @@
 				</view>
 				<view class="modal-body">
 					<view class="emergency-list">
-						<view class="emergency-item" v-for="(contact, index) in emergencyContacts" :key="index">
+						<view class="emergency-item" v-for="(contact, index) in emergencyContacts" :key="index" v-memo="[contact.name, contact.phone, contact.relation]">
 							<view class="contact-info">
 								<text class="contact-name">{{ contact.name }}</text>
 								<text class="contact-relation">{{ contact.relation }}</text>
@@ -257,11 +257,12 @@
 							<text class="category-progress">{{ getCategoryProgress(category) }}</text>
 						</view>
 						<view class="supplies-list">
-							<view 
-								class="supply-item" 
-								v-for="(item, index) in category.items" 
+							<view
+								class="supply-item"
+								v-for="(item, index) in category.items"
 								:key="index"
 								@click="toggleSupply(catIndex, index)"
+								v-memo="[item.name, item.checked]"
 							>
 								<view class="supply-checkbox" :class="{ checked: item.checked }">
 									<text>{{ item.checked ? '✓' : '' }}</text>
@@ -280,9 +281,11 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import { store, mutations } from '@/uni_modules/uni-id-pages/common/store.js'
 import WebNavBar from '@/components/WebNavBar.vue'
-import WebSidebar from '@/components/WebSidebar.vue'
+// 异步加载侧边栏，不阻塞首屏渲染
+const WebSidebar = defineAsyncComponent(() => import('@/components/WebSidebar.vue'))
 
 export default {
 	name: 'ProfilePage',

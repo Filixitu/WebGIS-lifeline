@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <script>
@@ -10,10 +10,22 @@
         (coverSupport ? ', viewport-fit=cover' : '') + '" />')
     </script>
     <title>生命线 - 应急避险导航系统</title>
+
+    <!-- 性能优化：DNS预解析 -->
+    <link rel="dns-prefetch" href="https://map.qq.com">
+    <link rel="dns-prefetch" href="https://apis.map.qq.com">
+
+    <!-- 性能优化：预连接关键域名 -->
+    <link rel="preconnect" href="https://map.qq.com" crossorigin>
+
+    <!-- 性能优化：资源提示 -->
+    <link rel="modulepreload" href="/main.js">
+
     <!--preload-links-->
     <!--app-context-->
-    <!-- 腾讯地图JavaScript API -->
-    <script charset="utf-8" src="https://map.qq.com/api/gljs?v=1.exp&key=HEZBZ-LHL3M-UO66E-6DDFU-YS5FZ-4JFWW"></script>
+
+    <!-- 腾讯地图JavaScript API - 使用async延迟加载 -->
+    <script charset="utf-8" src="https://map.qq.com/api/gljs?v=1.exp&key=HEZBZ-LHL3M-UO66E-6DDFU-YS5FZ-4JFWW" async></script>
   </head>
   <body>
     <div id="app"><!--app-html--></div>

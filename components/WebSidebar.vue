@@ -6,78 +6,42 @@
 		</view>
 
 		<!-- 侧边栏内容 -->
-		<view class="sidebar-content">
-			<!-- 快速功能区 -->
-			<view class="sidebar-section">
-				<view class="section-title" v-if="!isCollapsed">
-					<text class="title-icon">⚡</text>
-					<text class="title-text">快速功能</text>
+		<view class="sidebar-content" v-if="!isCollapsed">
+			<!-- 标题 -->
+			<view class="sidebar-header">
+				<text class="header-icon">🧭</text>
+				<text class="header-title">应急指导</text>
+			</view>
+
+			<!-- 标签页 -->
+			<view class="guide-tabs">
+				<view
+					class="guide-tab"
+					:class="{ active: activeGuideTab === 'rescue' }"
+					@click="activeGuideTab = 'rescue'"
+				>
+					救援联系
 				</view>
-				
-				<view class="quick-actions">
-					<view 
-						class="quick-action-item" 
-						v-for="(action, index) in quickActions" 
-						:key="index"
-						@click="handleQuickAction(action.type)"
-						:title="action.text"
-					>
-						<text class="action-icon">{{ action.icon }}</text>
-						<text class="action-text" v-if="!isCollapsed">{{ action.text }}</text>
-					</view>
+				<view
+					class="guide-tab"
+					:class="{ active: activeGuideTab === 'supplies' }"
+					@click="activeGuideTab = 'supplies'"
+				>
+					应急物资
+				</view>
+				<view
+					class="guide-tab"
+					:class="{ active: activeGuideTab === 'disaster' }"
+					@click="activeGuideTab = 'disaster'"
+				>
+					灾害指导
 				</view>
 			</view>
 
-
-			<!-- 底部信息 -->
-			<view class="sidebar-footer" v-if="!isCollapsed">
-				<view class="footer-item">
-					<text class="footer-icon">📍</text>
-					<text class="footer-text">{{ locationText }}</text>
-				</view>
-				<view class="footer-item">
-					<text class="footer-icon">🕐</text>
-					<text class="footer-text">{{ currentTime }}</text>
-				</view>
-			</view>
-		</view>
-
-		<!-- 应急指导窗口 -->
-		<view v-if="showEmergencyGuide" class="guide-overlay" @click="closeEmergencyGuide">
-			<view class="guide-window" @click.stop>
-				<view class="guide-header">
-					<view class="guide-header-left">
-						<text class="guide-title">应急指导</text>
-						<text class="guide-subtitle">快速点击浏览</text>
-					</view>
-					<text class="guide-close" @click="closeEmergencyGuide">✕</text>
-				</view>
-
-				<view class="guide-tabs">
-					<view
-						class="guide-tab"
-						:class="{ active: activeGuideTab === 'rescue' }"
-						@click="activeGuideTab = 'rescue'"
-					>
-						救援联系方式
-					</view>
-					<view
-						class="guide-tab"
-						:class="{ active: activeGuideTab === 'supplies' }"
-						@click="activeGuideTab = 'supplies'"
-					>
-						应急物资
-					</view>
-					<view
-						class="guide-tab"
-						:class="{ active: activeGuideTab === 'disaster' }"
-						@click="activeGuideTab = 'disaster'"
-					>
-						灾害类型指导
-					</view>
-				</view>
-
-				<view class="guide-body" v-if="activeGuideTab === 'rescue'">
+			<!-- 内容区域 -->
+			<view class="guide-content">
+				<!-- 救援联系方式 -->
+				<view v-if="activeGuideTab === 'rescue'" class="tab-content">
 					<view class="contacts-list">
 						<view
 							class="contact-card"
@@ -93,7 +57,8 @@
 					</view>
 				</view>
 
-				<view class="guide-body" v-else-if="activeGuideTab === 'supplies'">
+				<!-- 应急物资 -->
+				<view v-else-if="activeGuideTab === 'supplies'" class="tab-content">
 					<view
 						class="supply-category"
 						v-for="(category, catIndex) in suppliesCategories"
@@ -123,8 +88,9 @@
 					</view>
 				</view>
 
-				<view class="guide-body disaster-layout" v-else>
-					<view class="disaster-list-panel">
+				<!-- 灾害类型指导 -->
+				<view v-else class="tab-content">
+					<view class="disaster-list">
 						<view
 							class="disaster-card"
 							:class="{ active: selectedDisasterGuide?.title === guide.title }"
@@ -136,14 +102,14 @@
 								<text class="disaster-icon">{{ guide.icon }}</text>
 								<text class="disaster-title">{{ guide.title }}</text>
 							</view>
-							<text class="disaster-desc">{{ guide.description }}</text>
 							<view class="disaster-level" :class="guide.level">{{ guide.levelText }}</view>
 						</view>
 					</view>
 
-					<view v-if="selectedDisasterGuide" class="disaster-detail-panel">
+					<!-- 灾害详情 -->
+					<view v-if="selectedDisasterGuide" class="disaster-detail">
 						<view class="detail-title-row">
-							<text class="detail-title">{{ selectedDisasterGuide.icon }} {{ selectedDisasterGuide.title }}处置要点</text>
+							<text class="detail-title">{{ selectedDisasterGuide.icon }} {{ selectedDisasterGuide.title }}</text>
 						</view>
 
 						<view class="detail-block" v-if="currentDisasterDetails.warnSigns?.length">
@@ -174,24 +140,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 
 const isCollapsed = ref(false)
-const currentTime = ref('')
-const locationText = ref('定位中...')
-const showEmergencyGuide = ref(false)
 const activeGuideTab = ref('rescue')
-const expandedCategory = ref(0)
+const expandedCategory = ref(null)
 const selectedDisasterGuide = ref(null)
-let timeInterval = null
-
-const quickActions = ref([
-	{ icon: '🗺️', text: '查看地图', type: 'map' },
-	{ icon: '📍', text: '附近避险点', type: 'shelter' },
-	{ icon: '📢', text: '查看预警', type: 'alerts' },
-	{ icon: '📋', text: '安全资讯', type: 'news' },
-	{ icon: '🧭', text: '应急指导', type: 'guide' }
-])
 
 const rescueContacts = ref([
 	{ name: '火警', number: '119', icon: '🚒' },
@@ -301,39 +255,6 @@ const toggleCollapse = () => {
 	isCollapsed.value = !isCollapsed.value
 }
 
-const handleQuickAction = (type) => {
-	switch (type) {
-		case 'map':
-			uni.switchTab({ url: '/pages/map/map' })
-			break
-		case 'shelter':
-			uni.switchTab({ url: '/pages/map/map' })
-			uni.showToast({ title: '正在查看附近避险点', icon: 'none' })
-			break
-		case 'alerts':
-			uni.switchTab({ url: '/pages/index/index' })
-			break
-		case 'news':
-			uni.switchTab({ url: '/pages/news/news' })
-			break
-		case 'guide':
-			openEmergencyGuide()
-			break
-	}
-}
-
-const openEmergencyGuide = () => {
-	activeGuideTab.value = 'rescue'
-	expandedCategory.value = 0
-	selectedDisasterGuide.value = disasterGuides.value[0] || null
-	loadSuppliesStatus()
-	showEmergencyGuide.value = true
-}
-
-const closeEmergencyGuide = () => {
-	showEmergencyGuide.value = false
-}
-
 const openDisasterDetail = (guide) => {
 	selectedDisasterGuide.value = guide
 }
@@ -398,36 +319,11 @@ const loadSuppliesStatus = () => {
 	}
 }
 
-const updateTime = () => {
-	const now = new Date()
-	currentTime.value = now.toLocaleTimeString('zh-CN', {
-		hour: '2-digit',
-		minute: '2-digit'
-	})
-}
-
-const getLocation = async () => {
-	try {
-		const location = uni.getStorageSync('userLocation')
-		if (location && location.address) {
-			locationText.value = location.address.substring(0, 10) + '...'
-		}
-	} catch (e) {
-		locationText.value = '位置未知'
-	}
-}
-
 onMounted(() => {
-	updateTime()
-	getLocation()
-	timeInterval = setInterval(updateTime, 60000)
+	loadSuppliesStatus()
+	selectedDisasterGuide.value = disasterGuides.value[0] || null
 })
 
-onUnmounted(() => {
-	if (timeInterval) {
-		clearInterval(timeInterval)
-	}
-})
 </script>
 
 <style scoped>
@@ -436,7 +332,7 @@ onUnmounted(() => {
 	left: 0;
 	top: 70px;
 	bottom: 0;
-	width: 240px;
+	width: 260px;
 	background: #f7fbff;
 	border-right: 1px solid #dbe9fb;
 	box-shadow: 2px 0 10px rgba(74, 144, 226, 0.06);
@@ -477,181 +373,47 @@ onUnmounted(() => {
 
 .sidebar-content {
 	height: 100%;
-	overflow-y: auto;
-	padding: 60px 15px 20px;
-}
-
-.collapsed .sidebar-content {
-	padding: 60px 10px 20px;
-}
-
-.sidebar-section {
-	margin-bottom: 30px;
-}
-
-.section-title {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin-bottom: 15px;
-	padding: 0 5px;
-	position: relative;
-}
-
-.title-icon {
-	font-size: 18px;
-}
-
-.title-text {
-	font-size: 14px;
-	font-weight: 600;
-	color: #333;
-	white-space: nowrap;
-}
-
-.quick-actions {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
-}
-
-.quick-action-item {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 12px 10px;
-	background: #edf5ff;
-	border-radius: 10px;
-	cursor: pointer;
-	transition: all 0.3s ease;
-}
-
-.quick-action-item:hover {
-	background: #dbe9fb;
-	transform: translateX(5px);
-}
-
-.collapsed .quick-action-item {
-	justify-content: center;
-	padding: 12px 5px;
-}
-
-.action-icon {
-	font-size: 20px;
-	flex-shrink: 0;
-}
-
-.action-text {
-	font-size: 13px;
-	color: #555;
-	white-space: nowrap;
-}
-
-.sidebar-footer {
-	position: absolute;
-	bottom: 0;
-	left: 0;
-	right: 0;
-	padding: 15px;
-	background: #edf5ff;
-	border-top: 1px solid #dbe9fb;
-}
-
-.footer-item {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin-bottom: 8px;
-}
-
-.footer-item:last-child {
-	margin-bottom: 0;
-}
-
-.footer-icon {
-	font-size: 14px;
-	color: #999;
-}
-
-.footer-text {
-	font-size: 12px;
-	color: #666;
-	white-space: nowrap;
 	overflow: hidden;
-	text-overflow: ellipsis;
 }
 
-.guide-overlay {
-	position: fixed;
-	left: 0;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	background: rgba(15, 23, 42, 0.4);
+.sidebar-header {
 	display: flex;
 	align-items: center;
-	justify-content: center;
-	z-index: 1200;
-	padding: 20px;
+	gap: 10px;
+	padding: 20px 15px 15px;
+	border-bottom: 1px solid #dbe9fb;
 }
 
-.guide-window {
-	width: min(760px, 100%);
-	max-height: 82vh;
-	background: #fff;
-	border-radius: 16px;
-	overflow: hidden;
-	display: flex;
-	flex-direction: column;
-	box-shadow: 0 12px 40px rgba(15, 23, 42, 0.2);
+.header-icon {
+	font-size: 24px;
 }
 
-.guide-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	padding: 18px 20px;
-	border-bottom: 1px solid #eef2f7;
-}
-
-.guide-header-left {
-	display: flex;
-	flex-direction: column;
-	gap: 3px;
-}
-
-.guide-title {
-	font-size: 18px;
+.header-title {
+	font-size: 16px;
 	font-weight: 600;
 	color: #1f2937;
 }
 
-.guide-subtitle {
-	font-size: 12px;
-	color: #6b7280;
-}
-
-.guide-close {
-	font-size: 22px;
-	color: #6b7280;
-	cursor: pointer;
-}
-
 .guide-tabs {
 	display: flex;
-	gap: 10px;
-	padding: 12px 20px;
+	gap: 8px;
+	padding: 12px 15px;
 	background: #f8fbff;
 	border-bottom: 1px solid #eef2f7;
+	flex-shrink: 0;
 }
 
 .guide-tab {
-	padding: 8px 14px;
+	padding: 6px 12px;
 	border-radius: 999px;
-	font-size: 13px;
+	font-size: 12px;
 	color: #4b5563;
 	background: #e5edf8;
 	cursor: pointer;
+	transition: all 0.2s ease;
+	white-space: nowrap;
 }
 
 .guide-tab.active {
@@ -659,9 +421,13 @@ onUnmounted(() => {
 	color: #fff;
 }
 
-.guide-body {
-	padding: 16px 20px 20px;
+.guide-content {
+	flex: 1;
 	overflow-y: auto;
+	padding: 15px;
+}
+
+.tab-content {
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -681,6 +447,12 @@ onUnmounted(() => {
 	background: #f8fbff;
 	border: 1px solid #ebf2ff;
 	border-radius: 10px;
+	transition: all 0.2s ease;
+}
+
+.contact-card:hover {
+	border-color: #2f80ed;
+	box-shadow: 0 2px 8px rgba(47, 128, 237, 0.1);
 }
 
 .contact-main {
@@ -690,7 +462,7 @@ onUnmounted(() => {
 }
 
 .contact-name {
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 600;
 	color: #1f2937;
 }
@@ -707,29 +479,17 @@ onUnmounted(() => {
 	color: #fff;
 	font-size: 12px;
 	cursor: pointer;
+	transition: all 0.2s ease;
 }
 
-.disaster-layout {
-	display: grid;
-	grid-template-columns: 260px 1fr;
-	gap: 12px;
-	min-height: 420px;
+.contact-call:hover {
+	background: #1e6fd1;
 }
 
-.disaster-list-panel {
+.disaster-list {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
-	overflow-y: auto;
-	padding-right: 4px;
-}
-
-.disaster-detail-panel {
-	border: 1px solid #e6efff;
-	border-radius: 10px;
-	padding: 12px;
-	background: #fbfdff;
-	overflow-y: auto;
 }
 
 .disaster-card {
@@ -740,8 +500,13 @@ onUnmounted(() => {
 	cursor: pointer;
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 6px;
 	transition: all 0.2s ease;
+}
+
+.disaster-card:hover {
+	border-color: #2f80ed;
+	box-shadow: 0 2px 8px rgba(47, 128, 237, 0.1);
 }
 
 .disaster-card.active {
@@ -766,11 +531,6 @@ onUnmounted(() => {
 	color: #1f2937;
 }
 
-.disaster-desc {
-	font-size: 12px;
-	color: #6b7280;
-}
-
 .disaster-level {
 	align-self: flex-start;
 	padding: 2px 8px;
@@ -788,9 +548,18 @@ onUnmounted(() => {
 	color: #b45309;
 }
 
+.disaster-detail {
+	margin-top: 15px;
+	padding: 12px;
+	background: #fbfdff;
+	border: 1px solid #e6efff;
+	border-radius: 10px;
+}
 
 .detail-title-row {
-	margin-bottom: 10px;
+	margin-bottom: 12px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #eef2f7;
 }
 
 .detail-title {
@@ -800,8 +569,8 @@ onUnmounted(() => {
 }
 
 .detail-block {
-	margin-bottom: 10px;
-	padding: 8px;
+	margin-bottom: 12px;
+	padding: 10px;
 	border-radius: 8px;
 	background: #f6faff;
 }
@@ -819,13 +588,18 @@ onUnmounted(() => {
 	font-weight: 600;
 	color: #374151;
 	display: block;
-	margin-bottom: 6px;
+	margin-bottom: 8px;
 }
 
 .detail-list-item {
 	font-size: 12px;
 	color: #4b5563;
-	line-height: 1.6;
+	line-height: 1.7;
+	margin-bottom: 4px;
+}
+
+.detail-list-item:last-child {
+	margin-bottom: 0;
 }
 
 .supply-category {
@@ -841,6 +615,11 @@ onUnmounted(() => {
 	padding: 12px;
 	background: #f8fbff;
 	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.supply-category-header:hover {
+	background: #eef5ff;
 }
 
 .supply-category-title {
@@ -861,6 +640,7 @@ onUnmounted(() => {
 .supply-progress {
 	font-size: 12px;
 	color: #2f80ed;
+	font-weight: 500;
 }
 
 .supply-arrow {
@@ -873,16 +653,24 @@ onUnmounted(() => {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
+	background: #fff;
 }
 
 .supply-item {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
-	padding: 8px;
+	padding: 10px;
 	border-radius: 8px;
-	background: #fff;
+	background: #f8fbff;
 	border: 1px solid #f2f4f8;
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.supply-item:hover {
+	border-color: #2f80ed;
+	box-shadow: 0 2px 6px rgba(47, 128, 237, 0.08);
 }
 
 .supply-item-head {
@@ -919,21 +707,19 @@ onUnmounted(() => {
 .supply-item-note {
 	font-size: 12px;
 	color: #9ca3af;
+	padding-left: 26px;
 }
 
-.sidebar-content::-webkit-scrollbar,
-.guide-body::-webkit-scrollbar {
+.guide-content::-webkit-scrollbar {
 	width: 6px;
 }
 
-.sidebar-content::-webkit-scrollbar-thumb,
-.guide-body::-webkit-scrollbar-thumb {
+.guide-content::-webkit-scrollbar-thumb {
 	background: #ddd;
 	border-radius: 3px;
 }
 
-.sidebar-content::-webkit-scrollbar-thumb:hover,
-.guide-body::-webkit-scrollbar-thumb:hover {
+.guide-content::-webkit-scrollbar-thumb:hover {
 	background: #ccc;
 }
 </style>

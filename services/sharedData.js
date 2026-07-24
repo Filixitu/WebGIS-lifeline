@@ -112,7 +112,7 @@ const refreshNews = async (params = {}) => {
     // 获取资讯列表
     const newsData = await newsService.getNews({
       status: 'published',
-      limit: 20,
+      limit: 40,
       ...params
     })
     

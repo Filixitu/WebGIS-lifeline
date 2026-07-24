@@ -283,11 +283,11 @@ addDecoder(6, () => {
   throw new Error("old style JPEG compression is not supported.");
 });
 addDecoder(7, () => import("./jpeg-WGEQDHTD.js").then((m) => m.default));
-addDecoder([8, 32946], () => import("./deflate-S7QKCMPU.js").then((m) => m.default));
+addDecoder([8, 32946], () => import("./deflate-VRGXZLDB.js").then((m) => m.default));
 addDecoder(32773, () => import("./packbits-3CU4JUNS.js").then((m) => m.default));
 addDecoder(
   34887,
-  () => import("./lerc-V7QWXF26.js").then(async (m) => {
+  () => import("./lerc-IJJSHMNJ.js").then(async (m) => {
     await m.zstd.init();
     return m;
   }).then((m) => m.default)

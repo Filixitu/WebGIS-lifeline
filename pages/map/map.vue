@@ -223,7 +223,7 @@
 						</view>
 
 						<view class="content-list" v-if="!isLoadingAlerts && filteredAlerts.length > 0">
-							<view class="list-item alert-item" v-for="(alert, index) in filteredAlerts" :key="index" :class="alert.level" @click="viewAlert(alert)">
+							<view class="list-item alert-item" v-for="(alert, index) in filteredAlerts" :key="index" :class="alert.level" @click="viewAlert(alert)" v-memo="[alert.level, alert.title, alert.status]">
 								<view class="item-icon">
 									<text class="icon-emoji" v-if="alert.level === 'high' || alert.level === 'critical'">🚨</text>
 									<text class="icon-emoji" v-else-if="alert.level === 'medium'">⚠️</text>
@@ -308,16 +308,22 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed, defineAsyncComponent } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+
+// 性能优化：同步加载关键组件
 import WebNavBar from '@/components/WebNavBar.vue'
-import WebSidebar from '@/components/WebSidebar.vue'
+
+// 性能优化：异步加载非关键组件，不阻塞首屏渲染
+const WebSidebar = defineAsyncComponent(() => import('@/components/WebSidebar.vue'))
+const SearchSuggestList = defineAsyncComponent(() => import('@/components/SearchSuggestList.vue'))
+const SearchResultList = defineAsyncComponent(() => import('@/components/SearchResultList.vue'))
+const ShelterCard = defineAsyncComponent(() => import('@/components/ShelterCard.vue'))
+
+// 数据服务导入
 import { searchPlaces, suggestPlaces } from '@/services/qqmap.js'
 import { getRoute } from '@/services/qqmapDirections.js'
-import SearchSuggestList from '@/components/SearchSuggestList.vue'
-import SearchResultList from '@/components/SearchResultList.vue'
 import { shelters, alerts, selectedShelter, setSelectedShelter, refreshNearbyAlertsShared, refreshNearbySheltersShared, refreshAlerts } from '@/services/sharedData.js'
-import ShelterCard from '@/components/ShelterCard.vue'
 
 // 响应式数据
 const searchText = ref('')

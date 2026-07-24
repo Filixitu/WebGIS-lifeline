@@ -130,6 +130,7 @@
 									:key="index"
 									:class="alert.level"
 									@click="viewAlert(alert)"
+									v-memo="[alert.level, alert.title, alert.status]"
 								>
 									<view class="item-icon">
 										<text class="icon-emoji" v-if="alert.level === 'high' || alert.level === 'critical'">🚨</text>
@@ -172,11 +173,12 @@
 							</view>
 
 							<view class="content-list" v-else>
-								<view 
-									class="list-item shelter-item" 
-									v-for="(shelter, index) in shelters" 
+								<view
+									class="list-item shelter-item"
+									v-for="(shelter, index) in shelters"
 									:key="index"
 									@click="selectShelter(shelter)"
+									v-memo="[shelter.name, shelter.distance, shelter.status]"
 								>
 									<view class="item-icon">
 										<text class="icon-emoji">🏢</text>
@@ -252,10 +254,16 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed, defineAsyncComponent } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+
+// 性能优化：异步加载非关键组件，不阻塞首屏渲染
+// WebNavBar保持同步加载，因为它是首屏关键内容
 import WebNavBar from '@/components/WebNavBar.vue'
-import WebSidebar from '@/components/WebSidebar.vue'
+// WebSidebar异步加载，延迟渲染
+const WebSidebar = defineAsyncComponent(() => import('@/components/WebSidebar.vue'))
+
+// 数据服务按需导入
 import { shelters, alerts, replaceShelters, refreshAlerts, refreshNearbyAlertsShared, loading, alertStats, getLastUpdateTimeText, setSelectedShelter, addAlert, formatAlertForDisplay } from '@/services/sharedData.js'
 
 // 响应式数据
@@ -663,6 +671,7 @@ const handleRefreshAlerts = async () => {
 .status-main-title {
 	font-size: 24px;
 	font-weight: 700;
+	will-change: transform;
 }
 
 .status-update-time {

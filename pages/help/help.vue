@@ -27,11 +27,12 @@
 						<text class="section-title">灾害类型指导</text>
 					</view>
 					<view class="guide-grid">
-						<view 
-							class="guide-card" 
-							v-for="(guide, index) in disasterGuides" 
-							:key="index" 
+						<view
+							class="guide-card"
+							v-for="(guide, index) in disasterGuides"
+							:key="index"
 							@click="viewGuide(guide)"
+							v-memo="[guide.title, guide.level]"
 						>
 							<view class="guide-icon-wrapper">
 								<text class="guide-icon">{{ guide.icon }}</text>
@@ -52,10 +53,11 @@
 						<text class="section-title">应急避险步骤</text>
 					</view>
 					<view class="steps-container">
-						<view 
-							class="step-card" 
-							v-for="(step, index) in emergencySteps" 
+						<view
+							class="step-card"
+							v-for="(step, index) in emergencySteps"
 							:key="index"
+							v-memo="[step.title, step.description]"
 						>
 							<view class="step-number-wrapper">
 								<text class="step-number">{{ index + 1 }}</text>
@@ -81,10 +83,11 @@
 							<text class="section-title">应急物资清单</text>
 						</view>
 						<view class="supplies-grid">
-							<view 
-								class="supply-card" 
-								v-for="(supply, index) in emergencySupplies" 
+							<view
+								class="supply-card"
+								v-for="(supply, index) in emergencySupplies"
 								:key="index"
+								v-memo="[supply.name, supply.priority]"
 							>
 								<view class="supply-icon">{{ supply.icon }}</view>
 								<view class="supply-content">
@@ -218,9 +221,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, defineAsyncComponent } from 'vue'
 import WebNavBar from '@/components/WebNavBar.vue'
-import WebSidebar from '@/components/WebSidebar.vue'
+// 异步加载侧边栏，不阻塞首屏渲染
+const WebSidebar = defineAsyncComponent(() => import('@/components/WebSidebar.vue'))
 
 // 灾害类型指导
 const disasterGuides = ref([

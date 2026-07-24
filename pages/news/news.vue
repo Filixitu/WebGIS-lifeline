@@ -110,11 +110,12 @@
 						
 						<!-- 资讯卡片列表 -->
 						<view v-else class="news-grid">
-							<view 
-								class="news-card" 
-								v-for="(item, index) in filteredNews" 
+							<view
+								class="news-card"
+								v-for="(item, index) in filteredNews"
 								:key="item.id || index"
 								@click="viewNewsDetail(item)"
+								v-memo="[item.id, item.title, item.category, item.views]"
 							>
 								<view class="card-image">
 									<text class="image-icon">{{ item.icon }}</text>
@@ -215,10 +216,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import WebNavBar from '@/components/WebNavBar.vue'
-import WebSidebar from '@/components/WebSidebar.vue'
+// 异步加载侧边栏，不阻塞首屏渲染
+const WebSidebar = defineAsyncComponent(() => import('@/components/WebSidebar.vue'))
 import newsService from '@/services/newsService.js'
 
 // 搜索和分类

@@ -8,11 +8,12 @@ class GeoServerService {
       // GeoServer 基础配置 - 使用代理路径避免CORS问题
       this.baseUrl = '/geoserver'  // 使用代理路径
       this.workspace = 'lifeline'
-      this.timeout = 10000 // 10秒超时
-      
+      this.timeout = 30000 // 30秒超时（WFS查询可能较慢）
+      this.wmsTimeout = 10000 // WMS请求10秒超时
+
       // 开发环境检测
       this.isDevelopment = process.env.NODE_ENV === 'development'
-      
+
       // 如果是生产环境，使用直接URL
       if (!this.isDevelopment) {
         this.baseUrl = 'http://localhost:8081/geoserver'
@@ -30,9 +31,10 @@ class GeoServerService {
         bbox = null,          // 边界框 [minx, miny, maxx, maxy]
         cqlFilter = null,     // CQL 过滤条件
         maxFeatures = 1000,   // 最大要素数
-        srsName = 'EPSG:4326' // 坐标系
+        srsName = 'EPSG:4326', // 坐标系
+        retries = 2           // 重试次数
       } = options
-  
+
       const params = {
         service: 'WFS',
         version: '2.0.0',
@@ -42,29 +44,44 @@ class GeoServerService {
         srsName: srsName,
         maxFeatures: maxFeatures
       }
-  
+
       // 添加边界框过滤
       if (bbox) {
         params.bbox = bbox.join(',')
       }
-  
+
       // 添加 CQL 过滤
       if (cqlFilter) {
         params.cql_filter = cqlFilter
       }
-  
-      try {
-        const url = `${this.baseUrl}/wfs?${this.buildQueryString(params)}`
-        const response = await this.fetchWithTimeout(url)
-        
-        if (!response.ok) {
-          throw new Error(`WFS 请求失败: ${response.status} ${response.statusText}`)
+
+      const url = `${this.baseUrl}/wfs?${this.buildQueryString(params)}`
+
+      // 重试机制
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          console.log(`🔄 WFS 请求尝试 ${attempt + 1}/${retries + 1}: ${typeName}`)
+
+          const response = await this.fetchWithTimeout(url)
+
+          if (!response.ok) {
+            throw new Error(`WFS 请求失败: ${response.status} ${response.statusText}`)
+          }
+
+          const data = await response.json()
+          console.log(`✅ WFS 请求成功，获取 ${data.features?.length || 0} 个要素`)
+          return data
+        } catch (error) {
+          console.error(`❌ WFS 请求失败 (尝试 ${attempt + 1}/${retries + 1}):`, error.message)
+
+          // 如果是最后一次尝试，抛出错误
+          if (attempt === retries) {
+            throw error
+          }
+
+          // 等待后重试（指数退避）
+          await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)))
         }
-  
-        return await response.json()
-      } catch (error) {
-        console.error('❌ GeoServer WFS 请求失败:', error)
-        throw error
       }
     }
   
@@ -300,11 +317,16 @@ class GeoServerService {
      * @private
      */
     geometryToGML(geometry) {
-      if (!geometry) return ''
-  
+      if (!geometry) {
+        console.error('❌ 几何对象为空')
+        return ''
+      }
+
       const type = geometry.type
       const coordinates = geometry.coordinates
-  
+
+      console.log('🔄 转换几何类型:', type, '坐标:', coordinates)
+
       if (type === 'Point') {
         return `<gml:Point srsName="EPSG:4326">
           <gml:pos>${coordinates[0]} ${coordinates[1]}</gml:pos>
@@ -323,8 +345,27 @@ class GeoServerService {
             </gml:LinearRing>
           </gml:exterior>
         </gml:Polygon>`
+      } else if (type === 'MultiPolygon') {
+        // 处理多边形集合
+        const polygons = coordinates.map(polygon => {
+          const posList = polygon[0].map(c => `${c[0]} ${c[1]}`).join(' ')
+          return `<gml:polygonMember>
+            <gml:Polygon srsName="EPSG:4326">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>${posList}</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:polygonMember>`
+        }).join('\n')
+
+        return `<gml:MultiPolygon srsName="EPSG:4326">
+          ${polygons}
+        </gml:MultiPolygon>`
       }
-  
+
+      console.error('❌ 不支持的几何类型:', type)
       return ''
     }
   
@@ -341,22 +382,47 @@ class GeoServerService {
           },
           body: transactionXML
         })
-  
+
         const text = await response.text()
-        
+
         if (!response.ok) {
           console.error('❌ WFS-T 响应错误:')
           console.error('   状态码:', response.status)
           console.error('   响应内容:', text)
+
+          // 检查是否是只读错误
+          if (text.includes('is read-only') || text.includes('read only')) {
+            throw new Error('READ_ONLY: 图层为只读状态，无法修改。请检查 GeoServer 图层配置。')
+          }
+
+          // 检查是否是权限错误
+          if (text.includes('permission') || text.includes('unauthorized')) {
+            throw new Error('PERMISSION_DENIED: 没有权限修改此图层。')
+          }
+
           throw new Error(`WFS-T 请求失败: ${response.status} - ${text.substring(0, 200)}`)
         }
-  
+
         // 检查响应中是否包含异常
         if (text.includes('ExceptionReport') || text.includes('Exception')) {
           console.error('❌ WFS-T 返回异常:', text)
+
+          // 提取异常信息
+          const exceptionMatch = text.match(/<ows:ExceptionText>([^<]+)<\/ows:ExceptionText>/)
+          if (exceptionMatch) {
+            const exceptionText = exceptionMatch[1]
+
+            // 检查是否是只读错误
+            if (exceptionText.includes('is read-only') || exceptionText.includes('read only')) {
+              throw new Error('READ_ONLY: 图层为只读状态，无法修改。请检查 GeoServer 图层配置。')
+            }
+
+            throw new Error(`WFS-T 异常: ${exceptionText}`)
+          }
+
           throw new Error(`WFS-T 返回异常: ${text.substring(0, 300)}`)
         }
-  
+
         return text
       } catch (error) {
         console.error('❌ WFS Transaction 失败:', error)
@@ -402,11 +468,14 @@ class GeoServerService {
     /**
      * 带超时的 fetch
      * @private
+     * @param {string} url - 请求URL
+     * @param {number} customTimeout - 自定义超时时间（毫秒）
      */
-    async fetchWithTimeout(url) {
+    async fetchWithTimeout(url, customTimeout = null) {
       const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(), this.timeout)
-  
+      const timeoutDuration = customTimeout || this.timeout
+      const timeout = setTimeout(() => controller.abort(), timeoutDuration)
+
       try {
         const response = await fetch(url, {
           signal: controller.signal
@@ -416,7 +485,7 @@ class GeoServerService {
       } catch (error) {
         clearTimeout(timeout)
         if (error.name === 'AbortError') {
-          throw new Error('请求超时')
+          throw new Error(`请求超时（${timeoutDuration/1000}秒）`)
         }
         throw error
       }
